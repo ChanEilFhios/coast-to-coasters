@@ -1,0 +1,247 @@
+# Coast to Coasters (C2C) - System Architecture & Product Specification
+
+## 1. Project Overview & Vision
+"coast-to-coasters" is a progressive web application (PWA) designed for couples and families to:
+1. **Track Coaster Credits**: Log individual and joint coaster rides in real-time with an intuitive, unified His-and-Hers matrix.
+2. **Plan Expeditions & Road Trips**: Build realistic, multi-day theme park itineraries backed by mathematical pacing models and road-tested driving safety constraints.
+3. **Explore Parks with High-Density Intelligence**: Access rich park and coaster intelligence (visit classifications, crowd multipliers, signature food, shade ratings, and sister park clusters).
+4. **AI-Powered Travel Coordinator (BYOK)**: Use an integrated Gemini chat assistant that can autonomously query catalog data, evaluate trip pacing, generate hotel/restroom logistics, and expand the park/coaster catalog on demand.
+
+---
+
+## 2. Technology Stack & Architectural Constraints
+
+* **Frontend Framework**: React 19 (Pure ES6+ JavaScript, strictly NO TypeScript).
+* **Build Tooling & Dev Server**: Vite 8 with `@vitejs/plugin-react` (Oxc engine) and Oxlint for lightning-fast linting.
+* **Styling**: Tailwind CSS v4 (configured via `@tailwindcss/vite`) with semantic HTML and responsive, mobile-first design.
+* **UI Icons**: `lucide-react` (tree-shaken by Vite). No heavy third-party UI component suites.
+* **State Management**: Redux Toolkit (`createSlice`) with pure synchronous reducers. 
+  - Strictly no RTK Query or Axios.
+  - Immer-driven direct state mutations inside slice reducers.
+  - Real-time data synchronization directly bridging Firebase `onSnapshot` listeners to synchronous Redux actions.
+* **Authentication**: Firebase Authentication with Google Sign-In.
+* **Database & Offline Sync**: Cloud Firestore with offline persistence enabled (IndexedDB backing).
+* **PWA & Offline Asset Caching**: `vite-plugin-pwa` with Workbox for zero-latency app shell loading in cellular dead zones.
+* **AI Engine**: Google Gemini API via client-side Bring-Your-Own-Key (BYOK) with structured tool calling.
+
+---
+
+## 3. Mathematical "Time-to-Conquer" Pacing Engine
+
+The engine models realistic visit duration using ride inventory weighting, touring scope, group pace, calendar congestion, and queue-bypass status.
+
+### 3.1 The Baseline Calculation Formula
+$$T_{\text{baseline}} = \left( T_{\text{coasters}} \times M_{\text{lap}} + T_{\text{flats}} + T_{\text{waterpark}} + T_{\text{transit}} \right) \times M_{\text{calendar}} \times M_{\text{fastpass}}$$
+
+### 3.2 Component Definitions & Multipliers
+
+#### A. Coaster Time Component ($T_{\text{coasters}}$)
+Coaster queues and dispatch cycle times scale by ride prestige, physical complexity, and demand:
+$$T_{\text{coasters}} = (N_{\text{giga/hyper/RMC}} \times 50\text{ min}) + (N_{\text{mid-tier}} \times 30\text{ min}) + (N_{\text{kiddie/family}} \times 15\text{ min}) + (N_{\text{low-capacity-shuttle}} \times 20\text{ min})$$
+* **$N_{\text{giga/hyper/RMC}}$ (Anchor Titans)**: Marquee headliners with high demand. Budget $50\text{ minutes}$ each (queue, dispatch, ride cycle, exit).
+* **$N_{\text{mid-tier}}$ (Headliners & Classics)**: Standard adult coasters, loopers, mine trains, and woodies. Budget $30\text{ minutes}$ each.
+* **$N_{\text{kiddie/family}}$ (Junior & Gateways)**: Secondary family attractions and junior coasters. Budget $15\text{ minutes}$ each.
+* **$N_{\text{low-capacity-shuttle}}$ (Capacity Bottlenecks)**: Low-throughput rides (Euro-Fighters, wild mice, S&S Free Spins, single-train shuttles). Budget $+20\text{ minutes}$ over standard mid-tier times during peak midday hours.
+
+#### B. Re-Ride / Lapping Multiplier ($M_{\text{lap}}$)
+* **Single-Credit Hunter ("1-and-Done")**: $M_{\text{lap}} = 1.00$ (Ride each coaster once, move on).
+* **Balanced Visit**: $M_{\text{lap}} = 1.25$ (Re-ride 1–2 favorites; standard family approach).
+* **Enthusiast Marathon**: $M_{\text{lap}} = 1.60$ (Lap the top 3–4 headliners multiple times, including night rides).
+
+#### C. Attraction Scope Add-Ons ($T_{\text{flats}}, T_{\text{waterpark}}$)
+* **Coasters Only**: $T_{\text{flats}} = 0\text{ min}$, $T_{\text{waterpark}} = 0\text{ min}$.
+* **Coasters + Signature Dark Rides & Top Flats**: $+90\text{ minutes}$ (Adds signature drop towers, giant frisbees, and indoor dark rides).
+* **Full Park Completion**: $+180\text{ minutes}$ (Adds secondary flat rides, live stunt/musical shows, and scenic transport rides).
+* **Integrated Water Park Combo**: $+210\text{ minutes}$ (Dedicated $3.5\text{ hours}$ for water coasters, wave pools, and slide complexes).
+
+#### D. Party Pace & Midway Transit Buffer ($T_{\text{transit}}$)
+* **Agile Adults / Solo Traveler**: $+30\text{ minutes}$ (Minimal resting, brisk walking pace, quick counter meals).
+* **Family with Young Children / Stroller**: $+90\text{ minutes}$ (Stroller parking, bathroom stops, rider-swap splits, midway snack rests).
+
+#### E. Day-of-Week & Seasonality Multiplier ($M_{\text{calendar}}$)
+* **Midweek Shoulder Season** (Tue/Wed in May, June, late August): $M_{\text{calendar}} = 0.75$ (Walk-on conditions; queues rarely exceed 15–20 min).
+* **Standard Summer Weekday** (Mon/Thu): $M_{\text{calendar}} = 1.00$ (Baseline expectations; headliners run 30–45 min).
+* **Peak Summer Weekend** (Friday / Sunday in July): $M_{\text{calendar}} = 1.30$ (Headliners reach 60–75 min).
+* **Peak Saturday Summer**: $M_{\text{calendar}} = 1.55$ (Heavy midway congestion; headliners reach 75–90 min).
+* **October Saturday / Halloween Haunt**: $M_{\text{calendar}} = 1.85$ (Extreme congestion; 90–120+ min queues; security checkpoints congested).
+
+#### F. Skip-the-Line Multiplier ($M_{\text{fastpass}}$)
+* **Standby Queue Only**: $M_{\text{fastpass}} = 1.00$.
+* **Top-Tier Skip-the-Line Pass** (Fast Lane Plus / Flash Pass Ultimate): $M_{\text{fastpass}} = 0.55$ (Bypasses $45\%$ of gross wait time).
+
+### 3.3 Park Visit Classifications
+Based on calculated $T_{\text{baseline}}$, every park is classified into one of four logistical duration tiers:
+
+| Classification | Duration Budget | Representative Regional Examples |
+| :--- | :--- | :--- |
+| **1. Half-Day Squeeze** | $\le 4.5\text{ Hours}$ | Stricker's Grove, Camden Park, DelGrosso's, Lakemont Park, Columbus Zoo, Bay Beach, Little Amerricka, Memphis Kiddie Park |
+| **2. Solid Single Day** | $5.0\text{ to }8.5\text{ Hours}$ | Kentucky Kingdom, Holiday World, Waldameer, Indiana Beach, Six Flags St. Louis, Knoebels, Dorney Park, Darien Lake, Seabreeze |
+| **3. Full-Throttle Day** | $9.0\text{ to }12.0\text{ Hours}$ | Kings Island, Carowinds, Dollywood, Hersheypark, Kings Dominion, Six Flags Great America, Busch Gardens Williamsburg, Six Flags Great Adventure, Silver Dollar City |
+| **4. Multi-Day Required** | $14.0+\text{ Hours}$ ($1.5\text{ to }2.0\text{ Days}$) | Cedar Point, Canada's Wonderland |
+
+---
+
+## 4. Road Trip & Expedition Driving Rules Engine
+
+When assembling multiple amusement parks into a continuous multi-day itinerary, strict rules apply to prevent exhaustion and route burnout:
+
+### Rule 1: The Daily Driving Ceiling
+* **Park Day Driving Cap**: Maximum continuous highway travel is strictly capped at $4.0\text{ to }4.5\text{ hours}$ maximum ($\approx 250 - 300\text{ miles}$) when a park visit of $5+\text{ hours}$ is scheduled on the same calendar day.
+* **Pure Travel Day Driving Cap**: Relaxed to $7.0\text{ to }8.0\text{ hours}$ maximum for dedicated transition/driving days with scheduled pitstops.
+
+### Rule 2: The Sister Park Double-Header Constraint
+Two parks may only be scheduled on the same calendar day if **all** conditions are satisfied:
+1. **Duration Balance**: At least one of the two parks must be classified as a "Half-Day Squeeze ($\le 4.5\text{h}$)". Never pair two "Full-Throttle" or "Solid Single Day" parks on the same date.
+2. **Geographic Proximity**: The driving distance between the two park gates must be $\le 85\text{ miles}$ (approximately $\le 1.5\text{ hours}$ driving time).
+3. **Total Day Budget**: Combined touring time + inter-park transit must not exceed $12.5\text{ hours}$.
+
+### Rule 3: Circular Loop Geometry
+* Multi-day road trips follow continuous circular loops returning to the home origin (Mason, OH epicenter).
+* Routes progress geographically in a consistent direction (clockwise or counter-clockwise) without doubling back over previously driven highway legs.
+
+### Rule 4: Comfort, Pitstop & Lodging Amenities
+* **High-Confidence Pitstops**: Route engine incorporates verified clean restroom and fuel stops (Buc-ee's, Love's, Sheetz, Wawa, state turnpike service plazas).
+* **Lodging Positioning**: Hotel recommendations are anchored near the morning park gate to maximize rope-drop efficiency and minimize morning rush driving.
+
+---
+
+## 5. Unified Firestore Data Schemas
+
+All entities are stored uniformly in Cloud Firestore. Offline persistence is enabled client-side.
+
+### 5.1 `parks` Collection
+```json
+{
+  "id": "prk_01hk000001",
+  "name": "Kings Island",
+  "slug": "kings-island",
+  "city": "Mason",
+  "state": "OH",
+  "country": "USA",
+  "coordinates": { "latitude": 39.3431, "longitude": -84.2667 },
+  "chain": "Six Flags",
+  "drive_hours": 0.35,
+  "drive_time_text": "20 mins",
+  "distance_miles": 10,
+  "operating_coaster_count": 14,
+  "notes": "Home backyard mega-park featuring the world's longest wooden coaster...",
+  "sister_parks_85mi": [
+    { "park_id": "prk_01hk000002", "name": "Stricker's Grove", "distance_miles": 27 }
+  ],
+  "intelligence_cache": {
+    "visit_classification": "Full-Throttle Day (9-12h)",
+    "recommended_duration_hours": 10.5,
+    "shade_rating": "Moderate (Scattered Canopies)",
+    "signature_must_eat": "Blue Ice Cream (Blueberry Soft-Serve in Planet Snoopy & Rivertown)"
+  }
+}
+```
+
+### 5.2 `coasters` Collection
+```json
+{
+  "id": "cst_01hk010001",
+  "park_id": "prk_01hk000001",
+  "name": "The Beast",
+  "type": "Wooden Terrain Out-and-Back",
+  "prestige_tier": "anchor", // "anchor" | "headliner" | "supporting" | "kiddie"
+  "height_ft": 110.0,
+  "drop_ft": 141.0,
+  "speed_mph": 64.8,
+  "length_ft": 7361.0,
+  "min_height_inches": 48,
+  "consensus_rating": 4.9,
+  "thrill_intensity": 4,
+  "capacity_tier": "High",
+  "reliability_tier": "High",
+  "status": "operating", // "operating" | "defunct" | "sbno"
+  "defunct_year": null,
+  "records": "Guinness World Record: Longest wooden roller coaster on Earth (7,361 ft); ACE Landmark",
+  "notable": "540° enclosed double helix, 35 wooded acres, subterranean tunnels, legendary night rides"
+}
+```
+
+### 5.3 `households` Collection
+```json
+{
+  "id": "household_default",
+  "name": "Brien Household",
+  "members": [
+    { "uid": "uid_user_1", "displayName": "Bob", "email": "..." },
+    { "uid": "uid_user_2", "displayName": "Wife", "email": "..." }
+  ],
+  "home_base": {
+    "city": "Mason",
+    "state": "OH",
+    "coordinates": { "latitude": 39.3601, "longitude": -84.3099 }
+  }
+}
+```
+
+### 5.4 `credits` Collection
+```json
+{
+  "id": "crd_123456",
+  "household_id": "household_default",
+  "user_id": "uid_user_1",
+  "coaster_id": "cst_01hk010001",
+  "park_id": "prk_01hk000001",
+  "ridden_at": "2025-06-15",
+  "personal_rating": 5.0,
+  "ride_count": 3,
+  "notes": "Night ride in row 17. Unbelievable laterals."
+}
+```
+
+### 5.5 `trips` Collection
+```json
+{
+  "id": "trip_2026_pa_loop",
+  "household_id": "household_default",
+  "title": "Pennsylvania Coaster Classic",
+  "status": "planning", // "planning" | "active" | "completed"
+  "start_date": "2026-06-10",
+  "end_date": "2026-06-14",
+  "pace_settings": {
+    "touring_style": "balanced",
+    "party_pace": "agile_adults",
+    "fastpass_strategy": "standby"
+  },
+  "park_stops": [
+    {
+      "date": "2026-06-10",
+      "park_id": "prk_kennywood",
+      "calculated_duration_hours": 7.5,
+      "target_coasters": ["cst_phantom", "cst_steel_curtain"]
+    }
+  ],
+  "itinerary_days": [
+    {
+      "day_number": 1,
+      "date": "2026-06-10",
+      "drive_legs": [
+        { "from": "Mason, OH", "to": "Kennywood", "duration_hours": 4.1, "pitstops": ["Sheetz Exit 115"] }
+      ],
+      "park_visits": ["prk_kennywood"],
+      "lodging": { "name": "Hampton Inn Pittsburgh/West Mifflin", "booked": false }
+    }
+  ]
+}
+```
+
+---
+
+## 6. AI Agent Integration & Tool-Calling (BYOK)
+
+The Gemini client connects via API Key configured in the user profile. It exposes structured tools:
+
+1. **`calculateParkPacing(parkId, date, touringStyle, partyPace, fastpass)`**:
+   Computes exact $T_{\text{baseline}}$ and feasibility flags.
+2. **`validateRoadTripLeg(fromCoords, toCoords, isParkDay, currentTripHours)`**:
+   Enforces driving ceilings and double-header proximity rules.
+3. **`updateTripItinerary(tripId, updates)`**:
+   Real-time mutation of trip stops, hotels, and pitstops in Firestore.
+4. **`addOrUpdateCoaster(coasterData)`**:
+   Allows chat-based addition of newly built or missing roller coasters.
+5. **`addOrUpdatePark(parkData)`**:
+   Allows chat-based expansion of parks into Firestore matching the intelligence cache schema.
