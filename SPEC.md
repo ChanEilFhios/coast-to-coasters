@@ -217,7 +217,32 @@ For post-park dinner or pre-park breakfast, itineraries map legendary local inde
 
 ---
 
-## 8. Unified Firestore Data Schemas
+## 8. Family Safety, Rider Profiles & Group Logistics
+
+Touring plans adapt automatically to party composition, child height milestones, and rider-swap logistics:
+
+### 8.1 Child Height Eligibility & Milestone Thresholds
+Ride hardware enforces rigid physical safety constraints. Itineraries filter attractions against the shortest active family member’s height:
+
+| Height Threshold | Category & Accessible Hardware | Representative Coasters |
+| :--- | :--- | :--- |
+| **36" ($3.0\text{ ft}$)** | Early Elementary / Family Starter | *Woodstock Express, Fire In The Hole, Whizzer, classic junior woodies* |
+| **39" – 40" ($3.3\text{ ft}$)** | Stepping-Stone Crossover | *Big Bear Mountain, Zambezi Zinger, FireChaser Express, Dragonflier, Kentucky Flyer* |
+| **42" ($3.5\text{ ft}$)** | Moderate Thrill | *Jack Rabbit, Leap-The-Dips, Demon, classic runaway mine trains* |
+| **46" – 48" ($3.8 - 4.0\text{ ft}$)** | **Major Thrill Milestone** ("First Big Coaster") | *The Beast, Mystic Timbers, Millennium Force, The Voyage, Magnum XL-200, Wildcat's Revenge, Storm Chaser* (Steel Vengeance at 52") |
+| **52" – 54" ($4.3 - 4.5\text{ ft}$)** | Full Unrestricted Thrill | *Orion, Fury 325, Diamondback, Banshee, Alpengeist, Inverts & Flying Coasters* |
+
+### 8.2 Whole-Family Rides vs. Parent Rider-Swap Splits
+* **"Whole Family Conquered" Mode**: Flags attractions where the minimum height requirement is $\le$ the shortest child's height, allowing all party members to ride together in the same dispatch cycle.
+* **"Parent Thrill Swap" Logistics**: When a headliner requires $54''$ and a younger child is $40''$:
+  1. Parent A + Older child enter the Standby or Fast Lane queue.
+  2. Parent B waits at a designated nearby family ride (e.g., carousel or train) or shaded seating with the younger child.
+  3. Parent A completes ride and hands off the park's Rider-Swap voucher.
+  4. Parent B walks directly onto the attraction via the exit ramp/Fast Lane line without waiting in the primary queue.
+
+---
+
+## 9. Unified Firestore Data Schemas
 
 All entities are stored uniformly in Cloud Firestore. Offline persistence is enabled client-side.
 
@@ -338,6 +363,12 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
   "status": "planning", // "planning" | "active" | "completed"
   "start_date": "2026-06-10",
   "end_date": "2026-06-14",
+  "party_composition": {
+    "adults": 2,
+    "children": 1,
+    "min_child_height_inches": 44,
+    "rider_swap_enabled": true
+  },
   "pace_settings": {
     "touring_style": "balanced",
     "party_pace": "agile_adults",
