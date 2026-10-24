@@ -98,6 +98,9 @@ Two parks may only be scheduled on the same calendar day if **all** conditions a
 ### Rule 3: Circular Loop Geometry
 * Multi-day road trips follow continuous circular loops returning to the home origin (Mason, OH epicenter).
 * Routes progress geographically in a consistent direction (clockwise or counter-clockwise) without doubling back over previously driven highway legs.
+* **Two-Tier Distance & Drive-Time Engine**:
+  * **Phase 1 (Drafting & Offline Instant Calculation)**: Uses Great-Circle / Haversine distance with a calibrated highway winding factor ($1.22\times$ straight-line) and nominal highway transit velocity ($58\text{ mph}$). Zero external API dependencies, zero latency, works completely offline.
+  * **Phase 2 (Final Validation & Routing Polish - Future Feature)**: Optional high-precision turn-by-turn routing validation (via OSRM / Google Directions API) to verify real-time construction detours, toll plazas, and turnpike rest stops before departing on the trip.
 
 ### Rule 4: Operating Calendar Resolution & Fallback Logic
 * **Target-Year Resolution**: Operating hours must match the specific year, month, and day of the planned trip.
