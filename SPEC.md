@@ -144,7 +144,40 @@ Midway crowd flows follow predictable human psychological patterns. The in-park 
 
 ---
 
-## 6. Unified Firestore Data Schemas
+## 6. Environmental, Thermal & Walkability Factors
+
+Midway endurance requires managing heat, topography, and seasonal operating limits:
+
+### 6.1 Thermal & Shade Management
+* **Midday Heat Hazards**: Summer temperatures ($88^\circ\text{F} - 98^\circ\text{F}$) on unshaded concrete elevate rider irritability and heat exhaustion risks.
+* **Shade Rating Classifications**:
+  * **Excellent (Dense Forest Canopy)**: *Knoebels, Idlewild, Dollywood, Holiday World, Camden Park*.
+  * **Moderate (Scattered Canopies / Themed Plazas)**: *Kings Island, Busch Gardens Williamsburg, Kennywood, Kings Dominion*.
+  * **Poor (High Heat / Exposed Asphalt Island)**: *Cedar Point (peninsula midways), Kentucky Kingdom, Six Flags Great America, Morey's Piers, Casino Pier*.
+* **Unshaded Sun-Trap Queues (Avoid 12:00 PM to 3:30 PM)**:
+  * Open outdoor switchbacks without overhead shade (*Magnum XL-200, Valravn, Nitro, Ride of Steel*).
+* **Midday Air-Conditioned Cool-Down Refuges (Schedule 1:00 PM to 3:30 PM)**:
+  * **Enclosed Dark Rides**: *Flight of Fear, Blazing Fury, Underground, Skull Mountain*.
+  * **AC Dining Halls**: *Miami River Brewhouse (KI), Das Festhaus (BGW), Farmhouse Kitchen (CP)*.
+  * Indoor musical/stunt theater productions.
+
+### 6.2 Seasonal Operating Floors & Weather Shutdown Thresholds
+* **Cold-Weather Operating Floors ($< 40^\circ\text{F} - 45^\circ\text{F}$)**:
+  * Steel hyper and giga coasters face increased bearing grease viscosity and wheel resistance in low temperatures, creating valleying hazards.
+  * Early spring (April/May) or late October Haunts: Major steel headliners (*Millennium Force, Diamondback, Orion, Candymonium*) shut down if ambient temperatures drop below $40^\circ\text{F} - 45^\circ\text{F}$.
+* **High-Altitude Wind Exposure Thresholds ($> 25 - 30\text{ mph}$)**:
+  * Coasters exceeding $200\text{ ft}$ (*Top Thrill 2, Fury 325, Millennium Force, Pantherian, Skyrush*) halt operations if sustained lakefront or ridge winds exceed $25 - 30\text{ mph}$.
+
+### 6.3 Topography & Walkability Grading
+* **Severely Hilly / Ravine Grading**: *Dollywood, Silver Dollar City, Busch Gardens Williamsburg, Six Flags St. Louis*.
+  * **Planning Rule**: Pace ascents slowly; flag ADA-accessible ramps; guide stroller routes along switchback paths instead of steep direct stairs.
+* **Flat but High-Mileage Footprints**:
+  * *Cedar Point* ($5.2\text{ walking miles}$ full circuit), *Canada's Wonderland* ($4.8\text{ miles}$), *Kings Island* ($4.2\text{ miles}$).
+  * **Planning Rule**: Budget mid-afternoon shade rests; schedule internal transit (steam trains, skyrides) to preserve physical endurance for night rides.
+
+---
+
+## 7. Unified Firestore Data Schemas
 
 All entities are stored uniformly in Cloud Firestore. Offline persistence is enabled client-side.
 
@@ -171,7 +204,9 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
     "visit_classification": "Full-Throttle Day (9-12h)",
     "recommended_duration_hours": 10.5,
     "shade_rating": "Moderate (Scattered Canopies)",
+    "topography_grade": "Flat (High-Mileage: 4.2 mi)",
     "signature_must_eat": "Blue Ice Cream (Blueberry Soft-Serve in Planet Snoopy & Rivertown)",
+    "ac_refuges": ["Miami River Brewhouse", "Flight of Fear Queue", "Festhaus"],
     "night_ride_titans": ["cst_01hk010001"],
     "mechanical_volatility_watch": []
   }
@@ -195,6 +230,11 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
   "thrill_intensity": 4,
   "capacity_tier": "High", // "Low" | "Medium" | "High"
   "reliability_tier": "High", // "Low" | "Moderate" | "High"
+  "weather_limits": {
+    "min_temp_f": 40,
+    "max_wind_mph": 30
+  },
+  "is_sun_trap_queue": false,
   "is_night_ride_titan": true,
   "rope_drop_priority": "standard", // "immediate_rope_drop" | "early_clear" | "midday_people_eater" | "night_ride"
   "status": "operating", // "operating" | "defunct" | "sbno"
