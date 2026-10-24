@@ -112,11 +112,43 @@ Two parks may only be scheduled on the same calendar day if **all** conditions a
 
 ---
 
-## 5. Unified Firestore Data Schemas
+## 5. Midway Operational & In-Park Touring Engine
+
+Midway crowd flows follow predictable human psychological patterns. The in-park touring engine optimizes ride order of attack to maximize credits and eliminate queue stagnation:
+
+### 5.1 Rope Drop Priority: The Capacity-Bottleneck Rule
+* **The Principle**: Low hourly capacity coasters ($< 800\text{ riders/hour}$) develop long, slow-moving queues by 1:00 PM that rarely clear until park close. High-capacity people-eaters process crowds steadily all day.
+* **Execution**: Prioritize low-capacity, single-car, or low-throughput attractions within the first $45\text{ minutes}$ of park opening.
+  * **High-Priority Rope Drop Targets**: Euro-Fighters (*Tantrum, Dare Devil Dive, Hydrus*), Gerstlauer Infinity coasters (*The Monster*), S&S Free Spins (*Tumbili, Joker*), wild mice, and single-track shuttles (*Sandy's Blasting Bronco*).
+  * **Midday People-Eaters**: High-capacity coasters (B&M Hypers, Gigas, and Inverts running 3 trains at $1,400+\text{ rph}$) are scheduled for peak midday ($1:00\text{ PM} - 4:00\text{ PM}$) when their queues move continuously despite heavy gate crowds.
+
+### 5.2 The Mechanical Risk Mitigation Rule
+* **The Principle**: Complex prototypes, hydraulic launches, magnetic switch tracks, and pneumatic systems suffer frequent midday sensor/block resets and weather shutdowns.
+* **Execution**: Marquee coasters with high mechanical volatility must be cleared within the first $90\text{ minutes}$ of park opening.
+  * **High Downtime Watchlist**: *Top Thrill 2, Maverick, Siren's Curse, Lightning Rod, Storm Runner, Maxx Force, Mr. Freeze*.
+  * Clearing volatile headliners early eliminates the risk of missing a bucket-list credit due to an afternoon breakdown.
+
+### 5.3 Low-Backtracking Geographic Sequencing
+* **The Principle**: Massive park footprints (e.g., Cedar Point at 364 acres, Kings Island at 364 acres, Canada's Wonderland) cause severe physical exhaustion if guests zig-zag across midways.
+* **Execution**: Itineraries sequence attractions in a continuous perimeter loop (e.g., Front Gate $\to$ Action Zone $\to$ Rivertown $\to$ Backwoods $\to$ Front Gate).
+* **Transit Integration**: The engine maps and leverages internal transit systems (steam trains, Skyrides, monorails) to bridge distant themed zones without walking penalties.
+
+### 5.4 Night Ride Prioritization
+* **The Principle**: World-class coasters undergo a dramatic transformation after dark due to pitch-black terrain, cooling wheel-track friction, and sensory deprivation.
+* **Execution**: The final $60\text{ minutes}$ before park close is automatically reserved for designated "Night Ride Titans":
+  * **The Beast** (*Kings Island*) — Pitch-black, isolated 35 wooded acres; legendary double helix.
+  * **The Voyage** (*Holiday World*) — Total darkness through 5 subterranean tunnels.
+  * **Phantom's Revenge** (*Kennywood*) — Plunging into the dark ravine below Thunderbolt.
+  * **Millennium Force** (*Cedar Point*) — High-speed blast along the pitch-black Lake Erie shoreline.
+  * **Dr. Diabolical's / Iron Rattler** (*Fiesta Texas*) — Illuminated quarry wall canyon drops.
+
+---
+
+## 6. Unified Firestore Data Schemas
 
 All entities are stored uniformly in Cloud Firestore. Offline persistence is enabled client-side.
 
-### 5.1 `parks` Collection
+### 6.1 `parks` Collection
 ```json
 {
   "id": "prk_01hk000001",
@@ -139,12 +171,14 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
     "visit_classification": "Full-Throttle Day (9-12h)",
     "recommended_duration_hours": 10.5,
     "shade_rating": "Moderate (Scattered Canopies)",
-    "signature_must_eat": "Blue Ice Cream (Blueberry Soft-Serve in Planet Snoopy & Rivertown)"
+    "signature_must_eat": "Blue Ice Cream (Blueberry Soft-Serve in Planet Snoopy & Rivertown)",
+    "night_ride_titans": ["cst_01hk010001"],
+    "mechanical_volatility_watch": []
   }
 }
 ```
 
-### 5.2 `coasters` Collection
+### 6.2 `coasters` Collection
 ```json
 {
   "id": "cst_01hk010001",
@@ -159,8 +193,10 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
   "min_height_inches": 48,
   "consensus_rating": 4.9,
   "thrill_intensity": 4,
-  "capacity_tier": "High",
-  "reliability_tier": "High",
+  "capacity_tier": "High", // "Low" | "Medium" | "High"
+  "reliability_tier": "High", // "Low" | "Moderate" | "High"
+  "is_night_ride_titan": true,
+  "rope_drop_priority": "standard", // "immediate_rope_drop" | "early_clear" | "midday_people_eater" | "night_ride"
   "status": "operating", // "operating" | "defunct" | "sbno"
   "defunct_year": null,
   "records": "Guinness World Record: Longest wooden roller coaster on Earth (7,361 ft); ACE Landmark",
@@ -168,7 +204,7 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
 }
 ```
 
-### 5.3 `households` Collection
+### 6.3 `households` Collection
 ```json
 {
   "id": "household_default",
@@ -185,7 +221,7 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
 }
 ```
 
-### 5.4 `credits` Collection
+### 6.4 `credits` Collection
 ```json
 {
   "id": "crd_123456",
@@ -200,7 +236,7 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
 }
 ```
 
-### 5.5 `trips` Collection
+### 6.5 `trips` Collection
 ```json
 {
   "id": "trip_2026_pa_loop",
@@ -219,7 +255,13 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
       "date": "2026-06-10",
       "park_id": "prk_kennywood",
       "calculated_duration_hours": 7.5,
-      "target_coasters": ["cst_phantom", "cst_steel_curtain"]
+      "calendar_source": "official", // "official" | "extrapolated"
+      "target_coasters": ["cst_phantom", "cst_steel_curtain"],
+      "order_of_attack": [
+        { "phase": "Rope Drop (0-45m)", "coaster_ids": ["cst_steel_curtain"] },
+        { "phase": "Midday People-Eaters (1-4pm)", "coaster_ids": ["cst_jack_rabbit", "cst_racer"] },
+        { "phase": "Night Ride Finale (Last 60m)", "coaster_ids": ["cst_phantom"] }
+      ]
     }
   ],
   "itinerary_days": [
@@ -238,7 +280,7 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
 
 ---
 
-## 6. AI Agent Integration & Tool-Calling (BYOK)
+## 7. AI Agent Integration & Tool-Calling (BYOK)
 
 The Gemini client connects via API Key configured in the user profile. It exposes structured tools:
 
