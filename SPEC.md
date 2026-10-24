@@ -242,7 +242,34 @@ Ride hardware enforces rigid physical safety constraints. Itineraries filter att
 
 ---
 
-## 9. Unified Firestore Data Schemas
+## 9. Secondary Attractions, Flat Rides & Live Entertainment
+
+While roller coasters are the primary credit targets, high-quality flat rides and productions elevate visit satisfaction and serve strategic logistical roles:
+
+### 9.1 Signature & Historic Flat Rides
+Parks often feature world-class or rare non-coaster mechanical attractions that justify touring time:
+* **Giant Pendulums & Frisbees**: *Delirium (Kings Island), maXXair (Cedar Point), Black Widow (Kennywood)* — high capacity, thrilling, but smooth.
+* **Drop Towers & Stratosphere Rides**: *Drop Tower (Kings Island - 315ft), Power Tower (Cedar Point), Falcon's Fury (Busch Gardens Tampa)*.
+* **Historic / Rare Curiosities**:
+  * *Knoebels*: Grand Carousel (authentic brass ring dispenser), Flying Turns (bobsled), Looper, Whip.
+  * *Kennywood*: Kangaroo (world's last operating Flying Coaster flat ride), Noah's Ark (legendary walk-through funhouse), Turtle, Auto Race.
+  * *Holiday World*: Gobbler Getaway (interactive dark ride with turkey callers).
+  * *Kings Island*: Shake, Rattle & Roll (classic Troika), Kings Mills Antique Autos.
+* **Observation Towers & Scenic Skylifts**: *Eiffel Tower (Kings Island), Sky Ride & Giant Wheel (Cedar Point), Skyride (Busch Gardens Williamsburg)* — panoramic photos and essential foot relief.
+
+### 9.2 Live Entertainment as Strategic Heat/Fatigue Refuges
+Live shows are scheduled strategically during peak fatigue hours ($1:30\text{ PM} - 4:00\text{ PM}$) to provide seated, air-conditioned recuperation:
+* **Marquee Productions Worth Catching**:
+  * *Dollywood*: Award-winning bluegrass, gospel, and musical productions (e.g., *Showstreet Palace, Heartsong Theater*).
+  * *Silver Dollar City*: Saloon shows, frontier craftsmanship demonstrations, world-class bluegrass showcases.
+  * *Busch Gardens Williamsburg*: Celtic Fyre (world-class Irish step-dancing at Abbey Stone Theatre; exceptional AC break).
+  * *Kings Island*: Grand Carnivale, Phantom Theater Encore (indoor Kings Island Theater).
+  * *Cedar Point*: Lusty Lil's Saloon show, live midway brass bands.
+* **Planning Rule**: The engine marks high-production indoor shows with an **"AC Refuge / Rest Recharge"** badge in daily itineraries.
+
+---
+
+## 10. Unified Firestore Data Schemas
 
 All entities are stored uniformly in Cloud Firestore. Offline persistence is enabled client-side.
 
@@ -277,6 +304,15 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
       "off_property_gems": [
         { "name": "Sonder Brewing", "type": "Craft Brewery & Scratch Kitchen", "drive_mins": 8 },
         { "name": "Graeter's Ice Cream", "type": "French Pot Handcrafted Ice Cream", "drive_mins": 5 }
+      ]
+    },
+    "signature_flats_and_shows": {
+      "notable_flats": [
+        { "name": "Delirium", "type": "Giant Frisbee", "thrill": "High" },
+        { "name": "Drop Tower", "type": "Intamin Gyro Drop (315ft)", "thrill": "High" }
+      ],
+      "indoor_ac_shows": [
+        { "title": "Phantom Theater Encore", "venue": "Kings Island Theater", "ac_rating": "Excellent" }
       ]
     },
     "ac_refuges": ["Miami River Brewhouse", "Flight of Fear Queue", "Festhaus"],
