@@ -167,6 +167,12 @@ Midway endurance requires managing heat, topography, and seasonal operating limi
   * Early spring (April/May) or late October Haunts: Major steel headliners (*Millennium Force, Diamondback, Orion, Candymonium*) shut down if ambient temperatures drop below $40^\circ\text{F} - 45^\circ\text{F}$.
 * **High-Altitude Wind Exposure Thresholds ($> 25 - 30\text{ mph}$)**:
   * Coasters exceeding $200\text{ ft}$ (*Top Thrill 2, Fury 325, Millennium Force, Pantherian, Skyrush*) halt operations if sustained lakefront or ridge winds exceed $25 - 30\text{ mph}$.
+* **Climatological Risk Index & Historical Weather Baselines**:
+  * The planning engine and AI assistant cross-reference historical meteorological data (e.g., NOAA/NWS climate norms, Open-Meteo historical averages) to compute seasonal shutdown probabilities:
+    * **Lakeside Wind/Gale Hazard (e.g., Cedar Point in May/early June)**: High probability of lakeside squalls and sustained $> 25\text{ mph}$ gusts off Lake Erie shutting down 200ft+ rides.
+    * **Midwestern Afternoon Convective Storms (July/August)**: High likelihood of 2:00 PM – 5:00 PM lightning closures across Ohio Valley, Pennsylvania, and Virginia parks.
+    * **Mountain Ridge Cold Fronts (Dollywood, Silver Dollar City in Nov/Dec)**: Freezing evening ridge temperatures dropping below mechanical operating floors.
+  * **Planning Engine Alert**: Trips scheduled during historically vulnerable weeks/months display automated weather caution advisories (e.g., ⚠️ *"Early June at Cedar Point: 34% historical frequency of wind speeds > 25 mph affecting Millennium Force & TT2"*).
 
 ### 6.3 Topography & Walkability Grading
 * **Severely Hilly / Ravine Grading**: *Dollywood, Silver Dollar City, Busch Gardens Williamsburg, Six Flags St. Louis*.
@@ -208,7 +214,12 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
     "signature_must_eat": "Blue Ice Cream (Blueberry Soft-Serve in Planet Snoopy & Rivertown)",
     "ac_refuges": ["Miami River Brewhouse", "Flight of Fear Queue", "Festhaus"],
     "night_ride_titans": ["cst_01hk010001"],
-    "mechanical_volatility_watch": []
+    "mechanical_volatility_watch": [],
+    "seasonal_weather_risks": {
+      "may": { "high_wind_risk": "low", "rain_out_risk": "moderate" },
+      "july": { "heat_index_risk": "high", "convective_storm_risk": "moderate" },
+      "october": { "cold_floor_risk": "high", "notes": "Temps drop below 45F after 8 PM" }
+    }
   }
 }
 ```
