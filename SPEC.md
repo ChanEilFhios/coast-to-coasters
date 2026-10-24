@@ -110,7 +110,8 @@ Two parks may only be scheduled on the same calendar day if **all** conditions a
   * 🟡 **"Extrapolated from Prior Season"** (unconfirmed projection; alerts user to verify as season approaches).
 
 ### Rule 5: Comfort, Pitstop & Lodging Amenities
-* **High-Confidence Pitstops**: Route engine incorporates verified clean restroom and fuel stops (Buc-ee's, Love's, Sheetz, Wawa, state turnpike service plazas).
+* **High-Confidence Pitstops**: Route engine incorporates verified clean restroom and fuel stops (Love's, Sheetz, Wawa, Buc-ee's, state turnpike service plazas).
+* **Brand Blacklist & Exclusion Filtering**: Users can define a brand exclusion blacklist (e.g., exclude Buc-ee's, specific hotel chains, or toll authorities). Excluded brands are strictly filtered out of route stop suggestions.
 * **Lodging Positioning**: Hotel recommendations are anchored near the morning park gate to maximize rope-drop efficiency and minimize morning rush driving.
 
 ### Rule 6: The Modern Digital "TripTik" & Visual Map Engine
@@ -126,6 +127,14 @@ Inspired by the classic AAA spiral-bound TripTik route books, the expedition out
     * **Middle Strip (The Park)**: In-park battle plan card displaying Rope Drop targets, midday AC shelter locations, and night ride priorities.
     * **Bottom Strip (The Evening)**: Curated local foodie staple, overnight hotel details, and next-morning rope drop departure notes.
   * Designed for in-car co-pilot navigation on a phone or tablet while on the road.
+
+### Rule 7: Trip Scope & Evening Experience Toggles
+Expedition itineraries must adapt dynamically to the intended nature of the trip:
+* **"Park-to-Close" vs. "Evening Off-Property" Mode**:
+  * **Park-to-Close Mode (Default for Enthusiast/Night Ride Days)**: When the party chooses to close down the park (e.g. staying until 10:00 PM or 11:00 PM for night rides and fireworks), off-property nightlife and restaurant recommendations are suppressed. The itinerary transitions directly to quick post-close lodging check-in.
+  * **Early Exit / Evening Leisure Mode**: If leaving by 6:00 PM – 7:00 PM, the engine unlocks curated dinner spots, local craft breweries, and evening attractions.
+* **"En Route Quirky Attractions" Toggle**:
+  * Allows users to enable or disable roadside oddities, scenic overlooks, scenic railways, or mini-golf along the highway corridor. Suppressed when the trip priority is strictly high-efficiency coaster transit.
 
 ---
 
@@ -467,7 +476,10 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
     "max_en_route_detour_minutes": 35,
     "default_pacing_style": "balanced",
     "party_transit_pace": "agile_adults",
-    "max_combined_day_hours": 12.5
+    "max_combined_day_hours": 12.5,
+    "brand_blacklist": ["Buc-ee's"],
+    "default_stay_until_close": true,
+    "include_roadside_oddities": false
   }
 }
 ```
