@@ -1,0 +1,1420 @@
+[
+    {
+        "park_id": "prk_01hk000001",
+        "slug": "kings-island",
+        "name": "Kings Island",
+        "city": "Mason",
+        "state": "OH",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 39.3431,
+            "longitude": -84.2667
+        },
+        "chain": "Six Flags",
+        "drive_hours": 0.35,
+        "drive_time_text": "20 mins",
+        "distance_miles": 10,
+        "operating_coaster_count": 14,
+        "notes": "Home backyard mega-park featuring the world's longest wooden coaster and elite B&M hyper/giga hardware.",
+        "sister_parks_85mi": [
+            {
+                "park_id": "prk_01hk000002",
+                "name": "Stricker's Grove",
+                "distance_miles": 27
+            }
+        ],
+        "intelligence_cache": {
+            "visit_classification": "Full-Throttle Day (9-12h)",
+            "recommended_duration_hours": 10.5,
+            "shade_rating": "Moderate (Scattered Canopies)",
+            "signature_must_eat": "Blue Ice Cream (Blueberry Soft-Serve in Planet Snoopy & Rivertown)"
+        }
+    },
+    {
+        "park_id": "prk_01hk000002",
+        "slug": "strickers-grove",
+        "name": "Stricker's Grove",
+        "city": "Ross",
+        "state": "OH",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 39.2614,
+            "longitude": -84.6644
+        },
+        "chain": "Independent",
+        "drive_hours": 0.6,
+        "drive_time_text": "35 mins",
+        "distance_miles": 27,
+        "operating_coaster_count": 2,
+        "notes": "Private family amusement park open to the public on select civic holiday dates; features coasters designed by Al Collins.",
+        "sister_parks_85mi": [
+            {
+                "park_id": "prk_01hk000001",
+                "name": "Kings Island",
+                "distance_miles": 27
+            }
+        ],
+        "intelligence_cache": {
+            "visit_classification": "Half-Day Squeeze (≤ 4.5h)",
+            "recommended_duration_hours": 3.0,
+            "shade_rating": "Excellent (Dense Forest Canopy)",
+            "signature_must_eat": "Classic Civic Picnic Concessions & Elephant Ears"
+        }
+    },
+    {
+        "park_id": "prk_01hk000003",
+        "slug": "columbus-zoo",
+        "name": "Columbus Zoo (Jungle Jack's Landing)",
+        "city": "Powell",
+        "state": "OH",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 40.1583,
+            "longitude": -83.1311
+        },
+        "chain": "Independent",
+        "drive_hours": 1.75,
+        "drive_time_text": "1 hr, 45 mins",
+        "distance_miles": 105,
+        "operating_coaster_count": 2,
+        "notes": "Jungle Jack's Landing featuring Sea Dragon, a classic 1956 John C. Allen junior wooden coaster (ACE Landmark).",
+        "sister_parks_85mi": [],
+        "intelligence_cache": {
+            "visit_classification": "Half-Day Squeeze (≤ 4.5h)",
+            "recommended_duration_hours": 3.5,
+            "shade_rating": "Moderate (Scattered Canopies)",
+            "signature_must_eat": "Hand-dipped corn dogs and roasted almonds"
+        }
+    },
+    {
+        "park_id": "prk_01hk000004",
+        "slug": "kentucky-kingdom",
+        "name": "Kentucky Kingdom",
+        "city": "Louisville",
+        "state": "KY",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 38.1969,
+            "longitude": -85.7461
+        },
+        "chain": "Herschend",
+        "drive_hours": 1.65,
+        "drive_time_text": "1 hr, 40 mins",
+        "distance_miles": 110,
+        "operating_coaster_count": 5,
+        "notes": "Herschend-managed urban thrill park featuring Storm Chaser (RMC) and the prototype Chance Hyper GT-X.",
+        "sister_parks_85mi": [
+            {
+                "park_id": "prk_01hk000007",
+                "name": "Holiday World",
+                "distance_miles": 75
+            }
+        ],
+        "intelligence_cache": {
+            "visit_classification": "Solid Single Day (5-8.5h)",
+            "recommended_duration_hours": 6.5,
+            "shade_rating": "Poor (High Heat / Exposed Midway)",
+            "signature_must_eat": "Kentucky Bourbon Glazed BBQ Wings"
+        }
+    },
+    {
+        "park_id": "prk_01hk000005",
+        "slug": "camden-park",
+        "name": "Camden Park",
+        "city": "Huntington",
+        "state": "WV",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 38.4192,
+            "longitude": -82.4936
+        },
+        "chain": "Independent",
+        "drive_hours": 2.4,
+        "drive_time_text": "2 hrs, 25 mins",
+        "distance_miles": 145,
+        "operating_coaster_count": 3,
+        "notes": "Historic 1903 trolley park preserving vintage National Amusement Device woodies and Century Flyer trains.",
+        "sister_parks_85mi": [],
+        "intelligence_cache": {
+            "visit_classification": "Half-Day Squeeze (≤ 4.5h)",
+            "recommended_duration_hours": 3.5,
+            "shade_rating": "Excellent (Dense Forest Canopy)",
+            "signature_must_eat": "Camden Park Pronto Pups"
+        }
+    },
+    {
+        "park_id": "prk_01hk000006",
+        "slug": "beech-bend",
+        "name": "Beech Bend Park",
+        "city": "Bowling Green",
+        "state": "KY",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 36.9961,
+            "longitude": -86.4172
+        },
+        "chain": "Independent",
+        "drive_hours": 2.75,
+        "drive_time_text": "2 hrs, 45 mins",
+        "distance_miles": 170,
+        "operating_coaster_count": 3,
+        "notes": "Charming family resort park featuring Kentucky Rumbler, an elite GCI wooden twister with 30 crossovers.",
+        "sister_parks_85mi": [],
+        "intelligence_cache": {
+            "visit_classification": "Half-Day Squeeze (≤ 4.5h)",
+            "recommended_duration_hours": 4.0,
+            "shade_rating": "Moderate (Scattered Canopies)",
+            "signature_must_eat": "Southern Kettle Corn & Funnel Cakes"
+        }
+    },
+    {
+        "park_id": "prk_01hk000007",
+        "slug": "holiday-world",
+        "name": "Holiday World & Splashin' Safari",
+        "city": "Santa Claus",
+        "state": "IN",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 38.1228,
+            "longitude": -86.9131
+        },
+        "chain": "Independent",
+        "drive_hours": 2.75,
+        "drive_time_text": "2 hrs, 45 mins",
+        "distance_miles": 185,
+        "operating_coaster_count": 5,
+        "notes": "Globally acclaimed family park home to The Voyage (6,442 ft woodie), Thunderbird (launched B&M wing), and free soft drinks.",
+        "sister_parks_85mi": [
+            {
+                "park_id": "prk_01hk000004",
+                "name": "Kentucky Kingdom",
+                "distance_miles": 75
+            }
+        ],
+        "intelligence_cache": {
+            "visit_classification": "Full-Throttle Day (9-12h)",
+            "recommended_duration_hours": 10.0,
+            "shade_rating": "Moderate (Wooded coaster hollows)",
+            "signature_must_eat": "Thanksgiving Feast (Plymouth Rock Cafe) & Hand-Dipped Fudge"
+        }
+    },
+    {
+        "park_id": "prk_01hk000008",
+        "slug": "indiana-beach",
+        "name": "Indiana Beach",
+        "city": "Monticello",
+        "state": "IN",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 40.7617,
+            "longitude": -86.7647
+        },
+        "chain": "IB Parks",
+        "drive_hours": 3.25,
+        "drive_time_text": "3 hrs, 15 mins",
+        "distance_miles": 195,
+        "operating_coaster_count": 7,
+        "notes": "Lake Shafer boardwalk park packed with compact wooden thrillers and classic Schwarzkopf loopers.",
+        "sister_parks_85mi": [],
+        "intelligence_cache": {
+            "visit_classification": "Solid Single Day (5-8.5h)",
+            "recommended_duration_hours": 6.0,
+            "shade_rating": "Moderate (Boardwalk canopies)",
+            "signature_must_eat": "Boardwalk Taco in a Bag & Deep-Fried Oreos"
+        }
+    },
+    {
+        "park_id": "prk_01hk000009",
+        "slug": "cedar-point",
+        "name": "Cedar Point",
+        "city": "Sandusky",
+        "state": "OH",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 41.4822,
+            "longitude": -82.6834
+        },
+        "chain": "Six Flags",
+        "drive_hours": 3.5,
+        "drive_time_text": "3 hrs, 30 mins",
+        "distance_miles": 210,
+        "operating_coaster_count": 17,
+        "notes": "The Roller Coaster Capital of the World along Lake Erie, featuring 17 world-class coasters.",
+        "sister_parks_85mi": [
+            {
+                "park_id": "prk_01hk000010",
+                "name": "Memphis Kiddie Park",
+                "distance_miles": 58
+            }
+        ],
+        "intelligence_cache": {
+            "visit_classification": "Multi-Day Required (1.5 - 2 Days)",
+            "recommended_duration_hours": 15.0,
+            "shade_rating": "Poor (High Heat / Exposed Peninsula Asphalt)",
+            "signature_must_eat": "Fresh Cut Fries (with malt vinegar) & Farmhouse Kitchen Smoked Flank Steak"
+        }
+    },
+    {
+        "park_id": "prk_01hk000010",
+        "slug": "memphis-kiddie-park",
+        "name": "Memphis Kiddie Park",
+        "city": "Brooklyn",
+        "state": "OH",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 41.4286,
+            "longitude": -81.7247
+        },
+        "chain": "Independent",
+        "drive_hours": 3.3,
+        "drive_time_text": "3 hrs, 20 mins",
+        "distance_miles": 220,
+        "operating_coaster_count": 1,
+        "notes": "Operating continuously since 1952; home to the oldest operating steel roller coaster in North America.",
+        "sister_parks_85mi": [
+            {
+                "park_id": "prk_01hk000009",
+                "name": "Cedar Point",
+                "distance_miles": 58
+            }
+        ],
+        "intelligence_cache": {
+            "visit_classification": "Half-Day Squeeze (≤ 4.5h)",
+            "recommended_duration_hours": 1.5,
+            "shade_rating": "Moderate (Mature perimeter trees)",
+            "signature_must_eat": "Classic Midway Popcorn & Cotton Candy"
+        }
+    },
+    {
+        "park_id": "prk_01hk000011",
+        "slug": "kennywood",
+        "name": "Kennywood",
+        "city": "West Mifflin",
+        "state": "PA",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 40.3861,
+            "longitude": -79.8664
+        },
+        "chain": "Herschend",
+        "drive_hours": 4.25,
+        "drive_time_text": "4 hrs, 15 mins",
+        "distance_miles": 275,
+        "operating_coaster_count": 8,
+        "notes": "Historic Pittsburgh landmark combining centenarian woodies with Phantom's Revenge (Herschend acquired).",
+        "sister_parks_85mi": [
+            {
+                "park_id": "prk_01hk000013",
+                "name": "Idlewild & SoakZone",
+                "distance_miles": 38
+            }
+        ],
+        "intelligence_cache": {
+            "visit_classification": "Solid Single Day (5-8.5h)",
+            "recommended_duration_hours": 7.5,
+            "shade_rating": "Good (Tree-covered historic midways)",
+            "signature_must_eat": "The Potato Patch Fries (with cheddar and bacon)"
+        }
+    },
+    {
+        "park_id": "prk_01hk000012",
+        "slug": "dollywood",
+        "name": "Dollywood",
+        "city": "Pigeon Forge",
+        "state": "TN",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 35.7953,
+            "longitude": -83.5308
+        },
+        "chain": "Herschend",
+        "drive_hours": 4.5,
+        "drive_time_text": "4 hrs, 30 mins",
+        "distance_miles": 280,
+        "operating_coaster_count": 9,
+        "notes": "Nestled in the Great Smoky Mountains; globally acclaimed for Southern hospitality and top-tier terrain coasters.",
+        "sister_parks_85mi": [],
+        "intelligence_cache": {
+            "visit_classification": "Full-Throttle Day (9-12h)",
+            "recommended_duration_hours": 10.5,
+            "shade_rating": "Excellent (Smoky Mountain Tree Canopy)",
+            "signature_must_eat": "Fresh Skillet Cinnamon Bread (The Grist Mill)"
+        }
+    },
+    {
+        "park_id": "prk_01hk000013",
+        "slug": "idlewild",
+        "name": "Idlewild & SoakZone",
+        "city": "Ligonier",
+        "state": "PA",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 40.2567,
+            "longitude": -79.2436
+        },
+        "chain": "Herschend",
+        "drive_hours": 4.75,
+        "drive_time_text": "4 hrs, 45 mins",
+        "distance_miles": 315,
+        "operating_coaster_count": 2,
+        "notes": "Laurel Highlands traditional park home to Rollo Coaster (1938 Herbert Schmeck classic; Herschend acquired).",
+        "sister_parks_85mi": [
+            {
+                "park_id": "prk_01hk000011",
+                "name": "Kennywood",
+                "distance_miles": 38
+            }
+        ],
+        "intelligence_cache": {
+            "visit_classification": "Half-Day Squeeze (≤ 4.5h)",
+            "recommended_duration_hours": 4.5,
+            "shade_rating": "Excellent (Lush wooded river valley)",
+            "signature_must_eat": "Laurel Highlands Kettle Corn & Waffles"
+        }
+    },
+    {
+        "park_id": "prk_01hk000014",
+        "slug": "lakemont-park",
+        "name": "Lakemont Park",
+        "city": "Altoona",
+        "state": "PA",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 40.4858,
+            "longitude": -78.3917
+        },
+        "chain": "Independent",
+        "drive_hours": 4.8,
+        "drive_time_text": "4 hrs, 50 mins",
+        "distance_miles": 315,
+        "operating_coaster_count": 2,
+        "notes": "Home to Leap-The-Dips (1902), officially the oldest operating roller coaster on Earth and a National Historic Landmark.",
+        "sister_parks_85mi": [
+            {
+                "park_id": "prk_01hk000015",
+                "name": "DelGrosso's",
+                "distance_miles": 10
+            }
+        ],
+        "intelligence_cache": {
+            "visit_classification": "Half-Day Squeeze (≤ 4.5h)",
+            "recommended_duration_hours": 3.0,
+            "shade_rating": "Moderate (Lakeside park grounds)",
+            "signature_must_eat": "Ballpark Style Soft Pretzels & Ice Cream"
+        }
+    },
+    {
+        "park_id": "prk_01hk000015",
+        "slug": "delgrossos",
+        "name": "DelGrosso's Amusement Park",
+        "city": "Tipton",
+        "state": "PA",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 40.6139,
+            "longitude": -78.3308
+        },
+        "chain": "Independent",
+        "drive_hours": 5.0,
+        "drive_time_text": "5 hrs, 00 mins",
+        "distance_miles": 325,
+        "operating_coaster_count": 1,
+        "notes": "Famous family park renowned for Italian pasta sauces, free admission, and spinning family coaster thrills.",
+        "sister_parks_85mi": [
+            {
+                "park_id": "prk_01hk000014",
+                "name": "Lakemont Park",
+                "distance_miles": 10
+            }
+        ],
+        "intelligence_cache": {
+            "visit_classification": "Half-Day Squeeze (≤ 4.5h)",
+            "recommended_duration_hours": 3.5,
+            "shade_rating": "Moderate (Pleasant grove picnic pavilion)",
+            "signature_must_eat": "Homemade Spaghetti & Meatballs with DelGrosso's Sauce"
+        }
+    },
+    {
+        "park_id": "prk_01hk000016",
+        "slug": "waldameer",
+        "name": "Waldameer & Water World",
+        "city": "Erie",
+        "state": "PA",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 42.1075,
+            "longitude": -80.1444
+        },
+        "chain": "Independent",
+        "drive_hours": 4.75,
+        "drive_time_text": "4 hrs, 45 mins",
+        "distance_miles": 325,
+        "operating_coaster_count": 4,
+        "notes": "Lake Erie gem featuring Ravine Flyer II, a world-class hybrid wooden terrain coaster spanning a 4-lane highway.",
+        "sister_parks_85mi": [],
+        "intelligence_cache": {
+            "visit_classification": "Solid Single Day (5-8.5h)",
+            "recommended_duration_hours": 6.0,
+            "shade_rating": "Good (Presque Isle shade groves)",
+            "signature_must_eat": "Smith's Ox Roast Sandwiches & Fresh Fried Dough"
+        }
+    },
+    {
+        "park_id": "prk_01hk000017",
+        "slug": "lake-winnie",
+        "name": "Lake Winnepesaukah",
+        "city": "Rossville",
+        "state": "GA",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 34.9392,
+            "longitude": -85.2344
+        },
+        "chain": "Independent",
+        "drive_hours": 5.25,
+        "drive_time_text": "5 hrs, 15 mins",
+        "distance_miles": 335,
+        "operating_coaster_count": 3,
+        "notes": "Picturesque lakeside family park near Chattanooga featuring the 1967 John C. Allen classic Cannon Ball.",
+        "sister_parks_85mi": [],
+        "intelligence_cache": {
+            "visit_classification": "Half-Day Squeeze (≤ 4.5h)",
+            "recommended_duration_hours": 4.0,
+            "shade_rating": "Good (Lakeside willow and oak shade)",
+            "signature_must_eat": "Lake Winnie Classic Corn Dogs & Cotton Candy"
+        }
+    },
+    {
+        "park_id": "prk_01hk000018",
+        "slug": "sfgam",
+        "name": "Six Flags Great America",
+        "city": "Gurnee",
+        "state": "IL",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 42.3703,
+            "longitude": -87.9358
+        },
+        "chain": "Six Flags",
+        "drive_hours": 5.25,
+        "drive_time_text": "5 hrs, 15 mins",
+        "distance_miles": 340,
+        "operating_coaster_count": 15,
+        "notes": "Chicago-area titan featuring world-record dive hardware, high-speed compressed-air launches, and RMC Goliath.",
+        "sister_parks_85mi": [],
+        "intelligence_cache": {
+            "visit_classification": "Full-Throttle Day (9-12h)",
+            "recommended_duration_hours": 10.5,
+            "shade_rating": "Moderate (Yankee Harbor and Southwest Territory shade)",
+            "signature_must_eat": "Manny's Smoked Turkey Legs & Funnel Cakes"
+        }
+    },
+    {
+        "park_id": "prk_01hk000019",
+        "slug": "michigans-adventure",
+        "name": "Michigan's Adventure",
+        "city": "Muskegon",
+        "state": "MI",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 43.3406,
+            "longitude": -86.2736
+        },
+        "chain": "Six Flags",
+        "drive_hours": 5.25,
+        "drive_time_text": "5 hrs, 15 mins",
+        "distance_miles": 350,
+        "operating_coaster_count": 7,
+        "notes": "Lakeside park featuring Shivering Timbers, one of the longest and purest out-and-back wooden coasters on Earth.",
+        "sister_parks_85mi": [],
+        "intelligence_cache": {
+            "visit_classification": "Solid Single Day (5-8.5h)",
+            "recommended_duration_hours": 5.5,
+            "shade_rating": "Poor (Open grassy midways)",
+            "signature_must_eat": "Hand-dipped ice cream cones & Elephant Ears"
+        }
+    },
+    {
+        "park_id": "prk_01hk000020",
+        "slug": "sfstl",
+        "name": "Six Flags St. Louis",
+        "city": "Eureka",
+        "state": "MO",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 38.5133,
+            "longitude": -90.6728
+        },
+        "chain": "Six Flags",
+        "drive_hours": 5.5,
+        "drive_time_text": "5 hrs, 30 mins",
+        "distance_miles": 365,
+        "operating_coaster_count": 9,
+        "notes": "Midwest thrill park offering intense wooden terrain coasters, GCI twisters, and reverse shuttle launches.",
+        "sister_parks_85mi": [],
+        "intelligence_cache": {
+            "visit_classification": "Solid Single Day (5-8.5h)",
+            "recommended_duration_hours": 7.0,
+            "shade_rating": "Moderate (Forested terrain hillside)",
+            "signature_must_eat": "St. Louis Toasted Ravioli & Smoked Pulled Pork"
+        }
+    },
+    {
+        "park_id": "prk_01hk000021",
+        "slug": "carowinds",
+        "name": "Carowinds",
+        "city": "Charlotte",
+        "state": "NC",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 35.1042,
+            "longitude": -80.9419
+        },
+        "chain": "Six Flags",
+        "drive_hours": 6.3,
+        "drive_time_text": "6 hrs, 20 mins",
+        "distance_miles": 390,
+        "operating_coaster_count": 12,
+        "notes": "Carolinas powerhouse anchored by Fury 325, the world's premier 95mph B&M giga coaster.",
+        "sister_parks_85mi": [],
+        "intelligence_cache": {
+            "visit_classification": "Full-Throttle Day (9-12h)",
+            "recommended_duration_hours": 9.5,
+            "shade_rating": "Moderate (State-line plaza has open sun hazard)",
+            "signature_must_eat": "Carolina Smoked Pork BBQ & Peach Cobbler Funnel Cake"
+        }
+    },
+    {
+        "park_id": "prk_01hk000022",
+        "slug": "little-amerricka",
+        "name": "Little Amerricka",
+        "city": "Marshall",
+        "state": "WI",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 43.1583,
+            "longitude": -89.0667
+        },
+        "chain": "Independent",
+        "drive_hours": 6.5,
+        "drive_time_text": "6 hrs, 30 mins",
+        "distance_miles": 415,
+        "operating_coaster_count": 4,
+        "notes": "Charming family park preserving rare vintage wooden classics and the historic 1969 Swiss Toboggan.",
+        "sister_parks_85mi": [
+            {
+                "park_id": "prk_01hk000032",
+                "name": "Mt. Olympus",
+                "distance_miles": 65
+            }
+        ],
+        "intelligence_cache": {
+            "visit_classification": "Half-Day Squeeze (≤ 4.5h)",
+            "recommended_duration_hours": 3.5,
+            "shade_rating": "Moderate (Rural tree canopies)",
+            "signature_must_eat": "Wisconsin Fresh Fried Cheese Curds"
+        }
+    },
+    {
+        "park_id": "prk_01hk000023",
+        "slug": "darien-lake",
+        "name": "Six Flags Darien Lake",
+        "city": "Darien Center",
+        "state": "NY",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 42.9297,
+            "longitude": -78.3933
+        },
+        "chain": "Six Flags",
+        "drive_hours": 6.25,
+        "drive_time_text": "6 hrs, 15 mins",
+        "distance_miles": 400,
+        "operating_coaster_count": 7,
+        "notes": "Western NY destination park featuring an Intamin hypercoaster spanning a large lake and Tantrum Euro-Fighter.",
+        "sister_parks_85mi": [
+            {
+                "park_id": "prk_01hk000026",
+                "name": "Niagara Amusement Park",
+                "distance_miles": 42
+            },
+            {
+                "park_id": "prk_01hk000027",
+                "name": "Frank 'N Coaster",
+                "distance_miles": 48
+            },
+            {
+                "park_id": "prk_01hk000028",
+                "name": "Seabreeze",
+                "distance_miles": 52
+            }
+        ],
+        "intelligence_cache": {
+            "visit_classification": "Solid Single Day (5-8.5h)",
+            "recommended_duration_hours": 6.5,
+            "shade_rating": "Moderate (Lakeside breezes)",
+            "signature_must_eat": "Buffalo Wings & Weber's Mustard Bratwurst"
+        }
+    },
+    {
+        "park_id": "prk_01hk000024",
+        "slug": "hersheypark",
+        "name": "Hersheypark",
+        "city": "Hershey",
+        "state": "PA",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 40.2889,
+            "longitude": -76.6547
+        },
+        "chain": "Independent",
+        "drive_hours": 6.3,
+        "drive_time_text": "6 hrs, 20 mins",
+        "distance_miles": 420,
+        "operating_coaster_count": 14,
+        "notes": "Chocolatetown mega-park featuring Wildcat's Revenge (RMC), Skyrush, and massive hypercoaster airtime.",
+        "sister_parks_85mi": [
+            {
+                "park_id": "prk_01hk000025",
+                "name": "Dutch Wonderland",
+                "distance_miles": 28
+            },
+            {
+                "park_id": "prk_01hk000031",
+                "name": "Knoebels",
+                "distance_miles": 52
+            }
+        ],
+        "intelligence_cache": {
+            "visit_classification": "Full-Throttle Day (9-12h)",
+            "recommended_duration_hours": 11.0,
+            "shade_rating": "Good (Spring Creek ravine shade)",
+            "signature_must_eat": "Milton's King Size Shakes & Spring House Smokehouse Brisket"
+        }
+    },
+    {
+        "park_id": "prk_01hk000025",
+        "slug": "dutch-wonderland",
+        "name": "Dutch Wonderland",
+        "city": "Lancaster",
+        "state": "PA",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 40.0383,
+            "longitude": -76.2417
+        },
+        "chain": "Herschend",
+        "drive_hours": 6.5,
+        "drive_time_text": "6 hrs, 30 mins",
+        "distance_miles": 425,
+        "operating_coaster_count": 3,
+        "notes": "Pennsylvania Dutch Country family park featuring castle façades and CCI's first coaster (Herschend acquired).",
+        "sister_parks_85mi": [
+            {
+                "park_id": "prk_01hk000024",
+                "name": "Hersheypark",
+                "distance_miles": 28
+            },
+            {
+                "park_id": "prk_01hk000031",
+                "name": "Knoebels",
+                "distance_miles": 65
+            },
+            {
+                "park_id": "prk_01hk000034",
+                "name": "Dorney Park",
+                "distance_miles": 68
+            }
+        ],
+        "intelligence_cache": {
+            "visit_classification": "Half-Day Squeeze (≤ 4.5h)",
+            "recommended_duration_hours": 4.5,
+            "shade_rating": "Good (Mature shaded walkways)",
+            "signature_must_eat": "Dutch Country Whoopie Pies & Soft Pretzels"
+        }
+    },
+    {
+        "park_id": "prk_01hk000026",
+        "slug": "niagara-amusement-park",
+        "name": "Niagara Amusement Park",
+        "city": "Grand Island",
+        "state": "NY",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 43.0450,
+            "longitude": -78.9550
+        },
+        "chain": "IB Parks",
+        "drive_hours": 6.75,
+        "drive_time_text": "6 hrs, 45 mins",
+        "distance_miles": 435,
+        "operating_coaster_count": 2,
+        "notes": "Niagara riverfront park featuring Silver Comet, an acclaimed CCI hybrid wooden coaster.",
+        "sister_parks_85mi": [
+            {
+                "park_id": "prk_01hk000027",
+                "name": "Frank 'N Coaster",
+                "distance_miles": 7
+            },
+            {
+                "park_id": "prk_01hk000023",
+                "name": "Six Flags Darien Lake",
+                "distance_miles": 42
+            }
+        ],
+        "intelligence_cache": {
+            "visit_classification": "Half-Day Squeeze (≤ 4.5h)",
+            "recommended_duration_hours": 3.0,
+            "shade_rating": "Moderate (Riverfront park grounds)",
+            "signature_must_eat": "Boardwalk Fried Dough & Fresh Lemonade"
+        }
+    },
+    {
+        "park_id": "prk_01hk000027",
+        "slug": "frank-n-coaster",
+        "name": "Frank 'N Coaster",
+        "city": "Niagara Falls",
+        "state": "ON",
+        "country": "Canada",
+        "coordinates": {
+            "latitude": 43.0900,
+            "longitude": -79.0800
+        },
+        "chain": "Independent",
+        "drive_hours": 6.75,
+        "drive_time_text": "6 hrs, 45 mins",
+        "distance_miles": 440,
+        "operating_coaster_count": 1,
+        "notes": "Unique rooftop steel coaster overlooking Clifton Hill tourist strip and Niagara Falls.",
+        "sister_parks_85mi": [
+            {
+                "park_id": "prk_01hk000026",
+                "name": "Niagara Amusement Park",
+                "distance_miles": 7
+            },
+            {
+                "park_id": "prk_01hk000023",
+                "name": "Six Flags Darien Lake",
+                "distance_miles": 48
+            },
+            {
+                "park_id": "prk_01hk000029",
+                "name": "Canada's Wonderland",
+                "distance_miles": 82
+            }
+        ],
+        "intelligence_cache": {
+            "visit_classification": "Half-Day Squeeze (≤ 4.5h)",
+            "recommended_duration_hours": 1.5,
+            "shade_rating": "Poor (Exposed rooftop setting)",
+            "signature_must_eat": "Clifton Hill Canadian Poutine & BeaverTails"
+        }
+    },
+    {
+        "park_id": "prk_01hk000028",
+        "slug": "seabreeze",
+        "name": "Seabreeze",
+        "city": "Rochester",
+        "state": "NY",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 43.2450,
+            "longitude": -77.5350
+        },
+        "chain": "Independent",
+        "drive_hours": 6.75,
+        "drive_time_text": "6 hrs, 45 mins",
+        "distance_miles": 445,
+        "operating_coaster_count": 4,
+        "notes": "Historic lakefront park operating since 1879, featuring the 1920 Jack Rabbit wooden landmark.",
+        "sister_parks_85mi": [
+            {
+                "park_id": "prk_01hk000023",
+                "name": "Six Flags Darien Lake",
+                "distance_miles": 52
+            }
+        ],
+        "intelligence_cache": {
+            "visit_classification": "Solid Single Day (5-8.5h)",
+            "recommended_duration_hours": 5.0,
+            "shade_rating": "Good (Lake Ontario grove canopies)",
+            "signature_must_eat": "Rochester White Hots & Custard Cones"
+        }
+    },
+    {
+        "park_id": "prk_01hk000029",
+        "slug": "canadas-wonderland",
+        "name": "Canada's Wonderland",
+        "city": "Vaughan",
+        "state": "ON",
+        "country": "Canada",
+        "coordinates": {
+            "latitude": 43.8433,
+            "longitude": -79.5392
+        },
+        "chain": "Six Flags",
+        "drive_hours": 7.25,
+        "drive_time_text": "7 hrs, 15 mins",
+        "distance_miles": 465,
+        "operating_coaster_count": 18,
+        "notes": "Canada's premier theme park boasting 18 roller coasters, B&M gigas, and AlpenFury mountain launch.",
+        "sister_parks_85mi": [
+            {
+                "park_id": "prk_01hk000027",
+                "name": "Frank 'N Coaster",
+                "distance_miles": 82
+            }
+        ],
+        "intelligence_cache": {
+            "visit_classification": "Multi-Day Required (1.5 - 2 Days)",
+            "recommended_duration_hours": 14.5,
+            "shade_rating": "Moderate (Wonder Mountain perimeter has shade)",
+            "signature_must_eat": "Authentic Canadian Funnel Cakes & Poutine"
+        }
+    },
+    {
+        "park_id": "prk_01hk000030",
+        "slug": "kings-dominion",
+        "name": "Kings Dominion",
+        "city": "Doswell",
+        "state": "VA",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 37.8428,
+            "longitude": -77.4439
+        },
+        "chain": "Six Flags",
+        "drive_hours": 7.25,
+        "drive_time_text": "7 hrs, 15 mins",
+        "distance_miles": 470,
+        "operating_coaster_count": 12,
+        "notes": "Virginia thrill park featuring Pantherian (Intamin giga), Rapterra (B&M launched wing), and RMC Twisted Timbers.",
+        "sister_parks_85mi": [
+            {
+                "park_id": "prk_01hk000037",
+                "name": "Busch Gardens Williamsburg",
+                "distance_miles": 65
+            }
+        ],
+        "intelligence_cache": {
+            "visit_classification": "Full-Throttle Day (9-12h)",
+            "recommended_duration_hours": 10.0,
+            "shade_rating": "Good (Dense Virginia tree coverage in Old Virginia)",
+            "signature_must_eat": "Grain & Grill Roasted Chicken & Blue Ice Cream"
+        }
+    },
+    {
+        "park_id": "prk_01hk000031",
+        "slug": "knoebels",
+        "name": "Knoebels",
+        "city": "Elysburg",
+        "state": "PA",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 40.8875,
+            "longitude": -76.5333
+        },
+        "chain": "Independent",
+        "drive_hours": 7.25,
+        "drive_time_text": "7 hrs, 15 mins",
+        "distance_miles": 475,
+        "operating_coaster_count": 6,
+        "notes": "World-renowned wooded resort park famous for Phoenix (#1 wooden coaster on Earth) and free admission.",
+        "sister_parks_85mi": [
+            {
+                "park_id": "prk_01hk000024",
+                "name": "Hersheypark",
+                "distance_miles": 52
+            },
+            {
+                "park_id": "prk_01hk000025",
+                "name": "Dutch Wonderland",
+                "distance_miles": 65
+            },
+            {
+                "park_id": "prk_01hk000034",
+                "name": "Dorney Park",
+                "distance_miles": 65
+            }
+        ],
+        "intelligence_cache": {
+            "visit_classification": "Solid Single Day (5-8.5h)",
+            "recommended_duration_hours": 8.0,
+            "shade_rating": "Excellent (Completely nestled under forest canopy)",
+            "signature_must_eat": "Birch Beer, Fresh Potato Cakes & Cesari's Pizza"
+        }
+    },
+    {
+        "park_id": "prk_01hk000032",
+        "slug": "mt-olympus",
+        "name": "Mt. Olympus",
+        "city": "Wisconsin Dells",
+        "state": "WI",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 43.5931,
+            "longitude": -89.7803
+        },
+        "chain": "Independent",
+        "drive_hours": 7.5,
+        "drive_time_text": "7 hrs, 30 mins",
+        "distance_miles": 485,
+        "operating_coaster_count": 5,
+        "notes": "Mythology resort park featuring Hades 360 with an 800-foot underground parking lot tunnel and full inversion.",
+        "sister_parks_85mi": [
+            {
+                "park_id": "prk_01hk000022",
+                "name": "Little Amerricka",
+                "distance_miles": 65
+            }
+        ],
+        "intelligence_cache": {
+            "visit_classification": "Solid Single Day (5-8.5h)",
+            "recommended_duration_hours": 6.0,
+            "shade_rating": "Poor (Exposed asphalt midways)",
+            "signature_must_eat": "Greek Gyros & Wisconsin Fried Cheese Curds"
+        }
+    },
+    {
+        "park_id": "prk_01hk000033",
+        "slug": "bay-beach",
+        "name": "Bay Beach",
+        "city": "Green Bay",
+        "state": "WI",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 44.5369,
+            "longitude": -87.9864
+        },
+        "chain": "Independent",
+        "drive_hours": 7.5,
+        "drive_time_text": "7 hrs, 30 mins",
+        "distance_miles": 490,
+        "operating_coaster_count": 1,
+        "notes": "Municipal park charging 25-cent tickets, home to Elvis Presley's favorite wooden coaster rebuilt by Gravity Group.",
+        "sister_parks_85mi": [],
+        "intelligence_cache": {
+            "visit_classification": "Half-Day Squeeze (≤ 4.5h)",
+            "recommended_duration_hours": 2.5,
+            "shade_rating": "Good (Lakefront park trees)",
+            "signature_must_eat": "Bay Beach 25-cent Hot Dogs & Ice Cream"
+        }
+    },
+    {
+        "park_id": "prk_01hk000034",
+        "slug": "dorney-park",
+        "name": "Dorney Park",
+        "city": "Allentown",
+        "state": "PA",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 40.5794,
+            "longitude": -75.5311
+        },
+        "chain": "Six Flags",
+        "drive_hours": 7.5,
+        "drive_time_text": "7 hrs, 30 mins",
+        "distance_miles": 495,
+        "operating_coaster_count": 7,
+        "notes": "Pennsylvania park featuring the new Iron Menace dive coaster, Steel Force hyper, and B&M inverted thrills.",
+        "sister_parks_85mi": [
+            {
+                "park_id": "prk_01hk000031",
+                "name": "Knoebels",
+                "distance_miles": 65
+            },
+            {
+                "park_id": "prk_01hk000025",
+                "name": "Dutch Wonderland",
+                "distance_miles": 68
+            },
+            {
+                "park_id": "prk_01hk000039",
+                "name": "Six Flags Great Adventure",
+                "distance_miles": 78
+            }
+        ],
+        "intelligence_cache": {
+            "visit_classification": "Solid Single Day (5-8.5h)",
+            "recommended_duration_hours": 7.5,
+            "shade_rating": "Moderate (Hydra and Talon hills have open sun)",
+            "signature_must_eat": "Crabfries with Cheese Sauce (Chickie's & Pete's)"
+        }
+    },
+    {
+        "park_id": "prk_01hk000035",
+        "slug": "sfog",
+        "name": "Six Flags Over Georgia",
+        "city": "Austell",
+        "state": "GA",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 33.7705,
+            "longitude": -84.5517
+        },
+        "chain": "Six Flags",
+        "drive_hours": 6.5,
+        "drive_time_text": "6 hrs, 30 mins",
+        "distance_miles": 420,
+        "operating_coaster_count": 11,
+        "notes": "Atlanta landmark featuring Goliath (B&M hyper), Twisted Cyclone (RMC), and classic Schwarzkopf loops.",
+        "sister_parks_85mi": [],
+        "intelligence_cache": {
+            "visit_classification": "Solid Single Day (5-8.5h)",
+            "recommended_duration_hours": 8.0,
+            "shade_rating": "Good (Historic pine and hardwood hillsides)",
+            "signature_must_eat": "Southern Fried Chicken Tenders & Georgia Peach Cobbler"
+        }
+    },
+    {
+        "park_id": "prk_01hk000036",
+        "slug": "alabama-adventure",
+        "name": "Alabama Adventure",
+        "city": "Bessemer",
+        "state": "AL",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 33.3768,
+            "longitude": -87.0039
+        },
+        "chain": "Independent",
+        "drive_hours": 7.25,
+        "drive_time_text": "7 hrs, 15 mins",
+        "distance_miles": 485,
+        "operating_coaster_count": 2,
+        "notes": "Features Rampage, an aggressive 1998 CCI wooden terrain hybrid with sustained airtime and ferocious laterals.",
+        "sister_parks_85mi": [],
+        "intelligence_cache": {
+            "visit_classification": "Half-Day Squeeze (≤ 4.5h)",
+            "recommended_duration_hours": 4.0,
+            "shade_rating": "Moderate (Southern pine groves)",
+            "signature_must_eat": "Alabama BBQ Pulled Pork & Fried Oreos"
+        }
+    },
+    {
+        "park_id": "prk_01hk000037",
+        "slug": "bgw",
+        "name": "Busch Gardens Williamsburg",
+        "city": "Williamsburg",
+        "state": "VA",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 37.2333,
+            "longitude": -76.6456
+        },
+        "chain": "Independent",
+        "drive_hours": 8.25,
+        "drive_time_text": "8 hrs, 15 mins",
+        "distance_miles": 530,
+        "operating_coaster_count": 9,
+        "notes": "Consistently voted the World's Most Beautiful Theme Park, pairing extreme multi-launches with scenic river bluffs.",
+        "sister_parks_85mi": [
+            {
+                "park_id": "prk_01hk000030",
+                "name": "Kings Dominion",
+                "distance_miles": 65
+            }
+        ],
+        "intelligence_cache": {
+            "visit_classification": "Full-Throttle Day (9-12h)",
+            "recommended_duration_hours": 10.5,
+            "shade_rating": "Excellent (Extensive natural ravine forests)",
+            "signature_must_eat": "German Sausages & Warm Pretzels (Das Festhaus)"
+        }
+    },
+    {
+        "park_id": "prk_01hk000038",
+        "slug": "adventureland",
+        "name": "Adventureland",
+        "city": "Altoona",
+        "state": "IA",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 41.6514,
+            "longitude": -93.4869
+        },
+        "chain": "Herschend",
+        "drive_hours": 8.25,
+        "drive_time_text": "8 hrs, 15 mins",
+        "distance_miles": 540,
+        "operating_coaster_count": 6,
+        "notes": "Des Moines resort featuring The Monster (Gerstlauer Infinity) and CCI's 1993 first build (Herschend acquired).",
+        "sister_parks_85mi": [],
+        "intelligence_cache": {
+            "visit_classification": "Solid Single Day (5-8.5h)",
+            "recommended_duration_hours": 7.0,
+            "shade_rating": "Moderate (Main Street shaded verandas)",
+            "signature_must_eat": "Iowa Pork Tenderloin Sandwich & Fresh Funnel Cakes"
+        }
+    },
+    {
+        "park_id": "prk_01hk000039",
+        "slug": "sfgadv",
+        "name": "Six Flags Great Adventure",
+        "city": "Jackson",
+        "state": "NJ",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 40.1378,
+            "longitude": -74.4411
+        },
+        "chain": "Six Flags",
+        "drive_hours": 8.75,
+        "drive_time_text": "8 hrs, 45 mins",
+        "distance_miles": 550,
+        "operating_coaster_count": 12,
+        "notes": "New Jersey titan home to El Toro (intense prefab woodie), Nitro hyper, and RMC single-rail speed.",
+        "sister_parks_85mi": [
+            {
+                "park_id": "prk_01hk000040",
+                "name": "Casino Pier",
+                "distance_miles": 24
+            },
+            {
+                "park_id": "prk_01hk000043",
+                "name": "Nickelodeon Universe (NJ)",
+                "distance_miles": 55
+            },
+            {
+                "park_id": "prk_01hk000041",
+                "name": "Playland's Castaway Cove",
+                "distance_miles": 68
+            },
+            {
+                "park_id": "prk_01hk000034",
+                "name": "Dorney Park",
+                "distance_miles": 78
+            }
+        ],
+        "intelligence_cache": {
+            "visit_classification": "Full-Throttle Day (9-12h)",
+            "recommended_duration_hours": 10.0,
+            "shade_rating": "Moderate (Pine Barrens surrounding)",
+            "signature_must_eat": "Pork Roll Breakfast Sandwich & Boardwalk Cheesesteaks"
+        }
+    },
+    {
+        "park_id": "prk_01hk000040",
+        "slug": "casino-pier",
+        "name": "Casino Pier",
+        "city": "Seaside Heights",
+        "state": "NJ",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 39.9489,
+            "longitude": -74.0731
+        },
+        "chain": "Independent",
+        "drive_hours": 8.75,
+        "drive_time_text": "8 hrs, 45 mins",
+        "distance_miles": 570,
+        "operating_coaster_count": 2,
+        "notes": "Rebuilt Jersey Shore pier featuring Hydrus, a beyond-vertical Gerstlauer Euro-Fighter overlooking the Atlantic.",
+        "sister_parks_85mi": [
+            {
+                "park_id": "prk_01hk000039",
+                "name": "Six Flags Great Adventure",
+                "distance_miles": 24
+            },
+            {
+                "park_id": "prk_01hk000041",
+                "name": "Playland's Castaway Cove",
+                "distance_miles": 54
+            },
+            {
+                "park_id": "prk_01hk000043",
+                "name": "Nickelodeon Universe (NJ)",
+                "distance_miles": 68
+            }
+        ],
+        "intelligence_cache": {
+            "visit_classification": "Half-Day Squeeze (≤ 4.5h)",
+            "recommended_duration_hours": 3.0,
+            "shade_rating": "Poor (Oceanfront open pier)",
+            "signature_must_eat": "Jersey Shore Giant Slice Pizza & Kohr's Frozen Custard"
+        }
+    },
+    {
+        "park_id": "prk_01hk000041",
+        "slug": "castaway-cove",
+        "name": "Playland's Castaway Cove",
+        "city": "Ocean City",
+        "state": "NJ",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 39.2797,
+            "longitude": -74.5714
+        },
+        "chain": "Independent",
+        "drive_hours": 9.0,
+        "drive_time_text": "9 hrs, 00 mins",
+        "distance_miles": 575,
+        "operating_coaster_count": 3,
+        "notes": "Ocean boardwalk pier featuring GaleForce, a compact 125-ft triple-launch S&S thriller with 3 inversions.",
+        "sister_parks_85mi": [
+            {
+                "park_id": "prk_01hk000045",
+                "name": "Morey's Piers",
+                "distance_miles": 28
+            },
+            {
+                "park_id": "prk_01hk000040",
+                "name": "Casino Pier",
+                "distance_miles": 54
+            },
+            {
+                "park_id": "prk_01hk000039",
+                "name": "Six Flags Great Adventure",
+                "distance_miles": 68
+            }
+        ],
+        "intelligence_cache": {
+            "visit_classification": "Half-Day Squeeze (≤ 4.5h)",
+            "recommended_duration_hours": 3.5,
+            "shade_rating": "Poor (Boardwalk open sun)",
+            "signature_must_eat": "Manco & Manco Pizza & Johnson's Popcorn"
+        }
+    },
+    {
+        "park_id": "prk_01hk000042",
+        "slug": "silver-dollar-city",
+        "name": "Silver Dollar City",
+        "city": "Branson",
+        "state": "MO",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 36.6697,
+            "longitude": -93.3389
+        },
+        "chain": "Herschend",
+        "drive_hours": 8.75,
+        "drive_time_text": "8 hrs, 45 mins",
+        "distance_miles": 580,
+        "operating_coaster_count": 7,
+        "notes": "Ozark mountain craft village combining elite engineering (Time Traveler Xtreme spinner, RMC Outlaw Run) with natural terrain.",
+        "sister_parks_85mi": [],
+        "intelligence_cache": {
+            "visit_classification": "Full-Throttle Day (9-12h)",
+            "recommended_duration_hours": 10.5,
+            "shade_rating": "Excellent (Deep Ozark forest canopy)",
+            "signature_must_eat": "Skillet Sausage & Potatoes, Hot Cinnamon Bread, & Eva & Delilah's Pastries"
+        }
+    },
+    {
+        "park_id": "prk_01hk000043",
+        "slug": "nickelodeon-universe-nj",
+        "name": "Nickelodeon Universe (NJ)",
+        "city": "East Rutherford",
+        "state": "NJ",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 40.8067,
+            "longitude": -74.0725
+        },
+        "chain": "Independent",
+        "drive_hours": 8.75,
+        "drive_time_text": "8 hrs, 45 mins",
+        "distance_miles": 580,
+        "operating_coaster_count": 5,
+        "notes": "Massive climate-controlled indoor park inside American Dream mall; home to the world's steepest drop (121.5°).",
+        "sister_parks_85mi": [
+            {
+                "park_id": "prk_01hk000039",
+                "name": "Six Flags Great Adventure",
+                "distance_miles": 55
+            },
+            {
+                "park_id": "prk_01hk000040",
+                "name": "Casino Pier",
+                "distance_miles": 68
+            }
+        ],
+        "intelligence_cache": {
+            "visit_classification": "Solid Single Day (5-8.5h)",
+            "recommended_duration_hours": 6.5,
+            "shade_rating": "Indoor (100% Climate Controlled)",
+            "signature_must_eat": "American Dream Food Hall Specialty Burgers & Bubble Tea"
+        }
+    },
+    {
+        "park_id": "prk_01hk000044",
+        "slug": "worlds-of-fun",
+        "name": "Worlds of Fun",
+        "city": "Kansas City",
+        "state": "MO",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 39.1725,
+            "longitude": -94.4853
+        },
+        "chain": "Six Flags",
+        "drive_hours": 8.75,
+        "drive_time_text": "8 hrs, 45 mins",
+        "distance_miles": 585,
+        "operating_coaster_count": 7,
+        "notes": "Heartland adventure park featuring Mamba (205-ft hyper), Prowler (GCI woodie), and modern Zambezi Zinger hybrid.",
+        "sister_parks_85mi": [],
+        "intelligence_cache": {
+            "visit_classification": "Solid Single Day (5-8.5h)",
+            "recommended_duration_hours": 7.5,
+            "shade_rating": "Moderate (Wooded coaster ravines in Africa section)",
+            "signature_must_eat": "Kansas City Burnt Ends BBQ & Cotton Candy"
+        }
+    },
+    {
+        "park_id": "prk_01hk000045",
+        "slug": "moreys-piers",
+        "name": "Morey's Piers",
+        "city": "Wildwood",
+        "state": "NJ",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 38.9897,
+            "longitude": -74.8053
+        },
+        "chain": "Independent",
+        "drive_hours": 9.25,
+        "drive_time_text": "9 hrs, 15 mins",
+        "distance_miles": 590,
+        "operating_coaster_count": 7,
+        "notes": "Iconic oceanfront amusement piers featuring The Great White wooden coaster diving beneath the beach boardwalk.",
+        "sister_parks_85mi": [
+            {
+                "park_id": "prk_01hk000041",
+                "name": "Playland's Castaway Cove",
+                "distance_miles": 28
+            }
+        ],
+        "intelligence_cache": {
+            "visit_classification": "Solid Single Day (5-8.5h)",
+            "recommended_duration_hours": 7.0,
+            "shade_rating": "Poor (High Heat / Open Ocean Piers)",
+            "signature_must_eat": "Curley's Fries & Jumbo Saltwater Taffy"
+        }
+    },
+    {
+        "park_id": "prk_01hk000046",
+        "slug": "wild-adventures",
+        "name": "Wild Adventures",
+        "city": "Valdosta",
+        "state": "GA",
+        "country": "USA",
+        "coordinates": {
+            "latitude": 30.8327,
+            "longitude": -83.2785
+        },
+        "chain": "Herschend",
+        "drive_hours": 10.0,
+        "drive_time_text": "10 hrs, 00 mins",
+        "distance_miles": 695,
+        "operating_coaster_count": 5,
+        "notes": "Southern zoological theme park featuring animal exhibits and roller coasters (Herschend owned & operated).",
+        "sister_parks_85mi": [],
+        "intelligence_cache": {
+            "visit_classification": "Solid Single Day (5-8.5h)",
+            "recommended_duration_hours": 6.0,
+            "shade_rating": "Good (Subtropical cypress and pine canopy)",
+            "signature_must_eat": "Southern Fried Catfish Bites & Boiled Peanuts"
+        }
+    }
+]
