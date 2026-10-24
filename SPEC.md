@@ -269,7 +269,36 @@ Live shows are scheduled strategically during peak fatigue hours ($1:30\text{ PM
 
 ---
 
-## 10. Unified Firestore Data Schemas
+## 10. Passholder Synergies, Financial Optimization & Cost Engineering
+
+Expedition planning operates across both individual trips and full season budgeting. Season passes and chain-wide add-ons transform regional economics:
+
+### 10.1 Chain Pass Synergies (The Anchor Park Strategy)
+* **All-Park Passport Programs (e.g., Six Flags / Cedar Fair Merger, Herschend, SeaWorld/Busch Gardens)**:
+  * Buying an All-Park Passport on a home park pass (e.g., Kings Island Gold/Prestige + All-Park) unlocks unlimited free gate admission and free general parking across dozens of regional sister parks (*Cedar Point, Kings Dominion, Carowinds, Dorney Park, Michigan's Adventure, Six Flags Great America, Six Flags St. Louis*).
+  * **Seasonal Itinerary Anchor Rule**: When planning an entire summer season, the engine highlights "Passholder Free-Gate" clusters as the cost-effective backbone for long weekends, saving $\$60 - \$95$ per person in gate admission and $\$30 - \$35$ per visit in parking fees.
+
+### 10.2 All-Park Fast Lane / Flash Pass: Feasibility vs. Vacation Days
+* **The Weekend Feasibility Equation**: Taking mid-week vacation days incurs real opportunity costs (burned PTO days), and low-attendance days frequently suffer from operational understaffing (single-train operations, closed secondary food venues, delayed ride openings).
+* **The Multi-Park / All-Season Fast Lane Strategy**:
+  * Investing in an All-Season / All-Park Fast Lane (or single-day Fast Lane Plus on peak Saturdays) allows aggressive, high-efficiency Saturday/Sunday touring during peak summer without queue stagnation.
+  * The engine's pacing model recalibrates with $M_{\text{fastpass}} = 0.55$, transforming a 12-hour Saturday queue grind into an effortless 6-hour power-run, preserving vacation days while guaranteeing full-circuit coaster completion.
+
+### 10.3 All-Season Dining & Drink Add-On Amortization
+* **All-Park Season Dining Passes**:
+  * Provides two meals per visit spaced 4 hours apart at participating scratch-kitchens and food halls across all chain parks.
+  * Amortizes to breakeven after roughly 3–4 park visits; on a 10-park season loop, eliminates virtually all food costs ($>\$500$ in dining savings per person).
+* **All-Season Drink Plans**: Unlimited refills (fountain drinks or ICEE) every 15 minutes across all parks, preventing expensive dehydration costs in peak summer.
+
+### 10.4 Financial ROI & Trip Cost Estimator
+The trip builder tracks and projects total trip expenses:
+* **Gate Admission Savings**: Automatically credits $\$0$ for parks covered under active household passes.
+* **Parking Amortization**: Highlights free parking coverage (typically saves $\$30 - \$40$/day).
+* **Pass Breakeven Tracker**: Calculates cumulative savings across all trips in a calendar year against pass purchase price.
+
+---
+
+## 11. Unified Firestore Data Schemas
 
 All entities are stored uniformly in Cloud Firestore. Offline persistence is enabled client-side.
 
@@ -371,7 +400,18 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
     "city": "Mason",
     "state": "OH",
     "coordinates": { "latitude": 39.3601, "longitude": -84.3099 }
-  }
+  },
+  "active_season_passes": [
+    {
+      "chain": "Six Flags / Cedar Fair",
+      "pass_tier": "Gold + All-Park Passport",
+      "valid_year": 2026,
+      "includes_parking": true,
+      "includes_all_park_dining": true,
+      "includes_all_park_fastlane": false,
+      "holders": ["uid_user_1", "uid_user_2"]
+    }
+  ]
 }
 ```
 
