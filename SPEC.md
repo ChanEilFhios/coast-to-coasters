@@ -139,8 +139,29 @@ Expedition itineraries must adapt dynamically to the intended nature of the trip
 * **"Park-to-Close" vs. "Evening Off-Property" Mode**:
   * **Park-to-Close Mode (Default for Enthusiast/Night Ride Days)**: When the party chooses to close down the park (e.g. staying until 10:00 PM or 11:00 PM for night rides and fireworks), off-property nightlife and restaurant recommendations are suppressed. The itinerary transitions directly to quick post-close lodging check-in.
   * **Early Exit / Evening Leisure Mode**: If leaving by 6:00 PM – 7:00 PM, the engine unlocks curated dinner spots, local craft breweries, and evening attractions.
+* **"Water Park Inclusion" Toggle**:
+  * Parks with integrated or adjacent water parks (e.g., Splashin' Safari at Holiday World, Soak City at Kings Island/Cedar Point, Hurricane Harbor):
+    * **Water Park OFF (Default Coaster Hunter)**: Excludes water park time component ($T_{\text{waterpark}} = 0$) and water park packing items.
+    * **Water Park ON**: Automatically schedules the $3.5\text{-hour}$ water park block ($+210\text{ min}$) during peak heat hours ($12:00\text{ PM} - 3:30\text{ PM}$) and activates water gear in the trip packing checklist.
 * **"En Route Quirky Attractions" Toggle**:
   * Allows users to enable or disable roadside oddities, scenic overlooks, scenic railways, or mini-golf along the highway corridor. Suppressed when the trip priority is strictly high-efficiency coaster transit.
+
+### Rule 8: Dynamic Expedition Packing Generator
+The system generates a customized packing checklist tailored to the trip's parameters, weather forecasts, and park attributes:
+* **Core Coaster Essentials**:
+  * Zipper/cargo-pocket shorts or secure fanny pack (mandatory for loose-article policies on gigas/hypers).
+  * Athletic shoes with arch support (calibrated to expected park mileage: $4.2 - 5.2\text{ miles/day}$).
+  * Portable power bank & phone charging cable (heavy camera/app usage).
+  * Sunscreen, UPF cooling shirts, sunglasses with neck strap.
+  * Motion sickness relief (Dramamine/Bonine/relief bands for intense spinning or multiple inversions).
+  * Hand sanitizer & blister prevention bandages (Moleskin).
+* **Weather-Triggered Gear**:
+  * **Cold Floor Forecast ($< 50^\circ\text{F}$)**: Thermal layers, lightweight gloves, and windbreakers for high-speed night rides.
+  * **Rain Forecast**: Compact packable rain ponchos (avoiding bulky umbrellas on rides).
+* **Water Park Add-On (When Enabled)**:
+  * Swimwear, quick-dry microfiber towels, waterproof phone pouch, and slip-resistant water shoes.
+* **Vehicle & Road Trip Kit**:
+  * Toll transponder (E-ZPass), car trash bags, high-protein travel snacks, cooler for bottled drinks.
 
 ---
 
@@ -490,6 +511,7 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
     "max_combined_day_hours": 12.5,
     "brand_blacklist": ["Buc-ee's"],
     "default_stay_until_close": true,
+    "include_water_parks": false,
     "include_roadside_oddities": false,
     "avoid_tolls": true
   }
