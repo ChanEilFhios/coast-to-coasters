@@ -183,7 +183,41 @@ Midway endurance requires managing heat, topography, and seasonal operating limi
 
 ---
 
-## 7. Unified Firestore Data Schemas
+## 7. Curated Culinary & Dining Strategy
+
+Theme park dining directly impacts expedition quality. Generic concession stands (frozen heat-lamp chicken tenders and soggy pizza) cause poor value and energy crashes. The system models three levels of dining:
+
+### 7.1 Iconic Signature Must-Eats
+Every park profile and itinerary highlights its culturally defining food items:
+* **Kings Island**: Blueberry "Blue" Soft-Serve Ice Cream (Planet Snoopy & Rivertown); Skyline Cheese Coneys.
+* **Dollywood**: Fresh Skillet Cinnamon Bread (The Grist Mill); 25-lb Apple Pie; Southern Fried Chicken.
+* **Silver Dollar City**: Cast-iron Skillet Sausage & Succotash; Hot Cinnamon Bread; Eva & Delilah's Pastries.
+* **Knoebels**: Fresh Potato Cakes; Old-Fashioned Cesari’s Pizza; Pure Birch Beer on draft.
+* **Cedar Point**: Fresh-Cut French Fries with malt vinegar; Farmhouse Kitchen Smoked Flank Steak.
+* **Kennywood**: The Potato Patch Fries loaded with warm cheddar and bacon.
+* **Holiday World**: Plymouth Rock Cafe Thanksgiving Dinner; Hand-dipped fudge.
+* **Canada's Wonderland**: Fresh Maple BeaverTails & Authentic Poutine.
+* **Six Flags Great Adventure / Dorney**: Chickie’s & Pete’s Crabfries with cheese sauce; Pork Roll sandwiches.
+
+### 7.2 Venue Quality & Meal Plan Optimization
+* **Scratch-Kitchen Routing**: Steers users toward higher-quality scratch kitchens and AC dining rather than midway fry shacks:
+  * *Kings Island*: Miami River Brewhouse (AC sit-down, craft beer), Grain & Grill.
+  * *Cedar Point*: Farmhouse Kitchen & Grill, BackBeatQue Smokehouse.
+  * *Hersheypark*: Spring House Smokehouse, The Chocolatier (full-service overlooking coaster plaza).
+  * *Busch Gardens Williamsburg*: Das Festhaus (indoor German sausages, pretzels, air conditioning).
+* **Dining Pass Badging**: Tracks whether venues accept standard park dining passes for restaurant-quality entrées.
+
+### 7.3 Local Off-Property Foodie Staples
+For post-park dinner or pre-park breakfast, itineraries map legendary local independent eateries within $10\text{ to }15\text{ minutes}$ of the park gates:
+* **Near Kings Island (Mason, OH)**: Skyline Chili, Graeter's Ice Cream, Sonder Brewing.
+* **Near Cedar Point (Sandusky, OH)**: Berardi’s Family Kitchen (historical founders of original Cedar Point fries).
+* **Near Kennywood (Pittsburgh, PA)**: Primanti Bros (coleslaw & fries in sandwich), DeFalco’s Deli.
+* **Near Hersheypark (Hershey, PA)**: Tröegs Independent Brewing (craft brews & scratch kitchen directly adjacent to park property).
+* **Near Knoebels (Elysburg, PA)**: The Alamo Restaurant (homestyle Pennsylvania Dutch comfort dining).
+
+---
+
+## 8. Unified Firestore Data Schemas
 
 All entities are stored uniformly in Cloud Firestore. Offline persistence is enabled client-side.
 
@@ -212,6 +246,14 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
     "shade_rating": "Moderate (Scattered Canopies)",
     "topography_grade": "Flat (High-Mileage: 4.2 mi)",
     "signature_must_eat": "Blue Ice Cream (Blueberry Soft-Serve in Planet Snoopy & Rivertown)",
+    "dining_intelligence": {
+      "iconic_foods": ["Blueberry Soft-Serve", "Skyline Cheese Coneys"],
+      "top_scratch_kitchens": ["Miami River Brewhouse", "Grain & Grill"],
+      "off_property_gems": [
+        { "name": "Sonder Brewing", "type": "Craft Brewery & Scratch Kitchen", "drive_mins": 8 },
+        { "name": "Graeter's Ice Cream", "type": "French Pot Handcrafted Ice Cream", "drive_mins": 5 }
+      ]
+    },
     "ac_refuges": ["Miami River Brewhouse", "Flight of Fear Queue", "Festhaus"],
     "night_ride_titans": ["cst_01hk010001"],
     "mechanical_volatility_watch": [],
