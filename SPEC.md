@@ -142,7 +142,11 @@ Expedition itineraries must adapt dynamically to the intended nature of the trip
 * **"Water Park Inclusion" Toggle**:
   * Parks with integrated or adjacent water parks (e.g., Splashin' Safari at Holiday World, Soak City at Kings Island/Cedar Point, Hurricane Harbor):
     * **Water Park OFF (Default Coaster Hunter)**: Excludes water park time component ($T_{\text{waterpark}} = 0$) and water park packing items.
-    * **Water Park ON**: Automatically schedules the $3.5\text{-hour}$ water park block ($+210\text{ min}$) during peak heat hours ($12:00\text{ PM} - 3:30\text{ PM}$) and activates water gear in the trip packing checklist.
+    * **Water Park ON**: 
+      * **Pacing & Duration Recalibration**: Directly adds $T_{\text{waterpark}} = +210\text{ minutes}$ ($3.5\text{ hours}$) into the "Time-to-Conquer" equation ($T_{\text{baseline}}$).
+      * **Park Tier Elevation**: Automatically elevates park classification thresholds (e.g., shifts a "Solid Single Day" park like *Holiday World* into a "Full-Throttle Day" ($9-12\text{h}$) or even a multi-day candidate).
+      * **Midday Heat Scheduling**: Automatically schedules the water park block during peak heat and high UV hours ($12:00\text{ PM} - 3:30\text{ PM}$) as a cooling break between morning rope drops and evening coasters.
+      * **Gear Activation**: Adds water gear to the trip packing checklist.
 * **"En Route Quirky Attractions" Toggle**:
   * Allows users to enable or disable roadside oddities, scenic overlooks, scenic railways, or mini-golf along the highway corridor. Suppressed when the trip priority is strictly high-efficiency coaster transit.
 
