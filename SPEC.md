@@ -99,7 +99,14 @@ Two parks may only be scheduled on the same calendar day if **all** conditions a
 * Multi-day road trips follow continuous circular loops returning to the home origin (Mason, OH epicenter).
 * Routes progress geographically in a consistent direction (clockwise or counter-clockwise) without doubling back over previously driven highway legs.
 
-### Rule 4: Comfort, Pitstop & Lodging Amenities
+### Rule 4: Operating Calendar Resolution & Fallback Logic
+* **Target-Year Resolution**: Operating hours must match the specific year, month, and day of the planned trip.
+* **Prior-Season Extrapolation Fallback**: If an upcoming season's official calendar has not yet been published by the park, extrapolate operating hours and schedule patterns using the matching day-of-week and week-of-month from the most recent published season.
+* **Mandatory Status Labeling**: Every scheduled park day on an itinerary must explicitly indicate whether its operating hours are based on:
+  * 🟢 **"Official Target-Year Calendar"** (confirmed by park feed/calendar).
+  * 🟡 **"Extrapolated from Prior Season"** (unconfirmed projection; alerts user to verify as season approaches).
+
+### Rule 5: Comfort, Pitstop & Lodging Amenities
 * **High-Confidence Pitstops**: Route engine incorporates verified clean restroom and fuel stops (Buc-ee's, Love's, Sheetz, Wawa, state turnpike service plazas).
 * **Lodging Positioning**: Hotel recommendations are anchored near the morning park gate to maximize rope-drop efficiency and minimize morning rush driving.
 
@@ -245,3 +252,4 @@ The Gemini client connects via API Key configured in the user profile. It expose
    Allows chat-based addition of newly built or missing roller coasters.
 5. **`addOrUpdatePark(parkData)`**:
    Allows chat-based expansion of parks into Firestore matching the intelligence cache schema.
+
