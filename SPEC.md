@@ -113,6 +113,20 @@ Two parks may only be scheduled on the same calendar day if **all** conditions a
 * **High-Confidence Pitstops**: Route engine incorporates verified clean restroom and fuel stops (Buc-ee's, Love's, Sheetz, Wawa, state turnpike service plazas).
 * **Lodging Positioning**: Hotel recommendations are anchored near the morning park gate to maximize rope-drop efficiency and minimize morning rush driving.
 
+### Rule 6: The Modern Digital "TripTik" & Visual Map Engine
+Inspired by the classic AAA spiral-bound TripTik route books, the expedition output emphasizes visual, spatial storytelling over raw spreadsheet tables:
+* **Interactive Route & Corridor Map**:
+  * An interactive visual map (using lightweight, mobile-friendly Leaflet/OpenStreetMap or vector SVG overlays) showing the continuous circular driving corridor.
+  * Park nodes color-coded by visit classification (Purple for *Full-Throttle*, Blue for *Solid Single Day*, Orange for *Half-Day Squeeze*).
+  * Pinpoints high-value unridden coaster icons along the route.
+  * Overlays highway service plazas, high-confidence clean restrooms, and overnight hotel pins directly along the route line.
+* **Modern Digital TripTik Strip Cards**:
+  * A day-by-day, card-based navigation flow mimicking a TripTik flip-book:
+    * **Top Strip (The Road)**: Highway driving segment graphic with mileage, drive time, and clean restroom/fuel pitstop markers.
+    * **Middle Strip (The Park)**: In-park battle plan card displaying Rope Drop targets, midday AC shelter locations, and night ride priorities.
+    * **Bottom Strip (The Evening)**: Curated local foodie staple, overnight hotel details, and next-morning rope drop departure notes.
+  * Designed for in-car co-pilot navigation on a phone or tablet while on the road.
+
 ---
 
 ## 5. Midway Operational & In-Park Touring Engine
