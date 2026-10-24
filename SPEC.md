@@ -92,15 +92,21 @@ When assembling multiple amusement parks into a continuous multi-day itinerary, 
 ### Rule 2: The Sister Park Double-Header Constraint
 Two parks may only be scheduled on the same calendar day if **all** conditions are satisfied:
 1. **Duration Balance**: At least one of the two parks must be classified as a "Half-Day Squeeze ($\le 4.5\text{h}$)". Never pair two "Full-Throttle" or "Solid Single Day" parks on the same date.
-2. **Geographic Proximity**: The driving distance between the two park gates must be $\le 85\text{ miles}$ (approximately $\le 1.5\text{ hours}$ driving time).
+2. **Transit Time Ceiling**: The inter-gate driving transit time must be $\le 90\text{ minutes}$ (prioritizing realistic highway driving time over arbitrary straight-line mileage).
 3. **Total Day Budget**: Combined touring time + inter-park transit must not exceed $12.5\text{ hours}$.
 
-### Rule 3: Circular Loop Geometry
+### Rule 3: Circular Loop Geometry & Route Math
 * Multi-day road trips follow continuous circular loops returning to the home origin (Mason, OH epicenter).
 * Routes progress geographically in a consistent direction (clockwise or counter-clockwise) without doubling back over previously driven highway legs.
-* **Two-Tier Distance & Drive-Time Engine**:
-  * **Phase 1 (Drafting & Offline Instant Calculation)**: Uses Great-Circle / Haversine distance with a calibrated highway winding factor ($1.22\times$ straight-line) and nominal highway transit velocity ($58\text{ mph}$). Zero external API dependencies, zero latency, works completely offline.
-  * **Phase 2 (Final Validation & Routing Polish - Future Feature)**: Optional high-precision turn-by-turn routing validation (via OSRM / Google Directions API) to verify real-time construction detours, toll plazas, and turnpike rest stops before departing on the trip.
+* **Calibrated Great-Circle / Haversine Engine**:
+  * Uses straight-line distance scaled by an Appalachian/Midwest blended winding factor ($1.28\times$) and nominal transit speed ($58\text{ mph}$) for zero-latency, offline routing.
+* **Toll Road Avoidance Awareness**:
+  * Route profiles flag turnpike toll segments (e.g., PA Turnpike, Ohio Turnpike, NY Thruway) so users can toggle "Avoid Tolls" and see adjusted driving times before handing off to Google Maps/Waze.
+* **Time Zone & International Border Crossings**:
+  * **Time Zone Clocks**: Explicitly calculates local clock times across time zone boundaries (e.g., Eastern $\leftrightarrow$ Central shifts when visiting Holiday World or Six Flags Great America), accounting for lost/gained hours on arrival and departure.
+  * **International Border Protocols**: Flags passport requirements, border wait time buffers ($\approx 45 - 60\text{ min}$ at Niagara/Detroit bridges), and currency differences when routing to Canada's Wonderland.
+* **Companion App Handoff (Not a Turn-by-Turn GPS)**:
+  * The TripTik serves as the strategic flight plan. Each leg features a single-tap `"Open in Google Maps / Waze"` link pre-populated with toll preference parameters.
 
 ### Rule 4: Operating Calendar Resolution & Fallback Logic
 * **Target-Year Resolution**: Operating hours must match the specific year, month, and day of the planned trip.
@@ -437,7 +443,12 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
   "is_sun_trap_queue": false,
   "is_night_ride_titan": true,
   "rope_drop_priority": "standard", // "immediate_rope_drop" | "early_clear" | "midday_people_eater" | "night_ride"
-  "status": "operating", // "operating" | "defunct" | "sbno"
+  "status": "operating", // "operating" | "sbno" | "under_retrack" | "closed_for_season" | "defunct"
+  "status_details": {
+    "last_verified": "2026-05-01",
+    "verified_source": "RCDB / Park Advisory",
+    "notes": "Retracked by Gravity Group with Titan Track in 2024"
+  },
   "defunct_year": null,
   "records": "Guinness World Record: Longest wooden roller coaster on Earth (7,361 ft); ACE Landmark",
   "notable": "540° enclosed double helix, 35 wooded acres, subterranean tunnels, legendary night rides"
@@ -479,7 +490,8 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
     "max_combined_day_hours": 12.5,
     "brand_blacklist": ["Buc-ee's"],
     "default_stay_until_close": true,
-    "include_roadside_oddities": false
+    "include_roadside_oddities": false,
+    "avoid_tolls": true
   }
 }
 ```
@@ -492,10 +504,10 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
   "user_id": "uid_user_1",
   "coaster_id": "cst_01hk010001",
   "park_id": "prk_01hk000001",
-  "ridden_at": "2025-06-15",
-  "personal_rating": 5.0,
-  "ride_count": 3,
-  "notes": "Night ride in row 17. Unbelievable laterals."
+  "first_ridden_at": "2025-06-15",
+  "last_ridden_at": "2026-06-10",
+  "never_again": false, // true = "Would never ride again without major re-track / overhaul"
+  "notes": "Night ride in row 17. Aggressive laterals."
 }
 ```
 
