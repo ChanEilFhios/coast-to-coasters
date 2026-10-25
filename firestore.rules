@@ -1,0 +1,39 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Strictly restrict all reads and writes (including the household-synced BYOK Gemini API key)
+    // to the two authenticated household Google accounts.
+    // Replace the placeholder emails below with your and your wife's exact Google account emails
+    // in the Firebase Console -> Firestore Database -> Rules tab.
+    function isHouseholdMember() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+          "YOUR_GOOGLE_EMAIL@gmail.com",
+          "WIFE_GOOGLE_EMAIL@gmail.com"
+        ];
+    }
+
+    // 1. Parks Catalog (with embedded coasters array)
+    match /parks/{parkId} {
+      allow read, write: if isHouseholdMember();
+    }
+
+    // 2. Household Profile, Preferences, Passes, BYOK Gemini Key & arrayUnion Ride Credits
+    match /households/{householdId} {
+      allow read, write: if isHouseholdMember();
+    }
+
+    // 3. Digital TripTiks & Seasonal Campaigns
+    match /trips/{tripId} {
+      allow read, write: if isHouseholdMember();
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
