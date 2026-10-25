@@ -361,6 +361,17 @@ The trip builder tracks and projects total trip expenses:
 * **Parking Amortization**: Highlights free parking coverage (typically saves $\$30 - \$40$/day).
 * **Pass Breakeven Tracker**: Calculates cumulative savings across all trips in a calendar year against pass purchase price.
 
+### 10.5 Macro "Season Campaign" Architect (The Meta-Trip Generator)
+Rather than planning isolated one-off trips in a vacuum, users often design an entire seasonal campaign around passholder economics (e.g. *"2026 Six Flags All-Park Passport Campaign"* to maximize Prestige Pass, All-Park Fast Lane, and All-Park Dining across unvisited parks):
+* **Theme & Goal Prompts**:
+  * Users can input high-level seasonal objectives into the Campaign Architect:
+    * *"Plan 4 long-weekend loops across our summer season targeting Six Flags/Cedar Fair parks where we have the most unridden credits, maximizing our All-Park Fast Lane and Dining passes."*
+    * *"Plan a historic Pennsylvania wooden coaster campaign targeting classic parks (Knoebels, Kennywood, Waldameer, Lakemont, DelGrosso's)."*
+* **Macro Clustering & Campaign Breakdown**:
+  * The engine cross-references the household's active season passes + unridden credit gaps + home base driving limits.
+  * Autonomously generates a portfolio of **3 to 5 coherent expedition proposals** that together cover the campaign theme without regional overlap.
+  * Each generated campaign proposal serves as a pre-populated template that can be loaded directly into the primary **TripTik Itinerary Builder** for day-by-day scheduling, lodging, and pitstop fine-tuning.
+
 ---
 
 ## 11. Configurable Constraint Engine & Validation Matrix
@@ -427,6 +438,19 @@ To eliminate tedious midway searching and scrolling:
   * Streamlined dual-choice action buttons: **[Log for Just Me]** or **[Log for Both of Us]**.
 * **Battery & Privacy Optimization**:
   * Geolocation polling activates only when viewing the active park screen or credit log view; sleeps when the app is in the background or during highway transit legs.
+
+### 12.4 Rapid Historical Credit Onboarding & Backfill Wizard
+Before using the app for day-to-day tracking, users need an effortless way to enter dozens or hundreds of previously conquered coasters without tapping through 300 individual detail screens:
+* **Park-by-Park Rapid Checklist**:
+  * An onboarding screen displaying parks grouped by region or chain (e.g. *Kings Island, Cedar Point, Kennywood*).
+  * Expanding a park displays a high-density, multi-select checklist of all coasters.
+  * Column toggles: **[Check All for Bob]**, **[Check All for Wife]**, or **[Check All for Both]**.
+  * Single-tap toggle for individual rides, with a bulk "Approximate Year Ridden" selector (or leave coarse/blank).
+* **AI-Assisted Natural Language Backfill**:
+  * In the chat assistant: *"We've been going to Kings Island for 15 years and have ridden everything except the kiddie coasters. We've also ridden Millennium Force, Maverick, and Magnum at Cedar Point."*
+  * The AI matches the names against the local catalog and prepares a bulk credit batch for one-tap approval.
+* **CSV / JSON / Text Importer**:
+  * Simple text paste or JSON import (supporting exports from LogRide, Coaster-Count, or personal spreadsheets) automatically mapped to opaque catalog IDs.
 
 ---
 
