@@ -12,11 +12,15 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import {
+  selectActiveParkGeofenceId,
   selectOutdoorHighContrast,
   selectPendingApprovals,
+  setGeofenceState,
   toggleOutdoorHighContrast,
 } from '../store/uiSlice';
 import { selectAuthUser, selectCreditStats, selectHousehold } from '../store/householdSlice';
+import { selectAllParks, selectParksById } from '../store/catalogSlice';
+import { detectActiveGeofences } from '../utils/planningMath';
 import GpsQuickLogBanner from './GpsQuickLogBanner';
 
 const NAV_ITEMS = [
@@ -36,6 +40,61 @@ export default function LayoutShell({ activeRoute, onNavigate, children }) {
   const pendingApprovals = useSelector(selectPendingApprovals);
   const authUser = useSelector(selectAuthUser);
   const household = useSelector(selectHousehold);
+  const activeParkId = useSelector(selectActiveParkGeofenceId);
+  const parks = useSelector(selectAllParks);
+  const parksById = useSelector(selectParksById);
+
+  const [isLocating, setIsLocating] = React.useState(false);
+  const activePark = activeParkId ? parksById[activeParkId] : null;
+
+  const queryLocation = React.useCallback(
+    (isManual = false) => {
+      if (typeof navigator === 'undefined' || !navigator.geolocation) return;
+      if (isManual) setIsLocating(true);
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          if (isManual) setIsLocating(false);
+          const { latitude, longitude, accuracy } = position.coords;
+          const result = detectActiveGeofences({ latitude, longitude }, parks, accuracy);
+          dispatch(
+            setGeofenceState({
+              activeParkGeofenceId: result.activeParkGeofenceId,
+              nearbyCoasterId: result.nearbyCoasterId,
+            })
+          );
+        },
+        (err) => {
+          if (isManual) setIsLocating(false);
+          console.debug('Geolocation update:', err.message);
+        },
+        { enableHighAccuracy: true, maximumAge: 90000, timeout: 6000 }
+      );
+    },
+    [dispatch, parks]
+  );
+
+  // Automatically update location on page load
+  React.useEffect(() => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) return;
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude, accuracy } = position.coords;
+        const result = detectActiveGeofences({ latitude, longitude }, parks, accuracy);
+        dispatch(
+          setGeofenceState({
+            activeParkGeofenceId: result.activeParkGeofenceId,
+            nearbyCoasterId: result.nearbyCoasterId,
+          })
+        );
+      },
+      (err) => {
+        console.debug('Geolocation update:', err.message);
+      },
+      { enableHighAccuracy: true, maximumAge: 90000, timeout: 6000 }
+    );
+  }, [dispatch, parks]);
 
   // Identify current member (Brendan by default)
   const currentMember =
@@ -129,15 +188,35 @@ export default function LayoutShell({ activeRoute, onNavigate, children }) {
         <header
           className={`sticky top-0 z-20 px-4 py-3 flex items-center justify-between ${headerTheme}`}
         >
-          {/* Brand Icon (Mobile Only) */}
-          <div className="flex items-center">
-            <div
-              onClick={() => onNavigate('dashboard')}
-              className="md:hidden w-10 h-10 rounded-lg bg-amber-500 flex items-center justify-center text-slate-950 font-black text-lg cursor-pointer shadow"
-              title="Coast to Coasters"
+          {/* Top Left: Current Location Pill (Tapping triggers GPS query) */}
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => queryLocation(true)}
+              disabled={isLocating}
+              className={`rounded-lg px-2.5 py-1.5 flex items-center gap-2 text-xs md:text-sm font-semibold transition-all cursor-pointer ${
+                activePark
+                  ? 'bg-emerald-600 hover:bg-emerald-500 text-white font-bold ring-2 ring-emerald-400/50 shadow-md animate-pulse'
+                  : 'bg-slate-800/80 hover:bg-slate-800 text-slate-300 border border-slate-700/80'
+              }`}
+              title="Tap to update current location"
             >
-              C2C
-            </div>
+              <MapPin
+                className={`w-4 h-4 shrink-0 ${
+                  activePark
+                    ? 'text-white'
+                    : isLocating
+                    ? 'animate-spin text-amber-400'
+                    : 'text-amber-400'
+                }`}
+              />
+              <span className="truncate max-w-[150px] sm:max-w-xs">
+                {isLocating
+                  ? 'Locating...'
+                  : activePark
+                  ? activePark.name
+                  : 'Not at a park'}
+              </span>
+            </button>
           </div>
 
           {/* Household Credits & Status Badges */}
