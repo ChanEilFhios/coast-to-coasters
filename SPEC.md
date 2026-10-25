@@ -499,7 +499,7 @@ Per [`AGENTS.md`](file:///home/bobrien/projects/coast-to-coasters/AGENTS.md), st
 ```
 +-------------------------------------------------------------------+
 |                        Cloud Firestore                            |
-| (parks, coasters, credits, trips, households) [IndexedDB offline] |
+|       (parks, coasters, households, trips) [IndexedDB cache]      |
 +---------------------------------+---------------------------------+
                                   |
                onSnapshot() Real-Time Stream Listeners
@@ -513,11 +513,10 @@ Per [`AGENTS.md`](file:///home/bobrien/projects/coast-to-coasters/AGENTS.md), st
                                   v
 +-------------------------------------------------------------------+
 |                     Redux Store (Toolkit)                         |
-|  - authSlice: { user, household, authReady }                      |
-|  - catalogSlice: { parks: {}, coasters: {}, catalogLoaded }       |
-|  - creditsSlice: { userCredits: {}, wifeCredits: {}, ready }      |
-|  - tripsSlice: { activeTripId, trips: {}, draftTrip }             |
-|  - uiSlice: { outdoorHighContrast, activeTab, isUnfolded }        |
+|  - householdSlice: { user, household, credits, preferences }      |
+|  - catalogSlice:   { parksById, coastersById, parkIds }           |
+|  - tripsSlice:     { activeTripId, tripsById, draftTrip }         |
+|  - uiSlice:        { outdoorHighContrast, activeTab, isUnfolded } |
 +---------------------------------+---------------------------------+
                                   |
                           useSelector()
@@ -529,24 +528,23 @@ Per [`AGENTS.md`](file:///home/bobrien/projects/coast-to-coasters/AGENTS.md), st
 ```
 
 ### 13.2 Redux Slice Breakdown & Action Contracts
-1. **`authSlice`**:
-   * State: `{ user: null, household: null, preferences: {}, isAuthReady: false }`
-   * Reducers: `setAuthUser(user)`, `setHousehold(household)`, `updatePreferences(partialPrefs)`.
+1. **`householdSlice`** (Unified Auth, Profile, Preferences, Passes & Credits):
+   * State: `{ user: null, household: null, isAuthReady: false }`
+     *(Note: `household` directly contains `members`, `credits`, `preferences`, `active_season_passes`, and `gemini_api_key` from the single `households/{household_id}` document).*
+   * Reducers: `setAuthUser(user)`, `setHouseholdDoc(doc)`.
+   * Memoized Selectors:
+     - `selectCreditStats`: Derives `{ userCount, wifeCount, bothCount }` and per-park completion percentages directly from `household.credits` and `catalog.coastersById`.
 2. **`catalogSlice`**:
    * State: `{ parksById: {}, coastersById: {}, parkIds: [], status: 'idle' }`
    * Reducers: 
      - `setCatalogData({ parks, coasters })`: Initial hydration normalizing `park_id`/`coaster_id` to canonical `id`.
      - `applyCatalogDiffs({ parkChanges, coasterChanges })`: Granular `snapshot.docChanges()` updates preserving object reference stability across unchanged items.
    * Memoized Selectors:
-     - `selectParksWithDistanceFromHome`: Dynamically computes `drive_hours` and `distance_miles` from `household.home_base.coordinates` (preventing stale Mason, OH defaults when home base is changed).
-3. **`creditsSlice`**:
-   * State: `{ members: {}, stats: { userCount: 0, wifeCount: 0, bothCount: 0 } }`
-   * Reducers: 
-     - `setHouseholdCredits(creditsDoc)`: Synchronously updates the household's credit map from the single `credits/{householdId}` document snapshot.
-4. **`tripsSlice`**:
+     - `selectParksWithDistanceFromHome`: Dynamically computes `drive_hours`, `distance_miles`, and operating coaster counts from `household.home_base.coordinates` and `coastersById`.
+3. **`tripsSlice`**:
    * State: `{ tripsById: {}, activeTripId: null, currentDayIndex: 0, draftTrip: null }`
-   * Reducers: `setTrips(tripsList)`, `setActiveTrip(id)`, `updateTripLeg(payload)`, `setTripPacing(pacing)`, `setPackingList(items)`.
-5. **`uiSlice`**:
+   * Reducers: `setTrips(tripsList)`, `setActiveTrip(id)`, `updateTripDay(payload)`, `setTripPacing(pacing)`, `setPackingList(items)`.
+4. **`uiSlice`**:
    * State: 
      - `isFoldableDualPane`: Boolean auto-detected via CSS media queries / viewport width ($641\text{px} - 1024\text{px}$).
      - `outdoorHighContrast`: Boolean for direct sunlight mode.
@@ -561,27 +559,27 @@ Per [`AGENTS.md`](file:///home/bobrien/projects/coast-to-coasters/AGENTS.md), st
      - `stagePendingApproval(patchProposal)` / `resolvePendingApproval(patchId)`
 
 ### 13.3 Offline Persistence Boundary Strategy & Single-Path Optimistic UI
-* **Asset Shell (Vite + Workbox `vite-plugin-pwa`)**:
+* **Asset Shell & Storage Eviction Protection (Vite + Workbox `vite-plugin-pwa`)**:
   * Caches JS bundles, CSS, Google Fonts, SVG icons, bundled GeoJSON basemap, and HTML entry point.
-  * Stale-While-Revalidate strategy: App boots in $< 50\text{ms}$ even with zero cellular signal in ride queues.
+  * Requests durable storage on boot via `navigator.storage.persist()` so mobile browsers never auto-evict IndexedDB or `localStorage` under disk pressure.
 * **Data Storage & Single-Source Optimistic Sync (Cloud Firestore IndexedDB)**:
   * Uses Firestore `persistentLocalCache({ tabManager: persistentMultipleTabManager() })`.
-  * All 46 parks, 328 coasters, and user credits are permanently stored in local IndexedDB after the first load.
-  * **Eliminating Dual-Dispatch Flicker**: Because Firestore's `persistentLocalCache` fires local `onSnapshot` events synchronously within $< 5\text{ms}$ of any `setDoc()` call (even in airplane mode, tagged with `hasPendingWrites: true`), UI components do not dispatch separate parallel optimistic Redux actions that could conflict with incoming snapshots. Instead:
-    1. User taps a credit toggle $\to$ Service writes directly to local Firestore (`setDoc`).
-    2. Local IndexedDB immediately triggers `onSnapshot` (`docChanges()`) $\to$ dispatches `applyCreditDiffs` in $< 5\text{ms}$.
-    3. When cellular signal returns, Firestore transparently flushes queued writes to the cloud.
+  * All 46 parks, 328 coasters, and the household document are permanently stored in local IndexedDB after the first load.
+  * **Eliminating Dual-Dispatch Flicker**: Because Firestore's `persistentLocalCache` fires local `onSnapshot` events synchronously within $< 5\text{ms}$ of any `updateDoc()` / `setDoc()` call (even in airplane mode), UI components write directly to Firestore and let the local `onSnapshot` listener immediately update Redux in $< 5\text{ms}$.
 
-### 13.4 Document-Native Credit Storage (`arrayUnion` Timestamp Arrays)
-Rather than modeling credits as a relational SQL table with hundreds of tiny documents and synthetic primary keys (`crd_...`), credits are modeled natively as a **single Household Credit Document** (`credits/{household_id}`) containing a nested map of `members[user_id][coaster_id]` with an append-only `rides` array:
+### 13.4 Document-Native Credit Storage (Embedded in `households` with `arrayUnion`)
+Rather than maintaining a separate `credits` collection or even a separate document, all household ride credits live directly inside the single **`households/{household_id}`** document under `credits[user_id][coaster_id]`:
 * **Zero Credit Keys & Natural Set Union**:
   * A coaster is considered "ridden" if `rides.length > 0`.
-  * Logging a ride executes a single native Firestore atomic `updateDoc` with `arrayUnion({ date: 'YYYY-MM-DD', time_of_day: 'night' })`.
+  * Logging a ride executes a single native Firestore atomic `updateDoc` with `arrayUnion({ date: 'YYYY-MM-DD', time_of_day: 'night' })`:
+    ```js
+    updateDoc(householdRef, {
+      [`credits.${userId}.${coasterId}.rides`]: arrayUnion({ date, time_of_day })
+    });
+    ```
   * If both Bob and Wife tap **[Log for Both of Us]** while offline at the ride exit, Firestore's `arrayUnion` automatically merges the arrays when connectivity returns—deduplicating identical `{ date, time_of_day }` entries and keeping distinct ones without any possibility of conflict or data loss.
-* **Single-Document Efficiency**:
-  * Even 500+ lifetime coasters across two riders consumes $< 40\text{ KB}$ (under $4\%$ of Firestore's $1\text{ MB}$ document limit), reducing initial sync from 600 document reads to **1 single document read**.
-* **Opaque Non-Semantic Keys for Top-Level Entities**:
-  * Top-level entity collections (`parks`, `coasters`, `trips`, `households`) use opaque, non-semantic IDs (`prk_01hk...`, `cst_01hk...`, `trp_01jm...`) with no embedded slugs or concatenated keys.
+* **Single-Listener Household Sync**:
+  * Your entire household profile, preferences, season passes, BYOK Gemini API key, and lifetime ride credits (< 40 KB total, < 4% of Firestore's 1 MB document limit) sync over **1 single Firestore document listener**.
 
 ### 13.5 Gemini BYOK Client Architecture, Decoupled Search & Staged Approval Pipeline
 To avoid Gemini API `400 INVALID_ARGUMENT` errors caused by mixing native `googleSearch` grounding with custom `functionDeclarations` in the same request, search grounding is encapsulated as an explicit two-step agentic tool, and restricted writes are routed through a staging queue:
@@ -614,7 +612,7 @@ To avoid Gemini API `400 INVALID_ARGUMENT` errors caused by mixing native `googl
                    [Interactive Diff Approval Card Rendered in Chat]
                    [User Taps "Approve Patch"] ──> Writes to Firestore
 ```
-* **Private BYOK Key Storage**: The user's Gemini API key is stored in a private `user_secrets/{uid}` Firestore document (restricted via Firestore Security Rules strictly to `request.auth.uid == uid`) and cached in local `localStorage` for instant multi-device access without exposing keys to shared household documents.
+* **Household-Synced BYOK Key Storage**: Because the entire Firestore database is strictly locked via Security Rules to the two authenticated household Google accounts (`request.auth.token.email in [...]`), the Gemini API key is stored directly inside `households/{household_id}` (and mirrored to `localStorage` with `navigator.storage.persist()`). This eliminates any separate `user_secrets` collection while automatically syncing the key across your desktop, Pixel Fold, and your wife's phone, and surviving any browser cache clear.
 
 ### 13.6 Knowledge Hierarchy, Grounding & Catalog Freshness Engine
 To eliminate AI hallucinations, stale training memory, and out-of-date coaster statuses:
@@ -685,11 +683,12 @@ Amusement parks and roller coasters frequently change names, re-theme, or re-bra
 
 ---
 
-## 14. Unified Firestore Data Schemas
+## 14. Unified Firestore Data Schemas (4 Collections Total)
 
-All entities are stored uniformly in Cloud Firestore. Offline persistence is enabled client-side. During seed ingestion, legacy `park_id` and `coaster_id` primary keys are normalized to canonical `id` fields while preserving foreign key references.
+All entities are stored uniformly in Cloud Firestore across just **4 top-level collections** (`parks`, `coasters`, `households`, `trips`). Offline persistence is enabled client-side. During seed ingestion, legacy `park_id` and `coaster_id` primary keys are normalized to canonical `id` fields while preserving foreign key references.
 
 ### 14.1 `parks` Collection
+*(Coaster-specific attributes like `is_night_ride_titan`, `reliability_tier`, and `status` live exclusively on `coasters` and are derived dynamically via selectors so `parks` and `coasters` never desync).*
 ```json
 {
   "id": "prk_01hk000001",
@@ -703,10 +702,6 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
   "country": "USA",
   "coordinates": { "latitude": 39.3431, "longitude": -84.2667 },
   "chain": "Six Flags",
-  "drive_hours": 0.35,
-  "drive_time_text": "20 mins",
-  "distance_miles": 10,
-  "operating_coaster_count": 14,
   "notes": "Home backyard mega-park featuring the world's longest wooden coaster...",
   "sister_parks_85mi": [
     { "park_id": "prk_01hk000002", "name": "Stricker's Grove", "distance_miles": 27 }
@@ -716,27 +711,29 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
     "recommended_duration_hours": 10.5,
     "shade_rating": "Moderate (Scattered Canopies)",
     "topography_grade": "Flat (High-Mileage: 4.2 mi)",
-    "signature_must_eat": "Blue Ice Cream (Blueberry Soft-Serve in Planet Snoopy & Rivertown)",
-    "dining_intelligence": {
-      "iconic_foods": ["Blueberry Soft-Serve", "Skyline Cheese Coneys"],
-      "top_scratch_kitchens": ["Miami River Brewhouse", "Grain & Grill"],
+    "dining": {
+      "iconic_must_eats": [
+        "Blue Ice Cream (Blueberry Soft-Serve in Planet Snoopy & Rivertown)",
+        "Skyline Cheese Coneys"
+      ],
+      "scratch_kitchens": ["Miami River Brewhouse (AC)", "Grain & Grill"],
       "off_property_gems": [
         { "name": "Sonder Brewing", "type": "Craft Brewery & Scratch Kitchen", "drive_mins": 8 },
         { "name": "Graeter's Ice Cream", "type": "French Pot Handcrafted Ice Cream", "drive_mins": 5 }
       ]
     },
-    "signature_flats_and_shows": {
+    "flats_shows_and_refuges": {
       "notable_flats": [
         { "name": "Delirium", "type": "Giant Frisbee", "thrill": "High" },
         { "name": "Drop Tower", "type": "Intamin Gyro Drop (315ft)", "thrill": "High" }
       ],
-      "indoor_ac_shows": [
-        { "title": "Phantom Theater Encore", "venue": "Kings Island Theater", "ac_rating": "Excellent" }
+      "ac_refuges_and_shows": [
+        { "name": "Phantom Theater Encore", "venue": "Kings Island Theater", "type": "Show" },
+        { "name": "Miami River Brewhouse", "venue": "Rivertown", "type": "Dining" },
+        { "name": "Festhaus", "venue": "Oktoberfest", "type": "Dining/Show" },
+        { "name": "Flight of Fear Queue", "venue": "Area 72", "type": "Indoor Ride" }
       ]
     },
-    "ac_refuges": ["Miami River Brewhouse", "Flight of Fear Queue", "Festhaus"],
-    "night_ride_titans": ["cst_01hk010001"],
-    "mechanical_volatility_watch": [],
     "seasonal_weather_risks": {
       "may": { "high_wind_risk": "low", "rain_out_risk": "moderate" },
       "july": { "heat_index_risk": "high", "convective_storm_risk": "moderate" },
@@ -784,11 +781,12 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
 }
 ```
 
-### 14.3 `households` Collection
+### 14.3 `households` Collection (Single Document Syncing Profile, Passes, Preferences, Key & Credits)
 ```json
 {
   "id": "hsh_01hk000001",
   "name": "Brien Household",
+  "gemini_api_key": "AIzaSy...", // Protected by 2-member household security rule & mirrored to localStorage
   "members": [
     { "uid": "usr_01hk000001", "displayName": "Bob", "email": "..." },
     { "uid": "usr_01hk000002", "displayName": "Wife", "email": "..." }
@@ -826,15 +824,8 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
     "avoid_tolls": true,
     "min_weeks_between_trips": 2,
     "max_vacation_days_per_month": 3
-  }
-}
-```
-
-### 14.4 `credits` Collection (Single Document per Household: `credits/{household_id}`)
-```json
-{
-  "household_id": "hsh_01hk000001",
-  "members": {
+  },
+  "credits": {
     "usr_01hk000001": {
       "cst_01hk010001": {
         "never_again": false,
@@ -857,7 +848,7 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
 }
 ```
 
-### 14.5 `trips` Collection
+### 14.4 `trips` Collection (Unified Day-by-Day TripTik Array)
 ```json
 {
   "id": "trp_01jm8v9z00001",
@@ -877,28 +868,26 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
     "party_pace": "agile_adults",
     "fastpass_strategy": "standby"
   },
-  "park_stops": [
-    {
-      "date": "2026-06-10",
-      "park_id": "prk_01hk000018",
-      "calculated_duration_hours": 7.5,
-      "calendar_source": "official", // "official" | "extrapolated"
-      "target_coasters": ["cst_01hk030001", "cst_01hk030002"],
-      "order_of_attack": [
-        { "phase": "Rope Drop (0-45m)", "coaster_ids": ["cst_01hk030002"] },
-        { "phase": "Midday People-Eaters (1-4pm)", "coaster_ids": ["cst_01hk030005", "cst_01hk030006"] },
-        { "phase": "Night Ride Finale (Last 60m)", "coaster_ids": ["cst_01hk030001"] }
-      ]
-    }
-  ],
-  "itinerary_days": [
+  "days": [
     {
       "day_number": 1,
       "date": "2026-06-10",
       "drive_legs": [
         { "from": "Mason, OH", "to": "Kennywood", "duration_hours": 4.1, "pitstops": ["Sheetz Exit 115"] }
       ],
-      "park_visits": ["prk_01hk000018"],
+      "parks": [
+        {
+          "park_id": "prk_01hk000018",
+          "calculated_duration_hours": 7.5,
+          "calendar_source": "official", // "official" | "extrapolated"
+          "target_coasters": ["cst_01hk030001", "cst_01hk030002"],
+          "order_of_attack": [
+            { "phase": "Rope Drop (0-45m)", "coaster_ids": ["cst_01hk030002"] },
+            { "phase": "Midday People-Eaters (1-4pm)", "coaster_ids": ["cst_01hk030005", "cst_01hk030006"] },
+            { "phase": "Night Ride Finale (Last 60m)", "coaster_ids": ["cst_01hk030001"] }
+          ]
+        }
+      ],
       "lodging": { "name": "Hampton Inn Pittsburgh/West Mifflin", "booked": false }
     }
   ]
@@ -909,7 +898,7 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
 
 ## 15. AI Agent Integration & Tool-Calling (BYOK)
 
-The Gemini client connects via API Key stored in `user_secrets/{uid}` (cached in `localStorage`). It exposes structured tools:
+The Gemini client connects via API Key stored in `households/{household_id}` (and mirrored to `localStorage`). It exposes structured tools:
 
 1. **`searchWebAndVerify(query)`**:
    Executes an isolated grounded sub-call with `{ tools: [{ googleSearch: {} }] }` to fetch live RCDB/park facts and source URLs without colliding with function-calling schemas.
