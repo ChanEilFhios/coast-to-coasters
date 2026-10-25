@@ -374,14 +374,19 @@ Rather than planning isolated one-off trips in a vacuum, users often design an e
 
 ### 10.6 Seasonal Calendar Optimization, Trade-Off Resolution & Spacing Engine
 When scheduling an entire multi-trip season, the system balances competing calendar windows, PTO budgets, and recovery spacing:
-* **The "Optimal Window" Trade-Off Matrix**:
+* **The "Optimal Window" Trade-Off Matrix & Credit-Yield Prioritization**:
   * The ideal low-attendance shoulder season windows (late May, early June, late August weekdays) are scarce and frequently overlap across different candidate regions.
   * The engine resolves calendar conflicts using a weighted **Priority Score ($S_{\text{priority}}$)**:
-    $$S_{\text{priority}} = \left( W_{\text{credits}} \times N_{\text{unridden}} \right) + \left( W_{\text{prestige}} \times N_{\text{anchor}} \right) + \left( W_{\text{duration}} \times T_{\text{baseline}} \right) + \text{QualityTier}$$
-  * **Trade-Off Rules**:
-    * Allocate the prime, low-crowd shoulder season windows to **"Full-Throttle" and "Multi-Day Required" titan parks** (e.g. Cedar Point, Canada's Wonderland) where crowding severely impacts ride completion.
-    * Shift smaller "Solid Single Day" and "Half-Day Squeeze" loops (e.g. Kentucky Kingdom + Holiday World, or Waldameer) into standard summer periods or weekends, where All-Park Fast Lane or naturally lighter crowds mitigate congestion.
-    * Incorporate regional climate realities (e.g. push Cedar Point past mid-June to avoid May lake gales, but avoid southern parks like Carowinds during peak late-July heat waves).
+    $$S_{\text{priority}} = \left( W_{\text{new\_credits}} \times N_{\text{unridden}} \right) - \left( W_{\text{already\_conquered}} \times N_{\text{ridden}} \right) + \left( W_{\text{prestige}} \times N_{\text{unridden\_anchor}} \right) + \left( W_{\text{duration}} \times T_{\text{baseline}} \right) + \text{QualityTier}$$
+  * **Credit Yield Strategy**:
+    * High priority is given to parks with the largest concentration of **unridden credits** for both users, while heavily discounting parks where both already hold full credit completion (unless designated as a pure re-ride favorite like Kings Island).
+    * Specifically prioritizes parks with unridden **Anchor Titans** (`prestige_tier: anchor`) over parks with only minor unridden family or kiddie credits.
+* **The All-Season Fast Lane Leverage Equation (PTO Preservation & Weekend Feasibility)**:
+  * Holding an All-Park / All-Season Fast Lane (e.g. for Six Flags / Cedar Fair) fundamentally transforms the scheduling calculus:
+    1. **Transforms Saturdays from "Impossible" to "Palatable"**: By locking $M_{\text{fastpass}} = 0.55$, peak Saturday crowd surges ($M_{\text{calendar}} = 1.55$) are neutralized. A 12-hour Saturday queue grind compresses into a manageable $6.5\text{-hour}$ visit.
+    2. **PTO Vacation-Day Preservation**: Eliminates the need to burn valuable midweek PTO days (taking Tuesday/Wednesday off). Expeditions can be executed as **Saturday/Sunday or Friday-evening-to-Sunday weekend sprints**, preserving annual vacation quotas.
+    3. **Unlocks Expedition Velocity**: Because park duration budgets drop significantly, a weekend can accommodate an aggressive double-header or two full-day parks in 48 hours without endurance collapse, allowing **more total trips across the summer season**.
+    4. **Scheduling Flexibility**: Midweek low-attendance trips remain reserved for non-pass parks (e.g., independent parks without effective skip-the-line passes like Knoebels or Holiday World), while passholder parks are deployed flexibly across regular summer weekends.
 * **Trip Spacing & Work/Life Fatigue Constraints**:
   * To prevent physical exhaustion, midway burnout, and excessive consecutive work absences:
     * **`min_weeks_between_trips`** (Configurable, defaults to $2 - 3\text{ weeks}$): The campaign scheduler enforces a mandatory resting buffer between multi-day expeditions.
