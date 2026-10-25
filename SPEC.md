@@ -416,7 +416,7 @@ To eliminate tedious midway searching and scrolling:
   * Continuously evaluates Haversine distance against known coaster coordinates within the active park.
 * **Smart Proximity Banner**:
   * Coasters within $\le 100\text{ meters}$ ($\approx 320\text{ feet}$) automatically float to the top of the interface in a prominent **"You are near [Coaster Name]"** Quick-Log banner.
-  * Single-tap logging buttons: **[Log for Me]**, **[Log for Wife]**, or **[Log for Both]**.
+  * Streamlined dual-choice action buttons: **[Log for Just Me]** or **[Log for Both of Us]**.
 * **Battery & Privacy Optimization**:
   * Geolocation polling activates only when viewing the active park screen or credit log view; sleeps when the app is in the background or during highway transit legs.
 
@@ -489,15 +489,17 @@ Per [`AGENTS.md`](file:///home/bobrien/projects/coast-to-coasters/AGENTS.md), st
     3. As soon as cellular connection is restored anywhere in the park, Firestore auto-syncs the write to the cloud.
 
 ### 13.4 Concurrent Edit Resolution & Conflict-Free Credit Sync
-When two family members simultaneously log credits or edit itineraries:
-* **Deterministic Credit Document IDs**:
+Simultaneous credit logging requires simple, intuitive boolean union semantics without distributed lock complexity:
+* **Natural Union Semantics ("Once Ridden, Always Ridden")**:
+  * Credit status is essentially a permanent accomplishment flag (`ridden: true`).
+  * If Bob logs a ride and Wife also logs the ride at the exit ramp, both write `ridden: true`. There is no conflict to resolve.
+  * If one user marks a ride and the other views it, the UI simply reflects `ridden: true`.
+  * In the rare event someone accidentally taps a coaster they didn't ride, unchecking sets `ridden: false`.
+* **Pragmatic Date & Time Granularity**:
+  * Precision is coarse by design: calendar date (`YYYY-MM-DD`) with optional rough time block (e.g., "Morning", "Afternoon", "Night"). Sub-minute or second-level precision is unnecessary overhead for credit tracking.
+* **Deterministic Credit Document Structure**:
   * Credit records use composite deterministic keys: `${householdId}_${userId}_${coasterId}`.
-  * Because Bob's credit and Wife's credit are physically separate Firestore documents, simultaneous taps at the ride exit never overwrite, lock, or corrupt each other's data.
-* **Simultaneous "Log for Both" Conflict Resolution**:
-  * If both users tap "Log for Both" simultaneously at the exit ramp, writes execute via idempotent `setDoc(docRef, data, { merge: true })` with server-timestamp reconciliation (`serverTimestamp()`).
-  * Last-write-wins with field-level merging ensures that non-conflicting fields (e.g. Bob adding a note, Wife setting `never_again: true`) merge cleanly without data loss.
-* **Itinerary Leg Concurrency**:
-  * Trip planning edits utilize atomic field updates (`arrayUnion`, `arrayRemove`) rather than overwriting full trip document arrays, preventing race conditions during simultaneous editing.
+  * Tapping **[Log for Both of Us]** triggers a batch write updating both the active user's document and the partner's document to `ridden: true`, naturally converging state across devices.
 
 ### 13.4 Gemini BYOK Client Architecture & Tool-Calling Pipeline
 ```
