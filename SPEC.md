@@ -386,13 +386,9 @@ Rather than planning isolated one-off trips in a vacuum, users often design an e
 
 ### 10.6 Seasonal Calendar Optimization, Trade-Off Resolution & Spacing Engine
 When scheduling an entire multi-trip season, the system balances competing calendar windows, PTO budgets, and recovery spacing:
-* **The "Optimal Window" Trade-Off Matrix & Credit-Yield Prioritization**:
-  * The ideal low-attendance shoulder season windows (late May, early June, late August weekdays) are scarce and frequently overlap across different candidate regions.
-  * The engine resolves calendar conflicts using a weighted **Priority Score ($S_{\text{priority}}$)**:
-    $$S_{\text{priority}} = \left( W_{\text{new\_credits}} \times N_{\text{unridden}} \right) - \left( W_{\text{already\_conquered}} \times N_{\text{ridden}} \right) + \left( W_{\text{prestige}} \times N_{\text{unridden\_anchor}} \right) + \left( W_{\text{duration}} \times T_{\text{baseline}} \right) + \text{QualityTier}$$
-  * **Credit Yield Strategy**:
-    * High priority is given to parks with the largest concentration of **unridden credits** for both users, while heavily discounting parks where both already hold full credit completion (unless designated as a pure re-ride favorite like Kings Island).
-    * Specifically prioritizes parks with unridden **Anchor Titans** (`prestige_tier: anchor`) over parks with only minor unridden family or kiddie credits.
+* **Unridden Credit-Yield Prioritization**:
+  * For every park, a deterministic JS selector computes the household's **Unridden Credit Yield**: `{ unriddenTotal, unriddenAnchors, unriddenHeadliners }`.
+  * When prime low-attendance shoulder windows (late May, early June, late August) overlap, the AI Campaign Architect prioritizes parks with the highest concentration of **unridden Anchor Titans** (`prestige_tier: "anchor"`) and longest baseline duration ($T_{\text{baseline}}$), while discounting parks where both riders already hold full completion.
 * **The All-Season Fast Lane Leverage Equation (PTO Preservation & Weekend Feasibility)**:
   * Holding an All-Park / All-Season Fast Lane (e.g. for Six Flags / Cedar Fair) fundamentally transforms the scheduling calculus:
     1. **Transforms Saturdays from "Impossible" to "Palatable"**: By locking $M_{\text{fastpass}} = 0.55$, peak Saturday crowd surges ($M_{\text{calendar}} = 1.55$) are neutralized. A 12-hour Saturday queue grind compresses into a manageable $6.5\text{-hour}$ visit.
@@ -499,7 +495,7 @@ Per [`AGENTS.md`](file:///home/bobrien/projects/coast-to-coasters/AGENTS.md), st
 ```
 +-------------------------------------------------------------------+
 |                        Cloud Firestore                            |
-|       (parks, coasters, households, trips) [IndexedDB cache]      |
+|          (parks, households, trips) [IndexedDB cache]             |
 +---------------------------------+---------------------------------+
                                   |
                onSnapshot() Real-Time Stream Listeners
@@ -513,10 +509,10 @@ Per [`AGENTS.md`](file:///home/bobrien/projects/coast-to-coasters/AGENTS.md), st
                                   v
 +-------------------------------------------------------------------+
 |                     Redux Store (Toolkit)                         |
-|  - householdSlice: { user, household, credits, preferences }      |
-|  - catalogSlice:   { parksById, coastersById, parkIds }           |
-|  - tripsSlice:     { activeTripId, tripsById, draftTrip }         |
-|  - uiSlice:        { outdoorHighContrast, activeTab, isUnfolded } |
+|  - householdSlice: { user, household, isAuthReady }               |
+|  - catalogSlice:   { parksById, parkIds, status }                 |
+|  - tripsSlice:     { tripsById, draftTrip }                       |
+|  - uiSlice:        { outdoorHighContrast, geofence, approvals }   |
 +---------------------------------+---------------------------------+
                                   |
                           useSelector()
@@ -533,27 +529,27 @@ Per [`AGENTS.md`](file:///home/bobrien/projects/coast-to-coasters/AGENTS.md), st
      *(Note: `household` directly contains `members`, `credits`, `preferences`, `active_season_passes`, and `gemini_api_key` from the single `households/{household_id}` document).*
    * Reducers: `setAuthUser(user)`, `setHouseholdDoc(doc)`.
    * Memoized Selectors:
-     - `selectCreditStats`: Derives `{ userCount, wifeCount, bothCount }` and per-park completion percentages directly from `household.credits` and `catalog.coastersById`.
-2. **`catalogSlice`**:
-   * State: `{ parksById: {}, coastersById: {}, parkIds: [], status: 'idle' }`
+     - `selectCreditStats`: Derives `{ userCount, wifeCount, bothCount }` and per-park completion percentages directly from `household.credits` and `catalog.parksById`.
+2. **`catalogSlice`** (Unified Parks + Embedded Coasters):
+   * State: `{ parksById: {}, parkIds: [], status: 'idle' }`
+     *(Note: Each park in `parksById` embeds its `coasters: [...]` array directly—eliminating foreign-key joins and cutting initial Firestore catalog reads from 374 down to 46).*
    * Reducers: 
-     - `setCatalogData({ parks, coasters })`: Initial hydration normalizing `park_id`/`coaster_id` to canonical `id`.
-     - `applyCatalogDiffs({ parkChanges, coasterChanges })`: Granular `snapshot.docChanges()` updates preserving object reference stability across unchanged items.
+     - `setParks(parks)`: Initial hydration normalizing `id` across all 46 parks and their embedded coasters.
+     - `applyParkDiffs(parkChanges)`: Granular `snapshot.docChanges()` updates preserving object reference stability across unchanged parks.
    * Memoized Selectors:
-     - `selectParksWithDistanceFromHome`: Dynamically computes `drive_hours`, `distance_miles`, and operating coaster counts from `household.home_base.coordinates` and `coastersById`.
+     - `selectEnrichedParks`: Dynamically computes `drive_hours` and `distance_miles` from `household.home_base.coordinates`, nearby sister parks within `sister_park_cluster_radius_miles`, baseline park duration $T_{\text{baseline}}$, and `{ unriddenTotal, unriddenAnchors, unriddenHeadliners }` from `coordinates` and `coasters`.
 3. **`tripsSlice`**:
-   * State: `{ tripsById: {}, activeTripId: null, currentDayIndex: 0, draftTrip: null }`
-   * Reducers: `setTrips(tripsList)`, `setActiveTrip(id)`, `updateTripDay(payload)`, `setTripPacing(pacing)`, `setPackingList(items)`.
+   * State: `{ tripsById: {}, draftTrip: null }`
+     *(Note: Active trip ID and current day index live in the URL `/trips/:tripId?day=2`; packing checklist toggles write directly to Firestore via `updateDoc`).*
+   * Reducers: `setTrips(tripsList)`, `setDraftTrip(draft)`.
 4. **`uiSlice`**:
    * State: 
-     - `isFoldableDualPane`: Boolean auto-detected via CSS media queries / viewport width ($641\text{px} - 1024\text{px}$).
-     - `outdoorHighContrast`: Boolean for direct sunlight mode.
+     - `outdoorHighContrast`: Boolean for direct sunlight mode (persisted to `localStorage`).
      - `activeParkGeofenceId`: Park ID detected via Tier-1 macro geofence ($\le 2.5\text{km}$).
      - `nearbyCoasterId`: Coaster ID detected via Tier-2 micro geofence ($\le 100\text{m}$).
      - `pendingApprovals`: Array of staged AI catalog patches or bulk credit backfills awaiting explicit user confirmation (**[Approve] / [Reject]**).
-     - `activeTab`: Current route identifier.
+     *(Note: Responsive single-pane vs. unfolded Pixel Fold dual-pane layout is handled purely by Tailwind CSS `@media` queries, and active tab state lives in the URL router).*
    * Reducers: 
-     - `setViewportMode({ isFoldableDualPane })`
      - `toggleOutdoorHighContrast()`
      - `setGeofenceState({ activeParkGeofenceId, nearbyCoasterId })`
      - `stagePendingApproval(patchProposal)` / `resolvePendingApproval(patchId)`
@@ -564,7 +560,7 @@ Per [`AGENTS.md`](file:///home/bobrien/projects/coast-to-coasters/AGENTS.md), st
   * Requests durable storage on boot via `navigator.storage.persist()` so mobile browsers never auto-evict IndexedDB or `localStorage` under disk pressure.
 * **Data Storage & Single-Source Optimistic Sync (Cloud Firestore IndexedDB)**:
   * Uses Firestore `persistentLocalCache({ tabManager: persistentMultipleTabManager() })`.
-  * All 46 parks, 328 coasters, and the household document are permanently stored in local IndexedDB after the first load.
+  * All 46 park documents (including all 328 embedded coasters) and the household document are permanently stored in local IndexedDB after the first load.
   * **Eliminating Dual-Dispatch Flicker**: Because Firestore's `persistentLocalCache` fires local `onSnapshot` events synchronously within $< 5\text{ms}$ of any `updateDoc()` / `setDoc()` call (even in airplane mode), UI components write directly to Firestore and let the local `onSnapshot` listener immediately update Redux in $< 5\text{ms}$.
 
 ### 13.4 Document-Native Credit Storage (Embedded in `households` with `arrayUnion`)
@@ -581,27 +577,31 @@ Rather than maintaining a separate `credits` collection or even a separate docum
 * **Single-Listener Household Sync**:
   * Your entire household profile, preferences, season passes, BYOK Gemini API key, and lifetime ride credits (< 40 KB total, < 4% of Firestore's 1 MB document limit) sync over **1 single Firestore document listener**.
 
-### 13.5 Gemini BYOK Client Architecture, Decoupled Search & Staged Approval Pipeline
-To avoid Gemini API `400 INVALID_ARGUMENT` errors caused by mixing native `googleSearch` grounding with custom `functionDeclarations` in the same request, search grounding is encapsulated as an explicit two-step agentic tool, and restricted writes are routed through a staging queue:
+### 13.5 Gemini BYOK Client Architecture, Pre-Computed Context & 3-Tool Pipeline
+To avoid Gemini API `400 INVALID_ARGUMENT` errors caused by mixing native `googleSearch` grounding with custom `functionDeclarations` in the same request, search grounding is encapsulated as an isolated sub-call, pre-computed park math is injected directly into the system prompt, and restricted catalog/credit writes are routed through a staging queue:
 
 ```
-[User Chat Input] 
+[User Chat Input + Pre-Computed Park Context (T_baseline, Drive Hours, Unridden Counts)] 
        │
        ▼
-[Primary Gemini Coordinator (@google/genai with Function Declarations)]
+[Primary Gemini Coordinator (@google/genai with 3 Function Declarations)]
        │
-       ├───> 1. Needs Live Facts? Calls `searchWebAndVerify({ query })`
+       ├───> 1. Needs Live Facts? Calls `searchWeb({ query })`
        │           │
        │           ▼
        │     [Dedicated Grounding Sub-Call (configured strictly with { googleSearch: {} })]
        │           │
        │           └───> Returns Grounded Facts + Verified URLs to Primary Coordinator
        │
-       ├───> 2. Emits Safe Autonomous Tool (e.g. `createDraftTrip`, `updateFreshness`)
+       ├───> 2. Creates or Updates Trip/Campaign? Calls `saveTrip({ tripDoc })`
        │           │
-       │           └───> Writes to Firestore (`setDoc`) ──> `onSnapshot` updates Redux
+       │           ▼
+       │     [JS Deterministic Constraint Auditor Runs Automatically]
+       │     (Checks driving ceilings, double-header transit, & corridor detour math)
+       │           │
+       │           └───> Writes to Firestore (`setDoc`) + Returns Audit Warnings to Chat
        │
-       └───> 3. Emits Restricted Tool (e.g. `patchCoasterSpecs`, `markDefunct`, `bulkBackfillCredits`)
+       └───> 3. Proposes Catalog Update or Bulk Credit Backfill? Calls `proposeCatalogOrCreditPatch({ patch })`
                    │
                    ▼
              [Local Tool Dispatcher Intercepts]
@@ -624,73 +624,66 @@ To eliminate AI hallucinations, stale training memory, and out-of-date coaster s
   3. **Tier 3 (Lowest Confidence Fallback)**: **AI Pre-Trained Corpus**. The model's internal memory is treated as provisional knowledge only, subject to immediate verification via Tier 1 or Tier 2.
 * **Continuous Accuracy & Catalog Freshness Strategy**:
   Amusement parks constantly announce new hardware, retire classic woodies, re-track with steel (e.g. Titan Track / RMC), or undergo seasonal SBNO transitions:
-  * **On-Demand Grounding via Gemini Google Search**:
-    The BYOK Gemini assistant is configured with native Google Search Grounding (`googleSearch` tool). When asked about trip planning, ride openings, or closures, Gemini executes a live search first, compares the findings against the local Firestore catalog, and flags any discrepancy.
-  * **"Verify & Patch" Tool (`verifyCatalogItem`)**:
-    When a user views a park or plans a trip, or when the AI detects that a coaster status in the local DB might be stale (e.g. `last_verified > 90 days`), the AI can query the latest official announcements, present a diff to the user, and patch the Firestore record with the updated status, re-tracking details, and source URL.
-  * **Freshness Metadata on Coaster & Park Records**:
-    Every record tracks:
+  * **On-Demand Grounding via `searchWeb`**:
+    When asked about trip planning, ride openings, or closures, Gemini executes `searchWeb` first, compares the findings against the local Firestore catalog, and flags any discrepancy.
+  * **Staged Verification via `proposeCatalogOrCreditPatch`**:
+    When a user views a park or plans a trip, or when the AI detects that a coaster status in the local DB might be stale (e.g. `last_verified_at > 90 days`), the AI queries the latest official announcements via `searchWeb` and calls `proposeCatalogOrCreditPatch` to present an interactive diff card to the user with the updated status, re-tracking details, and source URL.
+  * **Freshness Metadata on Park Documents**:
+    Each park document tracks:
     ```json
     "freshness": {
       "last_verified_at": "2026-05-15",
       "verification_source": "https://rcdb.com/...",
-      "status_notes": "Officially reopened following full re-track"
+      "status_notes": "All 2026 coaster statuses verified"
     }
     ```
 
 ### 13.7 LLM Safety Guardrails & Write-Permission Boundaries
 To protect against rogue tool calls, hallucinations, or prompt-injection attacks corrupting user data:
 * **Strict Autonomous Tool Permissions**:
-  * **ALLOWED Autonomous Writes**:
-    * Catalog enrichment: Updating `status`, `operating_coaster_count`, adding new verified `coasters`, recording `freshness` timestamps.
-    * Trip planning proposals: Creating new draft `trips` or adding suggested pitstops/hotels.
-  * **RESTRICTED / USER-CONFIRMATION MANDATORY**:
-    * Updating any core physical coaster specs (`height_ft`, `speed_mph`, `type`) if the record already has verified data. The AI must present a diff in chat with an explicit user confirmation button: **[Approve Catalog Patch]**.
-    * Marking any ride or park as permanently `defunct`.
+  * **ALLOWED Autonomous Writes (`saveTrip`)**:
+    * Creating or updating draft `trips` (including multi-trip seasonal campaigns), automatically audited by the deterministic JS Constraint Auditor before saving.
+  * **RESTRICTED / USER-CONFIRMATION MANDATORY (`proposeCatalogOrCreditPatch`)**:
+    * Adding new coasters, updating physical coaster specs (`height_ft`, `speed_mph`, `type`, `status`), updating park `intelligence_markdown`, or staging bulk historical credit backfills from natural language. The AI must stage the diff in `uiSlice.pendingApprovals` for explicit one-tap user confirmation: **[Approve Patch]**.
   * **STRICTLY PROHIBITED (Hardcoded Rejection)**:
-    * The LLM tool dispatcher is physically barred from deleting any records from Firestore (`deleteDoc` is disabled for AI tools; only soft-archiving or status tagging is permitted).
-    * The LLM tool dispatcher is strictly barred from modifying, overwriting, or deleting user credit history (`credits` collection). User credits are read-only to the AI (read to identify unridden coasters, but cannot be modified or cleared by AI tools).
+    * The LLM tool dispatcher is physically barred from deleting any records from Firestore (`deleteDoc` is disabled for AI tools; only status tagging is permitted).
+    * The LLM tool dispatcher is strictly barred from overwriting or clearing existing user credit history (`credits` map).
 
 ### 13.8 Historical Aliases & Re-Theming Lineage
 Amusement parks and roller coasters frequently change names, re-theme, or re-brand (e.g., *Paramount's Kings Island $\to$ Kings Island*, *Top Thrill Dragster $\to$ Top Thrill 2*, *Mantis $\to$ Rougarou*, *Bizarro $\to$ Medusa / Superman*):
 * **Historical Name Array (`former_names`)**:
-  Both `parks` and `coasters` maintain an explicit lineage array:
-  ```json
-  "former_names": [
-    { "name": "Top Thrill Dragster", "era": "2003-2021", "type": "original" },
-    { "name": "Mantis", "era": "1996-2014", "type": "stand-up" }
-  ]
-  ```
+  Both `parks` and embedded `coasters` maintain a simple string array of former names (`"former_names": ["Mantis (1996-2014)"]`).
 * **Unified Alias Search Indexing**:
   Search bars, quick-log filters, and AI prompt matching index `former_names` identically to primary names. Searching for *"Mantis"* immediately surfaces *Rougarou* at Cedar Point with a subtitle: *(Formerly Mantis, 1996–2014)*.
 * **Credit Lineage Continuity**:
-  Riding a coaster before a re-theme preserves credit integrity. If a user rode *Mantis* in 2005, their credit history explicitly links to the same physical hardware ID (`cst_rougarou`), displaying: *"Ridden as Mantis in 2005"*.
+  Riding a coaster before a re-theme preserves credit integrity because credits reference the immutable coaster `id`.
 
 ### 13.9 Application Route Structure & Component Hierarchy
 ```
 / (Root Layout: Header, Bottom Nav / Dual-Pane Sidebar, Offline Status Badge)
 ├── /                    --> Dashboard & Live Expedition Widget (Next trip, credit summary)
-├── /parks               --> Parks Explorer (Search, filters, distance from Mason, OH)
-│   └── /parks/:parkId   --> Park Intelligence Card (Time-to-Conquer calculator, shade, food)
-├── /coasters            --> Coaster Matrix (Search, prestige tiers, unridden filter)
+├── /parks               --> Parks Explorer (Search, filters, distance from home base)
+│   └── /parks/:parkId   --> Park Intelligence Card (Time-to-Conquer calculator, shade, food, embedded coasters)
+├── /coasters            --> Coaster Matrix (Flattened view across all parks, prestige tiers, unridden filter)
 ├── /credits             --> His-and-Hers Matrix (Dual-toggle, credit gaps, never-again tags)
-├── /trips               --> TripTik Expedition Hub (Active trips, past tours)
+├── /trips               --> TripTik Expedition Hub (Active trips, seasonal campaigns, past tours)
 │   ├── /trips/new       --> Trip Builder Wizard (Date picker, pace calculator, circular loop audit)
 │   └── /trips/:tripId   --> Digital TripTik Viewer (Road strip, park battle-plan, map view)
-├── /chat                --> AI Travel Coordinator (BYOK Gemini chat with live tool-calling)
+├── /chat                --> AI Travel Coordinator (BYOK Gemini chat with 3-tool pipeline)
 └── /settings            --> Household Profile (Home base, driving ceilings, blacklists, Gemini API Key)
 ```
 
 ---
 
-## 14. Unified Firestore Data Schemas (4 Collections Total)
+## 14. Unified Firestore Data Schemas (3 Collections Total)
 
 ### The Hybrid Schema Principle: Discrete Code Fields vs. Rich Markdown Intelligence
 To prevent brittle over-schematization, every document strictly separates **Discrete Fields** from **Markdown Intelligence**:
-1. **Discrete Fields**: Numbers, booleans, coordinates, and strict enums required by deterministic JavaScript code for mathematical equations ($T_{\text{baseline}}$, $S_{\text{priority}}$, Haversine distance, cross-track corridor geometry), constraint auditing, map plotting, passholder calculations, and UI filtering/sorting.
+1. **Discrete Fields**: Numbers, booleans, coordinates, and strict enums required by deterministic JavaScript code for mathematical equations ($T_{\text{baseline}}$, Haversine distance, cross-track corridor geometry), constraint auditing, map plotting, passholder calculations, and UI filtering/sorting. Derived spatial metrics (`drive_hours`, `distance_miles`, nearby sister parks) are computed dynamically at runtime from `coordinates` and never hardcoded in Firestore.
 2. **Markdown Intelligence Fields (`*_markdown`)**: Rich, structured Markdown text (headings, bullet lists, bold callouts) read and synthesized by humans and the AI assistant. This eliminates fragile sub-arrays and allows the AI to capture arbitrary park/ride nuances without schema migrations.
 
-### 14.1 `parks` Collection
+### 14.1 `parks` Collection (With Embedded `coasters` Array)
+*(Embedding each park's 5–20 coasters directly inside the park document (~8 KB–18 KB per park) eliminates all foreign-key joins and cuts initial Firestore catalog reads from 374 down to 46).*
 ```json
 {
   "id": "prk_01hk000001",
@@ -703,34 +696,36 @@ To prevent brittle over-schematization, every document strictly separates **Disc
   "coordinates": { "latitude": 39.3431, "longitude": -84.2667 },
   "chain": "Six Flags",
   "has_water_park": true,
-  "intelligence_markdown": "### Overview & Vibe\nHome backyard mega-park featuring the world's longest wooden coaster and elite B&M hyper/giga hardware.\n\n### Shade, Topography & Heat Strategy\n- **Shade**: Moderate (Scattered Canopies)\n- **Topography**: Flat (High-Mileage: 4.2 mi circuit; use KI & Miami Valley Railroad steam train for transit)\n- **Midday AC Refuges**: Miami River Brewhouse, Festhaus, Kings Island Theater (*Phantom Theater Encore*), Flight of Fear indoor queue.\n\n### Curated Dining & Local Gems\n- **Iconic Must-Eats**: Blue Ice Cream (Planet Snoopy & Rivertown); Skyline Cheese Coneys\n- **Best In-Park Scratch Kitchens**: Miami River Brewhouse (AC, craft beer), Grain & Grill\n- **Off-Property Local Staples**: Sonder Brewing (8 min), Graeter's Ice Cream (5 min)\n\n### Notable Flats & Seasonal Weather\n- **Signature Flats**: Delirium (Giant Frisbee), Drop Tower (315ft Gyro Drop)\n- **Weather Risks**: July afternoon convective storms; October Haunt nights drop below 45°F cold operating floor after 8 PM."
+  "freshness": {
+    "last_verified_at": "2026-05-15",
+    "verification_source": "https://rcdb.com/4540.htm",
+    "status_notes": "All 2026 operating statuses verified"
+  },
+  "intelligence_markdown": "### Overview & Vibe\nHome backyard mega-park featuring the world's longest wooden coaster and elite B&M hyper/giga hardware.\n\n### Shade, Topography & Heat Strategy\n- **Shade**: Moderate (Scattered Canopies)\n- **Topography**: Flat (High-Mileage: 4.2 mi circuit; use KI & Miami Valley Railroad steam train for transit)\n- **Midday AC Refuges**: Miami River Brewhouse, Festhaus, Kings Island Theater (*Phantom Theater Encore*), Flight of Fear indoor queue.\n\n### Curated Dining & Local Gems\n- **Iconic Must-Eats**: Blue Ice Cream (Planet Snoopy & Rivertown); Skyline Cheese Coneys\n- **Best In-Park Scratch Kitchens**: Miami River Brewhouse (AC, craft beer), Grain & Grill\n- **Off-Property Local Staples**: Sonder Brewing (8 min), Graeter's Ice Cream (5 min)\n\n### Notable Flats & Seasonal Weather\n- **Signature Flats**: Delirium (Giant Frisbee), Drop Tower (315ft Gyro Drop)\n- **Weather Risks**: July afternoon convective storms; October Haunt nights drop below 45°F cold operating floor after 8 PM.",
+  "coasters": [
+    {
+      "id": "cst_01hk010001",
+      "name": "The Beast",
+      "former_names": [],
+      "coordinates": { "latitude": 39.3401, "longitude": -84.2652 }, // Nullable; used by Tier-2 <=100m GPS Quick-Log
+      "status": "operating", // "operating" | "sbno" | "defunct" (Used by active roster filter)
+      "type": "Wooden Terrain Out-and-Back", // Used by catalog filter
+      "prestige_tier": "anchor", // "anchor" (50m) | "headliner" (30m) | "supporting" (30m) | "kiddie" (15m)
+      "capacity_tier": "High", // "Low" (+20m bottleneck penalty) | "Medium" | "High"
+      "min_height_inches": 48, // Used by child height & rider-swap filter
+      "height_ft": 110.0,
+      "drop_ft": 141.0,
+      "speed_mph": 64.8,
+      "length_ft": 7361.0,
+      "consensus_rating": 4.9,
+      "thrill_intensity": 4,
+      "intelligence_markdown": "- **Records**: Guinness World Record: Longest wooden roller coaster on Earth (7,361 ft); ACE Landmark.\n- **Notable Elements**: 540° enclosed double helix, 35 wooded acres, subterranean tunnels.\n- **Touring & Strategy**: Mandatory **Night Ride Titan** (reserve final 60 mins before close for pitch-black woods ride). Retracked by Gravity Group with Titan Track in 2024.\n- **Weather & Operations**: High reliability; pauses briefly during dusk fireworks."
+    }
+  ]
 }
 ```
 
-### 14.2 `coasters` Collection
-```json
-{
-  "id": "cst_01hk010001",
-  "park_id": "prk_01hk000001",
-  "name": "The Beast",
-  "former_names": [],
-  "coordinates": { "latitude": 39.3401, "longitude": -84.2652 }, // Nullable; used by Tier-2 <=100m GPS Quick-Log
-  "status": "operating", // "operating" | "sbno" | "defunct" (Used by active roster filter)
-  "type": "Wooden Terrain Out-and-Back", // Used by catalog filter
-  "prestige_tier": "anchor", // "anchor" (50m) | "headliner" (30m) | "supporting" (30m) | "kiddie" (15m)
-  "capacity_tier": "High", // "Low" (+20m bottleneck penalty) | "Medium" | "High"
-  "min_height_inches": 48, // Used by child height & rider-swap filter
-  "height_ft": 110.0,
-  "drop_ft": 141.0,
-  "speed_mph": 64.8,
-  "length_ft": 7361.0,
-  "consensus_rating": 4.9,
-  "thrill_intensity": 4,
-  "intelligence_markdown": "- **Records**: Guinness World Record: Longest wooden roller coaster on Earth (7,361 ft); ACE Landmark.\n- **Notable Elements**: 540° enclosed double helix, 35 wooded acres, subterranean tunnels.\n- **Touring & Strategy**: Mandatory **Night Ride Titan** (reserve final 60 mins before close for pitch-black woods ride). Retracked by Gravity Group with Titan Track in 2024.\n- **Weather & Operations**: High reliability; pauses briefly during dusk fireworks."
-}
-```
-
-### 14.3 `households` Collection (Single Document Syncing Profile, Passes, Preferences, Key & Credits)
+### 14.2 `households` Collection (Single Document Syncing Profile, Passes, Preferences, Key & Credits)
 *(Remains discrete because preferences, pass exclusions, and credit timestamp arrays are directly evaluated by deterministic JS math and `arrayUnion`).*
 ```json
 {
@@ -798,7 +793,7 @@ To prevent brittle over-schematization, every document strictly separates **Disc
 }
 ```
 
-### 14.4 `trips` Collection (Hybrid Discrete Metrics + TripTik Strip Markdown)
+### 14.3 `trips` Collection (Hybrid Discrete Metrics + TripTik Strip Markdown)
 ```json
 {
   "id": "trp_01jm8v9z00001",
@@ -854,20 +849,15 @@ To prevent brittle over-schematization, every document strictly separates **Disc
 
 ---
 
-## 15. AI Agent Integration & Tool-Calling (BYOK)
+## 15. AI Agent Integration & 3-Tool Pipeline (BYOK)
 
-The Gemini client connects via API Key stored in `households/{household_id}` (and mirrored to `localStorage`). It exposes structured tools:
+The Gemini client connects via API Key stored in `households/{household_id}` (and mirrored to `localStorage`). Rather than forcing the LLM to make round-trip tool calls for deterministic math, all 46 parks' pre-computed durations ($T_{\text{baseline}}$), drive hours from home base, sister park clusters, pass coverages, and `{ unriddenTotal, unriddenAnchors, unriddenHeadliners }` counts are injected directly into the system prompt (~6 KB of compact context). Gemini exposes **only 3 structured tools**:
 
-1. **`searchWebAndVerify(query)`**:
-   Executes an isolated grounded sub-call with `{ tools: [{ googleSearch: {} }] }` to fetch live RCDB/park facts and source URLs without colliding with function-calling schemas.
-2. **`calculateParkPacing(parkId, date, touringStyle, partyPace, fastpass)`**:
-   Computes exact $T_{\text{baseline}}$ across $C_{\text{active}}$ and returns feasibility flags.
-3. **`validateRoadTripLeg(fromCoords, toCoords, waypointCoords, isParkDay)`**:
-   Enforces driving ceilings, double-header transit limits, and cross-track corridor detour geometry.
-4. **`generateSeasonCampaign(theme, targetChain, maxTrips)`**:
-   Clusters unridden credits and passholder privileges into a multi-trip seasonal campaign portfolio.
-5. **`updateTripItinerary(tripId, updates)`**:
-   Autonomous mutation of draft trip stops, hotels, and non-blacklisted pitstops in Firestore.
-6. **`stageCatalogOrCreditPatch(patchType, payload, sourceUrl)`**:
-   Stages restricted catalog edits (new coasters, spec updates, `defunct` status) or bulk historical credit backfills into `uiSlice.pendingApprovals` for one-tap user confirmation.
+1. **`searchWeb(query)`**:
+   Executes an isolated grounded sub-call with `{ tools: [{ googleSearch: {} }] }` to fetch live RCDB/park facts, operating calendars, and source URLs without colliding with function-calling schemas.
+2. **`saveTrip(tripDoc)`**:
+   Creates or updates one or more draft trip documents (single road trips or multi-trip seasonal campaigns) in Firestore. Automatically runs the deterministic JS **Constraint Auditor** (evaluating driving ceilings, double-header transit limits, and cross-track corridor detour math) on `tripDoc.days` before saving and returns any audit flags to the chat.
+3. **`proposeCatalogOrCreditPatch(patch)`**:
+   Stages restricted catalog edits (new coasters, spec/status updates, `intelligence_markdown` enrichments) or bulk historical credit backfills into `uiSlice.pendingApprovals` for one-tap user confirmation (**[Approve Patch]**).
+
 
