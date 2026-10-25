@@ -98,6 +98,14 @@ Two parks may only be scheduled on the same calendar day if **all** conditions a
 ### Rule 3: Circular Loop Geometry & Route Math
 * Multi-day road trips follow continuous circular loops returning to the home origin (Mason, OH epicenter).
 * Routes progress geographically in a consistent direction (clockwise or counter-clockwise) without doubling back over previously driven highway legs.
+* **Corridor Stepping-Stones vs. Destination Clusters ("On-the-Way" Parks)**:
+  * A trip is composed of two distinct park roles:
+    1. **Regional Destination Clusters**: Dense clusters of sister parks within the $\le 90\text{-minute}$ transit limit (e.g., Kennywood + Idlewild, or Kings Island + Cedar Point over a weekend).
+    2. **Corridor Stepping-Stones ("On-the-Way" Waypoints)**: Parks that sit along the highway artery connecting distant destinations, even if separated by $3 - 5\text{ hours}$ of driving.
+    * *Example*: Heading west to **Worlds of Fun** in Kansas City, MO ($\approx 9\text{ hours}$ from Cincinnati). **Six Flags St. Louis / Six Flags Mid-America** sits directly along the I-70 highway corridor. It serves as an optimal **Day 1 Stepping-Stone** ($\approx 5\text{ hours}$ drive, half/full day visit), followed by a Day 2 morning transit to Kansas City ($\approx 3.5\text{ hours}$).
+  * **Corridor Detour Calculation**: Rather than requiring parks to be near each other, candidate stepping-stone parks are evaluated by their **Detour Penalty**:
+    $$\Delta T_{\text{detour}} = T(\text{Origin} \to \text{Waypoint}) + T(\text{Waypoint} \to \text{Destination}) - T(\text{Origin} \to \text{Destination})$$
+    If $\Delta T_{\text{detour}} \le `max_en_route_detour_minutes`$ (default $35\text{ minutes}$ off the main interstate corridor), the park is classified as an **Eligible Corridor Stepping-Stone**.
 * **Calibrated Great-Circle / Haversine Engine**:
   * Uses straight-line distance scaled by an Appalachian/Midwest blended winding factor ($1.28\times$) and nominal transit speed ($58\text{ mph}$) for zero-latency, offline routing.
 * **Toll Road Avoidance Awareness**:
