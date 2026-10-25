@@ -66,9 +66,9 @@ export default function LayoutShell({ activeRoute, onNavigate, children }) {
 
   return (
     <div className={`flex flex-col md:flex-row ${containerTheme}`}>
-      {/* Unfolded Pixel Fold Vertical Navigation Rail (md: >= 641px) */}
+      {/* Unfolded Pixel Fold Vertical Navigation Rail (md: >= 768px) */}
       <aside
-        className={`hidden md:flex flex-col items-center justify-between w-16 lg:w-20 shrink-0 border-r py-4 z-30 sticky top-0 h-[100dvh] ${navTheme}`}
+        className={`hidden md:flex flex-col items-center justify-between w-20 shrink-0 border-r py-4 z-30 sticky top-0 h-[100dvh] ${navTheme}`}
       >
         <div className="flex flex-col items-center gap-6 w-full">
           {/* Logo Mark */}
@@ -81,7 +81,7 @@ export default function LayoutShell({ activeRoute, onNavigate, children }) {
           </div>
 
           {/* Navigation Items */}
-          <nav className="flex flex-col items-center gap-2 w-full px-2">
+          <nav className="flex flex-col items-center gap-2 w-full px-1.5">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const isActive = activeRoute === item.id;
@@ -89,7 +89,7 @@ export default function LayoutShell({ activeRoute, onNavigate, children }) {
                 <button
                   key={item.id}
                   onClick={() => onNavigate(item.id)}
-                  className={`min-h-12 w-full rounded-xl flex flex-col items-center justify-center py-2 transition-colors relative ${
+                  className={`min-h-12 w-full rounded-xl flex flex-col items-center justify-center py-2 px-1 transition-colors relative ${
                     isActive
                       ? 'bg-amber-500 text-slate-950 font-bold shadow'
                       : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
@@ -97,7 +97,7 @@ export default function LayoutShell({ activeRoute, onNavigate, children }) {
                   title={item.label}
                 >
                   <Icon className="w-5 h-5 shrink-0" />
-                  <span className="text-[11px] tracking-tight mt-0.5 truncate font-medium">
+                  <span className="text-[10px] leading-tight tracking-tight mt-1 max-w-full text-center truncate font-semibold px-0.5">
                     {item.label}
                   </span>
                   {item.id === 'chat' && pendingApprovals.length > 0 && (
