@@ -16,7 +16,7 @@ import {
   selectPendingApprovals,
   toggleOutdoorHighContrast,
 } from '../store/uiSlice';
-import { selectCreditStats } from '../store/householdSlice';
+import { selectAuthUser, selectCreditStats, selectHousehold } from '../store/householdSlice';
 import GpsQuickLogBanner from './GpsQuickLogBanner';
 
 const NAV_ITEMS = [
@@ -34,6 +34,23 @@ export default function LayoutShell({ activeRoute, onNavigate, children }) {
   const highContrast = useSelector(selectOutdoorHighContrast);
   const creditStats = useSelector(selectCreditStats);
   const pendingApprovals = useSelector(selectPendingApprovals);
+  const authUser = useSelector(selectAuthUser);
+  const household = useSelector(selectHousehold);
+
+  // Identify current member (Brendan by default)
+  const currentMember =
+    household?.members?.find((m) => m.uid === authUser?.uid) ||
+    household?.members?.[0] || {
+      uid: 'usr_01hk000001',
+      displayName: 'Brendan',
+    };
+
+  const displayName = currentMember.displayName === 'Bob' ? 'Brendan' : currentMember.displayName;
+
+  const userCreditCount =
+    currentMember.uid === household?.members?.[1]?.uid
+      ? creditStats.wifeCount
+      : creditStats.userCount;
 
   const containerTheme = highContrast
     ? 'bg-black text-white min-h-[100dvh]'
@@ -132,28 +149,17 @@ export default function LayoutShell({ activeRoute, onNavigate, children }) {
 
           {/* Household Credits & Status Badges */}
           <div className="flex items-center gap-2 md:gap-3">
-            {/* Credit Badges */}
+            {/* Single Logged-in User Credit Badge */}
             <div
               onClick={() => onNavigate('credits')}
-              className="cursor-pointer bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 rounded-lg px-2.5 py-1.5 flex items-center gap-3 text-xs md:text-sm font-semibold text-slate-200"
+              className="cursor-pointer bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 rounded-lg px-2.5 py-1.5 flex items-center gap-2 text-xs md:text-sm font-semibold text-slate-200"
+              title={`${displayName}'s Total Credits`}
             >
-              <div className="flex items-center gap-1.5" title="Both Ridden">
-                <Award className="w-4 h-4 text-amber-400" />
-                <span className="tabular-nums font-bold text-amber-400">
-                  {creditStats.bothCount}
-                </span>
-                <span className="text-slate-400 font-normal">Both</span>
-              </div>
-              <span className="text-slate-600">|</span>
-              <div className="flex items-center gap-1" title="Bob's Credits">
-                <span className="text-slate-400 font-normal">Bob:</span>
-                <span className="tabular-nums font-bold">{creditStats.userCount}</span>
-              </div>
-              <span className="text-slate-600">|</span>
-              <div className="flex items-center gap-1" title="Wife's Credits">
-                <span className="text-slate-400 font-normal">Wife:</span>
-                <span className="tabular-nums font-bold">{creditStats.wifeCount}</span>
-              </div>
+              <Award className="w-4 h-4 text-amber-400 shrink-0" />
+              <span className="tabular-nums font-bold text-amber-400 text-sm">
+                {userCreditCount}
+              </span>
+              <span className="text-slate-400 font-medium">{displayName}</span>
             </div>
 
             {/* Pending Approvals Warning Pill */}
