@@ -27,7 +27,6 @@ const NAV_ITEMS = [
   { id: 'credits', label: 'Credits', icon: Award, path: '/credits' },
   { id: 'trips', label: 'TripTiks', icon: Route, path: '/trips' },
   { id: 'chat', label: 'AI Travel', icon: Bot, path: '/chat' },
-  { id: 'settings', label: 'Settings', icon: Settings, path: '/settings' },
 ];
 
 export default function LayoutShell({ activeRoute, onNavigate, children }) {
@@ -183,6 +182,19 @@ export default function LayoutShell({ activeRoute, onNavigate, children }) {
             })}
           </nav>
         </div>
+
+        {/* Settings Action Button (Bottom of Desktop Rail) */}
+        <button
+          onClick={() => onNavigate('settings')}
+          className={`min-h-12 min-w-12 rounded-xl flex items-center justify-center transition-colors ${
+            activeRoute === 'settings'
+              ? 'bg-amber-500 text-slate-950 font-bold shadow'
+              : 'text-slate-400 hover:text-white hover:bg-slate-800'
+          }`}
+          title="Household Settings"
+        >
+          <Settings className="w-5 h-5" />
+        </button>
       </aside>
 
       {/* Main Content Area */}
@@ -248,6 +260,19 @@ export default function LayoutShell({ activeRoute, onNavigate, children }) {
                 <span>{pendingApprovals.length} Pending</span>
               </button>
             )}
+
+            {/* Mobile Settings Icon (Far Right of Mobile Header) */}
+            <button
+              onClick={() => onNavigate('settings')}
+              className={`md:hidden min-h-10 min-w-10 rounded-lg flex items-center justify-center transition-colors ${
+                activeRoute === 'settings'
+                  ? 'bg-amber-500 text-slate-950 font-bold shadow'
+                  : 'bg-slate-800 text-slate-300 hover:text-white'
+              }`}
+              title="Household Settings"
+            >
+              <Settings className="w-4 h-4" />
+            </button>
           </div>
         </header>
 
