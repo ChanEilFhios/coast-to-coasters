@@ -526,7 +526,31 @@ Simultaneous credit logging requires simple, intuitive boolean union semantics w
              [UI Updates Instantly On Screen]
 ```
 
-### 13.5 Application Route Structure & Component Hierarchy
+### 13.5 Knowledge Hierarchy, Grounding & Catalog Freshness Engine
+To eliminate AI hallucinations, stale training memory, and out-of-date coaster statuses:
+* **The Strict Epistemic Grounding Hierarchy**:
+  When determining coaster statuses, operating hours, opening years, or park closures, the system strictly enforces the following truth hierarchy:
+  $$\text{Verified Web Search Results} \gg \text{Local Firestore Database} \gg \text{AI LLM Pre-Trained Memory}$$
+  1. **Tier 1 (Ultimate Ground Truth)**: **Live Web Search / Official Park News / RCDB**. Real-time search always overrides both local database records and internal model memory.
+  2. **Tier 2 (Authoritative Operational State)**: **Local Firestore Database**. The curated catalog and user-recorded credits take precedence over the model's internal pre-trained beliefs.
+  3. **Tier 3 (Lowest Confidence Fallback)**: **AI Pre-Trained Corpus**. The model's internal memory is treated as provisional knowledge only, subject to immediate verification via Tier 1 or Tier 2.
+* **Continuous Accuracy & Catalog Freshness Strategy**:
+  Amusement parks constantly announce new hardware, retire classic woodies, re-track with steel (e.g. Titan Track / RMC), or undergo seasonal SBNO transitions:
+  * **On-Demand Grounding via Gemini Google Search**:
+    The BYOK Gemini assistant is configured with native Google Search Grounding (`googleSearch` tool). When asked about trip planning, ride openings, or closures, Gemini executes a live search first, compares the findings against the local Firestore catalog, and flags any discrepancy.
+  * **"Verify & Patch" Tool (`verifyCatalogItem`)**:
+    When a user views a park or plans a trip, or when the AI detects that a coaster status in the local DB might be stale (e.g. `last_verified > 90 days`), the AI can query the latest official announcements, present a diff to the user, and patch the Firestore record with the updated status, re-tracking details, and source URL.
+  * **Freshness Metadata on Coaster & Park Records**:
+    Every record tracks:
+    ```json
+    "freshness": {
+      "last_verified_at": "2026-05-15",
+      "verification_source": "https://rcdb.com/...",
+      "status_notes": "Officially reopened following full re-track"
+    }
+    ```
+
+### 13.6 Application Route Structure & Component Hierarchy
 ```
 / (Root Layout: Header, Bottom Nav / Dual-Pane Sidebar, Offline Status Badge)
 ├── /                    --> Dashboard & Live Expedition Widget (Next trip, credit summary)
