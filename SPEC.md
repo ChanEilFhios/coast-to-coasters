@@ -543,17 +543,11 @@ Simultaneous credit logging requires simple, intuitive boolean union semantics w
 
 ---
 
-## 14. Verification, Health & Architectural Review Checklist
-
-Before feature implementation, this architecture is subject to rigorous verification:
-1. **Zero TypeScript Strictness**: Oxlint and Vite strictly enforce pure ES6+ JavaScript.
-2. **Atomic Commit Mandate**: Every logical unit of work verified with `oxlint` and committed automatically.
-3. **Offline Invariant**: Zero remote network dependency required to browse parks, coasters, or existing itineraries once installed.
-4. **Readability Invariant**: All critical midway text adheres to the $\ge 18\text{px}$ floor and $7:1+$ outdoor contrast ratio.
+## 14. Unified Firestore Data Schemas
 
 All entities are stored uniformly in Cloud Firestore. Offline persistence is enabled client-side.
 
-### 6.1 `parks` Collection
+### 14.1 `parks` Collection
 ```json
 {
   "id": "prk_01hk000001",
@@ -607,7 +601,7 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
 }
 ```
 
-### 6.2 `coasters` Collection
+### 14.2 `coasters` Collection
 ```json
 {
   "id": "cst_01hk010001",
@@ -643,7 +637,7 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
 }
 ```
 
-### 6.3 `households` Collection
+### 14.3 `households` Collection
 ```json
 {
   "id": "household_default",
@@ -685,7 +679,7 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
 }
 ```
 
-### 11.4 `credits` Collection
+### 14.4 `credits` Collection
 ```json
 {
   "id": "crd_123456",
@@ -700,7 +694,7 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
 }
 ```
 
-### 6.5 `trips` Collection
+### 14.5 `trips` Collection
 ```json
 {
   "id": "trip_2026_pa_loop",
