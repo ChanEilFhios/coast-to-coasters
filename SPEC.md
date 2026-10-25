@@ -540,9 +540,9 @@ Per [`AGENTS.md`](file:///home/bobrien/projects/coast-to-coasters/AGENTS.md), st
    * Memoized Selectors:
      - `selectParksWithDistanceFromHome`: Dynamically computes `drive_hours` and `distance_miles` from `household.home_base.coordinates` (preventing stale Mason, OH defaults when home base is changed).
 3. **`creditsSlice`**:
-   * State: `{ creditsByCoasterId: {}, rawCreditsById: {}, stats: { userCount: 0, wifeCount: 0, bothCount: 0 } }`
+   * State: `{ members: {}, stats: { userCount: 0, wifeCount: 0, bothCount: 0 } }`
    * Reducers: 
-     - `applyCreditDiffs(docChanges)`: Processes `added`, `modified`, `removed` events from Firestore's local IndexedDB `onSnapshot` listener, automatically deduplicating by `[coaster_id][user_id]` via boolean union.
+     - `setHouseholdCredits(creditsDoc)`: Synchronously updates the household's credit map from the single `credits/{householdId}` document snapshot.
 4. **`tripsSlice`**:
    * State: `{ tripsById: {}, activeTripId: null, currentDayIndex: 0, draftTrip: null }`
    * Reducers: `setTrips(tripsList)`, `setActiveTrip(id)`, `updateTripLeg(payload)`, `setTripPacing(pacing)`, `setPackingList(items)`.
@@ -572,18 +572,16 @@ Per [`AGENTS.md`](file:///home/bobrien/projects/coast-to-coasters/AGENTS.md), st
     2. Local IndexedDB immediately triggers `onSnapshot` (`docChanges()`) $\to$ dispatches `applyCreditDiffs` in $< 5\text{ms}$.
     3. When cellular signal returns, Firestore transparently flushes queued writes to the cloud.
 
-### 13.4 Concurrent Edit Resolution & Idempotent Opaque Keys
-Simultaneous credit logging requires simple, intuitive boolean union semantics without distributed lock complexity or duplicate offline records:
-* **Natural Union Semantics ("Once Ridden, Always Ridden")**:
-  * Credit status is essentially a permanent accomplishment flag (`ridden: true`).
-  * If Bob logs a ride and Wife also logs the ride at the exit ramp, both write `ridden: true`. There is no conflict to resolve.
-* **Pragmatic Date & Time Granularity**:
-  * Precision is coarse by design: calendar date (`YYYY-MM-DD`) with qualitative `time_of_day` tag (`"morning"`, `"afternoon"`, `"dusk"`, `"night"`).
-* **Opaque Non-Semantic Document IDs with Offline Idempotency**:
-  * All collections (`parks`, `coasters`, `credits`, `trips`, `households`) strictly use opaque, non-semantic primary keys (`prk_01hk...`, `cst_01hk...`, `crd_...`)—no human-readable slugs or parseable string concatenations are ever embedded in IDs.
-  * **Preventing Offline Duplicate Credits**: To prevent two offline devices from generating two separate credit documents when logging the same ride in a dead zone, `credits` document IDs are generated using a **deterministic cryptographic SHA-1 / UUID v5 hash** of the tuple `(household_id, user_id, coaster_id)` prefixed with `crd_` (e.g., `crd_8f9d2a1b4e7c...`).
-  * The resulting key is 100% opaque and non-semantic, yet any two offline devices logging the same rider + coaster are mathematically guaranteed to target the exact same Firestore document ID (`setDoc(..., { merge: true })`).
-  * As a defense-in-depth measure, `creditsSlice` also deduplicates by `[coaster_id][user_id]` using boolean OR union.
+### 13.4 Document-Native Credit Storage (`arrayUnion` Timestamp Arrays)
+Rather than modeling credits as a relational SQL table with hundreds of tiny documents and synthetic primary keys (`crd_...`), credits are modeled natively as a **single Household Credit Document** (`credits/{household_id}`) containing a nested map of `members[user_id][coaster_id]` with an append-only `rides` array:
+* **Zero Credit Keys & Natural Set Union**:
+  * A coaster is considered "ridden" if `rides.length > 0`.
+  * Logging a ride executes a single native Firestore atomic `updateDoc` with `arrayUnion({ date: 'YYYY-MM-DD', time_of_day: 'night' })`.
+  * If both Bob and Wife tap **[Log for Both of Us]** while offline at the ride exit, Firestore's `arrayUnion` automatically merges the arrays when connectivity returns—deduplicating identical `{ date, time_of_day }` entries and keeping distinct ones without any possibility of conflict or data loss.
+* **Single-Document Efficiency**:
+  * Even 500+ lifetime coasters across two riders consumes $< 40\text{ KB}$ (under $4\%$ of Firestore's $1\text{ MB}$ document limit), reducing initial sync from 600 document reads to **1 single document read**.
+* **Opaque Non-Semantic Keys for Top-Level Entities**:
+  * Top-level entity collections (`parks`, `coasters`, `trips`, `households`) use opaque, non-semantic IDs (`prk_01hk...`, `cst_01hk...`, `trp_01jm...`) with no embedded slugs or concatenated keys.
 
 ### 13.5 Gemini BYOK Client Architecture, Decoupled Search & Staged Approval Pipeline
 To avoid Gemini API `400 INVALID_ARGUMENT` errors caused by mixing native `googleSearch` grounding with custom `functionDeclarations` in the same request, search grounding is encapsulated as an explicit two-step agentic tool, and restricted writes are routed through a staging queue:
@@ -832,19 +830,30 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
 }
 ```
 
-### 14.4 `credits` Collection
+### 14.4 `credits` Collection (Single Document per Household: `credits/{household_id}`)
 ```json
 {
-  "id": "crd_8f9d2a1b4e7c", // Deterministic SHA-1 UUID v5 hash of (household_id, user_id, coaster_id)
   "household_id": "hsh_01hk000001",
-  "user_id": "usr_01hk000001",
-  "coaster_id": "cst_01hk010001",
-  "park_id": "prk_01hk000001",
-  "ridden": true,
-  "ridden_date": "2025-06-15",
-  "time_of_day": "night", // "morning" | "afternoon" | "dusk" | "night"
-  "never_again": false, // true = "Would never ride again without major re-track / overhaul"
-  "notes": "Night ride in row 17. Aggressive laterals in the double helix."
+  "members": {
+    "usr_01hk000001": {
+      "cst_01hk010001": {
+        "never_again": false,
+        "notes": "Night ride in row 17. Aggressive laterals in the double helix.",
+        "rides": [
+          { "date": "2025-06-15", "time_of_day": "night" }
+        ]
+      }
+    },
+    "usr_01hk000002": {
+      "cst_01hk010001": {
+        "never_again": false,
+        "notes": "",
+        "rides": [
+          { "date": "2025-06-15", "time_of_day": "night" }
+        ]
+      }
+    }
+  }
 }
 ```
 
