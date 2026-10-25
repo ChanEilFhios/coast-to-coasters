@@ -139,7 +139,7 @@ export default function LayoutShell({ activeRoute, onNavigate, children }) {
       : creditStats.userCount;
 
   return (
-    <div className="h-[100dvh] w-full grid grid-rows-[auto_1fr_4rem] md:grid-rows-1 md:grid-cols-[5rem_1fr] bg-slate-950 text-slate-100 overflow-hidden">
+    <div className="h-dvh w-full grid grid-cols-1 grid-rows-[1fr_4rem] md:grid-cols-[5rem_1fr] md:grid-rows-1 bg-slate-950 text-slate-100 overflow-hidden">
       {/* Unfolded Pixel Fold & Desktop Vertical Navigation Rail (md: >= 768px) */}
       <aside
         className="hidden md:flex flex-col items-center justify-between w-20 h-full border-r border-slate-800 py-4 bg-slate-900 z-30"
