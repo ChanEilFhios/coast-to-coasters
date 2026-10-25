@@ -139,10 +139,10 @@ export default function LayoutShell({ activeRoute, onNavigate, children }) {
       : creditStats.userCount;
 
   return (
-    <div className="flex flex-col md:flex-row bg-slate-950 text-slate-100 min-h-[100dvh]">
-      {/* Unfolded Pixel Fold Vertical Navigation Rail (md: >= 768px) */}
+    <div className="h-[100dvh] w-full grid grid-rows-[auto_1fr_4rem] md:grid-rows-1 md:grid-cols-[5rem_1fr] bg-slate-950 text-slate-100 overflow-hidden">
+      {/* Unfolded Pixel Fold & Desktop Vertical Navigation Rail (md: >= 768px) */}
       <aside
-        className="hidden md:flex flex-col items-center justify-between w-20 shrink-0 border-r py-4 z-30 sticky top-0 h-[100dvh] bg-slate-900 border-slate-800"
+        className="hidden md:flex flex-col items-center justify-between w-20 h-full border-r border-slate-800 py-4 bg-slate-900 z-30"
       >
         <div className="flex flex-col items-center gap-6 w-full">
           {/* Logo Mark */}
@@ -197,11 +197,11 @@ export default function LayoutShell({ activeRoute, onNavigate, children }) {
         </button>
       </aside>
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 pb-20 md:pb-0">
+      {/* Main Content Area (Header + Scrollable Main Content) */}
+      <div className="flex flex-col h-full min-w-0 overflow-hidden">
         {/* Top Header Bar */}
         <header
-          className="sticky top-0 z-20 px-4 py-3 flex items-center justify-between bg-slate-900 border-b border-slate-800"
+          className="shrink-0 px-4 py-3 flex items-center justify-between bg-slate-900 border-b border-slate-800 z-20"
         >
           {/* Top Left: Current Location Pill (Tapping triggers GPS query) */}
           <div className="flex items-center gap-2">
@@ -279,13 +279,13 @@ export default function LayoutShell({ activeRoute, onNavigate, children }) {
         {/* Real-time GPS Geofence Quick Log Drawer */}
         <GpsQuickLogBanner />
 
-        {/* View Surface */}
-        <main className="flex-1 p-3 md:p-6 max-w-7xl w-full mx-auto">{children}</main>
+        {/* Scrollable View Surface */}
+        <main className="flex-1 overflow-y-auto p-3 md:p-6 w-full max-w-7xl mx-auto">{children}</main>
       </div>
 
-      {/* Folded Mobile Bottom Navigation Bar (< 768px) */}
+      {/* Folded Mobile Bottom Navigation Bar (< 768px, exactly 4rem / row 3) */}
       <nav
-        className="md:hidden fixed bottom-0 left-0 right-0 z-30 border-t flex items-center justify-around px-1 py-1 h-16 bg-slate-900 border-slate-800"
+        className="md:hidden flex items-center justify-around px-1 py-1 h-16 bg-slate-900 border-t border-slate-800 z-20"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
