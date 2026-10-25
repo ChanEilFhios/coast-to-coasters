@@ -8,15 +8,12 @@ import {
   Route,
   Bot,
   Settings,
-  Sun,
   ShieldAlert,
 } from 'lucide-react';
 import {
   selectActiveParkGeofenceId,
-  selectOutdoorHighContrast,
   selectPendingApprovals,
   setGeofenceState,
-  toggleOutdoorHighContrast,
 } from '../store/uiSlice';
 import { selectAuthUser, selectCreditStats, selectHousehold } from '../store/householdSlice';
 import { selectAllParks, selectParksById } from '../store/catalogSlice';
@@ -35,7 +32,6 @@ const NAV_ITEMS = [
 
 export default function LayoutShell({ activeRoute, onNavigate, children }) {
   const dispatch = useDispatch();
-  const highContrast = useSelector(selectOutdoorHighContrast);
   const creditStats = useSelector(selectCreditStats);
   const pendingApprovals = useSelector(selectPendingApprovals);
   const authUser = useSelector(selectAuthUser);
@@ -143,23 +139,11 @@ export default function LayoutShell({ activeRoute, onNavigate, children }) {
       ? creditStats.wifeCount
       : creditStats.userCount;
 
-  const containerTheme = highContrast
-    ? 'bg-black text-white min-h-[100dvh]'
-    : 'bg-slate-950 text-slate-100 min-h-[100dvh]';
-
-  const headerTheme = highContrast
-    ? 'bg-black border-b-2 border-amber-400'
-    : 'bg-slate-900 border-b border-slate-800';
-
-  const navTheme = highContrast
-    ? 'bg-black border-slate-800'
-    : 'bg-slate-900 border-slate-800';
-
   return (
-    <div className={`flex flex-col md:flex-row ${containerTheme}`}>
+    <div className="flex flex-col md:flex-row bg-slate-950 text-slate-100 min-h-[100dvh]">
       {/* Unfolded Pixel Fold Vertical Navigation Rail (md: >= 768px) */}
       <aside
-        className={`hidden md:flex flex-col items-center justify-between w-20 shrink-0 border-r py-4 z-30 sticky top-0 h-[100dvh] ${navTheme}`}
+        className="hidden md:flex flex-col items-center justify-between w-20 shrink-0 border-r py-4 z-30 sticky top-0 h-[100dvh] bg-slate-900 border-slate-800"
       >
         <div className="flex flex-col items-center gap-6 w-full">
           {/* Logo Mark */}
@@ -199,26 +183,13 @@ export default function LayoutShell({ activeRoute, onNavigate, children }) {
             })}
           </nav>
         </div>
-
-        {/* High Contrast Sunlight Toggle */}
-        <button
-          onClick={() => dispatch(toggleOutdoorHighContrast())}
-          className={`min-h-12 min-w-12 rounded-xl flex items-center justify-center transition-colors ${
-            highContrast
-              ? 'bg-amber-400 text-slate-950 font-bold'
-              : 'text-slate-400 hover:text-white hover:bg-slate-800'
-          }`}
-          title="Toggle Sunlight High Contrast Mode"
-        >
-          <Sun className="w-6 h-6" />
-        </button>
       </aside>
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 pb-20 md:pb-0">
         {/* Top Header Bar */}
         <header
-          className={`sticky top-0 z-20 px-4 py-3 flex items-center justify-between ${headerTheme}`}
+          className="sticky top-0 z-20 px-4 py-3 flex items-center justify-between bg-slate-900 border-b border-slate-800"
         >
           {/* Top Left: Current Location Pill (Tapping triggers GPS query) */}
           <div className="flex items-center gap-2">
@@ -277,19 +248,6 @@ export default function LayoutShell({ activeRoute, onNavigate, children }) {
                 <span>{pendingApprovals.length} Pending</span>
               </button>
             )}
-
-            {/* Mobile Sunlight Mode Toggle */}
-            <button
-              onClick={() => dispatch(toggleOutdoorHighContrast())}
-              className={`md:hidden min-h-10 min-w-10 rounded-lg flex items-center justify-center ${
-                highContrast
-                  ? 'bg-amber-400 text-slate-950 font-bold'
-                  : 'bg-slate-800 text-slate-300'
-              }`}
-              title="Sunlight Contrast"
-            >
-              <Sun className="w-5 h-5" />
-            </button>
           </div>
         </header>
 
@@ -300,9 +258,9 @@ export default function LayoutShell({ activeRoute, onNavigate, children }) {
         <main className="flex-1 p-3 md:p-6 max-w-7xl w-full mx-auto">{children}</main>
       </div>
 
-      {/* Folded Mobile Bottom Navigation Bar (< 640px) */}
+      {/* Folded Mobile Bottom Navigation Bar (< 768px) */}
       <nav
-        className={`md:hidden fixed bottom-0 left-0 right-0 z-30 border-t flex items-center justify-around px-1 py-1 h-16 ${navTheme}`}
+        className="md:hidden fixed bottom-0 left-0 right-0 z-30 border-t flex items-center justify-around px-1 py-1 h-16 bg-slate-900 border-slate-800"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
