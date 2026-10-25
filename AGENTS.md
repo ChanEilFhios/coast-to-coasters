@@ -33,3 +33,13 @@ Globally enforce these strict architectural and coding rules across all file gen
 - Never accumulate large batches of unrelated changes into a single commit, and never leave completed tasks uncommitted.
 - Use Conventional Commits formatting (`feat:`, `fix:`, `refactor:`, `chore:`, `style:`, `docs:`) with clear, descriptive commit messages.
 - Always run the linter (`npm run lint` or `oxlint`) and ensure build health before making a commit. Never commit broken code.
+
+## 6. Locked Foundation Modules (Strictly Read-Only)
+- The following core architecture, data, state, and service files are LOCKED and READ-ONLY (`chmod a-w`):
+  - `src/data/initialCatalog.json`
+  - `src/utils/planningMath.js`
+  - `src/store/index.js`, `src/store/householdSlice.js`, `src/store/catalogSlice.js`, `src/store/tripsSlice.js`, `src/store/uiSlice.js`
+  - `src/services/firebase.js`, `src/services/geminiService.js`
+  - `scripts/compileSeedCatalog.js`
+- Do NOT edit, overwrite, or change permissions (`chmod`) on any of these files unless explicitly instructed by the user. Import and consume their exported functions, selectors, and actions directly as documented in `FLASH_BUILD_PLAN.md`.
+
