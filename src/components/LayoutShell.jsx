@@ -129,21 +129,14 @@ export default function LayoutShell({ activeRoute, onNavigate, children }) {
         <header
           className={`sticky top-0 z-20 px-4 py-3 flex items-center justify-between ${headerTheme}`}
         >
-          {/* Brand & Mobile Title */}
-          <div className="flex items-center gap-3">
+          {/* Brand Icon (Mobile Only) */}
+          <div className="flex items-center">
             <div
               onClick={() => onNavigate('dashboard')}
-              className="md:hidden w-10 h-10 rounded-lg bg-amber-500 flex items-center justify-center text-slate-950 font-black text-lg cursor-pointer"
+              className="md:hidden w-10 h-10 rounded-lg bg-amber-500 flex items-center justify-center text-slate-950 font-black text-lg cursor-pointer shadow"
+              title="Coast to Coasters"
             >
               C2C
-            </div>
-            <div>
-              <h1 className="text-lg md:text-xl font-bold tracking-tight text-white leading-tight">
-                Coast to Coasters
-              </h1>
-              <p className="text-xs text-slate-400 font-medium">
-                Mason, OH • Expedition Tracker
-              </p>
             </div>
           </div>
 
