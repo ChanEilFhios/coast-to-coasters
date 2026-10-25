@@ -45,7 +45,37 @@ export default function LayoutShell({ activeRoute, onNavigate, children }) {
   const parksById = useSelector(selectParksById);
 
   const [isLocating, setIsLocating] = React.useState(false);
+  const [currentCityState, setCurrentCityState] = React.useState(
+    household?.home_base?.city && household?.home_base?.state
+      ? `${household.home_base.city}, ${household.home_base.state}`
+      : 'Mason, OH'
+  );
+
   const activePark = activeParkId ? parksById[activeParkId] : null;
+
+  const reverseGeocodeCity = async (latitude, longitude) => {
+    try {
+      // Use free OpenStreetMap Nominatim reverse geocode (client-side only, with fallback)
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=10`
+      );
+      if (res.ok) {
+        const data = await res.json();
+        const city =
+          data.address?.city ||
+          data.address?.town ||
+          data.address?.village ||
+          data.address?.county;
+        const state = data.address?.state;
+        if (city && state) {
+          setCurrentCityState(`${city}, ${state}`);
+          return;
+        }
+      }
+    } catch {
+      // Fallback: keep existing city/state
+    }
+  };
 
   const queryLocation = React.useCallback(
     (isManual = false) => {
@@ -63,6 +93,7 @@ export default function LayoutShell({ activeRoute, onNavigate, children }) {
               nearbyCoasterId: result.nearbyCoasterId,
             })
           );
+          reverseGeocodeCity(latitude, longitude);
         },
         (err) => {
           if (isManual) setIsLocating(false);
@@ -88,6 +119,7 @@ export default function LayoutShell({ activeRoute, onNavigate, children }) {
             nearbyCoasterId: result.nearbyCoasterId,
           })
         );
+        reverseGeocodeCity(latitude, longitude);
       },
       (err) => {
         console.debug('Geolocation update:', err.message);
@@ -214,7 +246,7 @@ export default function LayoutShell({ activeRoute, onNavigate, children }) {
                   ? 'Locating...'
                   : activePark
                   ? activePark.name
-                  : 'Not at a park'}
+                  : currentCityState}
               </span>
             </button>
           </div>
