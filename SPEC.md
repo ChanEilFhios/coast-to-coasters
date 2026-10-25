@@ -685,7 +685,7 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
 }
 ```
 
-### 6.4 `credits` Collection
+### 11.4 `credits` Collection
 ```json
 {
   "id": "crd_123456",
@@ -693,10 +693,10 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
   "user_id": "uid_user_1",
   "coaster_id": "cst_01hk010001",
   "park_id": "prk_01hk000001",
-  "first_ridden_at": "2025-06-15",
-  "last_ridden_at": "2026-06-10",
+  "ridden_date": "2025-06-15",
+  "time_of_day": "night", // "morning" | "afternoon" | "dusk" | "night"
   "never_again": false, // true = "Would never ride again without major re-track / overhaul"
-  "notes": "Night ride in row 17. Aggressive laterals."
+  "notes": "Night ride in row 17. Aggressive laterals in the double helix."
 }
 ```
 
