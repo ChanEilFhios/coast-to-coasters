@@ -497,9 +497,11 @@ Simultaneous credit logging requires simple, intuitive boolean union semantics w
   * In the rare event someone accidentally taps a coaster they didn't ride, unchecking sets `ridden: false`.
 * **Pragmatic Date & Time Granularity**:
   * Precision is coarse by design: calendar date (`YYYY-MM-DD`) with optional rough time block (e.g., "Morning", "Afternoon", "Night"). Sub-minute or second-level precision is unnecessary overhead for credit tracking.
-* **Deterministic Credit Document Structure**:
-  * Credit records use composite deterministic keys: `${householdId}_${userId}_${coasterId}`.
-  * Tapping **[Log for Both of Us]** triggers a batch write updating both the active user's document and the partner's document to `ridden: true`, naturally converging state across devices.
+* **Opaque Non-Semantic Document IDs**:
+  * All collections (`parks`, `coasters`, `credits`, `trips`, `households`) strictly use opaque, non-semantic primary keys (e.g. ULID, UUID v4, or Firestore auto-generated IDs such as `crd_01jm8v...`, `cst_01hk01...`).
+  * No business logic, slug strings, or concatenated natural keys are embedded into document IDs (preventing breakages when names, users, or parent entities change).
+  * Relationships and uniqueness are enforced via indexed foreign key fields (`household_id`, `user_id`, `coaster_id`) rather than composite ID string parsing.
+  * Tapping **[Log for Both of Us]** queries by `[household_id, coaster_id]` and updates or writes each member's credit record with opaque document IDs.
 
 ### 13.4 Gemini BYOK Client Architecture & Tool-Calling Pipeline
 ```
@@ -738,9 +740,9 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
 ### 14.4 `credits` Collection
 ```json
 {
-  "id": "crd_123456",
-  "household_id": "household_default",
-  "user_id": "uid_user_1",
+  "id": "crd_01jm8v4k90001",
+  "household_id": "hsh_01hk000001",
+  "user_id": "usr_01hk000001",
   "coaster_id": "cst_01hk010001",
   "park_id": "prk_01hk000001",
   "ridden_date": "2025-06-15",
@@ -753,8 +755,8 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
 ### 14.5 `trips` Collection
 ```json
 {
-  "id": "trip_2026_pa_loop",
-  "household_id": "household_default",
+  "id": "trp_01jm8v9z00001",
+  "household_id": "hsh_01hk000001",
   "title": "Pennsylvania Coaster Classic",
   "status": "planning", // "planning" | "active" | "completed"
   "start_date": "2026-06-10",
