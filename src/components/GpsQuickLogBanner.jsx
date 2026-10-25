@@ -19,10 +19,28 @@ export default function GpsQuickLogBanner() {
   const nearbyCoasterId = useSelector(selectNearbyCoasterId);
   const household = useSelector(selectHousehold);
 
+  const [permissionState, setPermissionState] = useState('prompt'); // 'prompt' | 'granted' | 'denied'
   const [isLocating, setIsLocating] = useState(false);
   const [isExpanded, setIsExpanded] = useState(true);
   const [selectedCoasterId, setSelectedCoasterId] = useState('');
   const [logSuccessMessage, setLogSuccessMessage] = useState('');
+
+  // Check browser geolocation permission status
+  React.useEffect(() => {
+    if (typeof navigator !== 'undefined' && navigator.permissions && navigator.permissions.query) {
+      navigator.permissions
+        .query({ name: 'geolocation' })
+        .then((result) => {
+          setPermissionState(result.state);
+          result.onchange = () => {
+            setPermissionState(result.state);
+          };
+        })
+        .catch(() => {
+          // Fallback if permissions query fails
+        });
+    }
+  }, []);
 
   const activePark = activeParkId ? parksById[activeParkId] : null;
   const coasters = activePark?.coasters || [];
@@ -92,24 +110,29 @@ export default function GpsQuickLogBanner() {
     setTimeout(() => setLogSuccessMessage(''), 4000);
   };
 
-  // If outside park geofence, render compact locator button
-  if (!activePark) {
+  // 1. If permission is not yet granted, show permission prompt banner
+  if (permissionState === 'prompt') {
     return (
-      <div className="bg-slate-900 border-b border-slate-800 px-4 py-2.5 flex items-center justify-between text-sm md:text-base">
-        <div className="flex items-center gap-2 text-slate-300">
+      <div className="bg-slate-900 border-b border-amber-500/50 px-4 py-3 flex items-center justify-between text-sm md:text-base gap-3">
+        <div className="flex items-center gap-2 text-slate-200 min-w-0">
           <MapPin className="w-5 h-5 text-amber-400 shrink-0" />
-          <span>At a park? Enable GPS for One-Tap Quick Log</span>
+          <span className="truncate">Enable location permissions for automatic park detection</span>
         </div>
         <button
           onClick={handleLocateMe}
           disabled={isLocating}
-          className="min-h-12 px-4 py-2 bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 font-semibold rounded-lg flex items-center gap-2 text-base transition-colors shrink-0 shadow-md"
+          className="min-h-10 px-3.5 py-1.5 bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 font-bold rounded-lg flex items-center gap-2 text-sm md:text-base transition-colors shrink-0 shadow"
         >
-          <Navigation className={`w-5 h-5 ${isLocating ? 'animate-spin' : ''}`} />
-          {isLocating ? 'Locating...' : 'Check Location'}
+          <Navigation className={`w-4 h-4 ${isLocating ? 'animate-spin' : ''}`} />
+          {isLocating ? 'Enabling...' : 'Enable GPS'}
         </button>
       </div>
     );
+  }
+
+  // 2. If permission is granted but NOT currently at a park, hide banner completely
+  if (!activePark) {
+    return null;
   }
 
   // Inside Park Geofence
