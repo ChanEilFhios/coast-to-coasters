@@ -550,7 +550,35 @@ To eliminate AI hallucinations, stale training memory, and out-of-date coaster s
     }
     ```
 
-### 13.6 Application Route Structure & Component Hierarchy
+### 13.6 LLM Safety Guardrails & Write-Permission Boundaries
+To protect against rogue tool calls, hallucinations, or prompt-injection attacks corrupting user data:
+* **Strict Autonomous Tool Permissions**:
+  * **ALLOWED Autonomous Writes**:
+    * Catalog enrichment: Updating `status`, `operating_coaster_count`, adding new verified `coasters`, recording `freshness` timestamps.
+    * Trip planning proposals: Creating new draft `trips` or adding suggested pitstops/hotels.
+  * **RESTRICTED / USER-CONFIRMATION MANDATORY**:
+    * Updating any core physical coaster specs (`height_ft`, `speed_mph`, `type`) if the record already has verified data. The AI must present a diff in chat with an explicit user confirmation button: **[Approve Catalog Patch]**.
+    * Marking any ride or park as permanently `defunct`.
+  * **STRICTLY PROHIBITED (Hardcoded Rejection)**:
+    * The LLM tool dispatcher is physically barred from deleting any records from Firestore (`deleteDoc` is disabled for AI tools; only soft-archiving or status tagging is permitted).
+    * The LLM tool dispatcher is strictly barred from modifying, overwriting, or deleting user credit history (`credits` collection). User credits are read-only to the AI (read to identify unridden coasters, but cannot be modified or cleared by AI tools).
+
+### 13.7 Historical Aliases & Re-Theming Lineage
+Amusement parks and roller coasters frequently change names, re-theme, or re-brand (e.g., *Paramount's Kings Island $\to$ Kings Island*, *Top Thrill Dragster $\to$ Top Thrill 2*, *Mantis $\to$ Rougarou*, *Bizarro $\to$ Medusa / Superman*):
+* **Historical Name Array (`former_names`)**:
+  Both `parks` and `coasters` maintain an explicit lineage array:
+  ```json
+  "former_names": [
+    { "name": "Top Thrill Dragster", "era": "2003-2021", "type": "original" },
+    { "name": "Mantis", "era": "1996-2014", "type": "stand-up" }
+  ]
+  ```
+* **Unified Alias Search Indexing**:
+  Search bars, quick-log filters, and AI prompt matching index `former_names` identically to primary names. Searching for *"Mantis"* immediately surfaces *Rougarou* at Cedar Point with a subtitle: *(Formerly Mantis, 1996–2014)*.
+* **Credit Lineage Continuity**:
+  Riding a coaster before a re-theme preserves credit integrity. If a user rode *Mantis* in 2005, their credit history explicitly links to the same physical hardware ID (`cst_rougarou`), displaying: *"Ridden as Mantis in 2005"*.
+
+### 13.8 Application Route Structure & Component Hierarchy
 ```
 / (Root Layout: Header, Bottom Nav / Dual-Pane Sidebar, Offline Status Badge)
 ├── /                    --> Dashboard & Live Expedition Widget (Next trip, credit summary)
@@ -576,6 +604,9 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
 {
   "id": "prk_01hk000001",
   "name": "Kings Island",
+  "former_names": [
+    { "name": "Paramount's Kings Island", "era": "1993-2006" }
+  ],
   "slug": "kings-island",
   "city": "Mason",
   "state": "OH",
@@ -631,6 +662,7 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
   "id": "cst_01hk010001",
   "park_id": "prk_01hk000001",
   "name": "The Beast",
+  "former_names": [],
   "type": "Wooden Terrain Out-and-Back",
   "prestige_tier": "anchor", // "anchor" | "headliner" | "supporting" | "kiddie"
   "height_ft": 110.0,
