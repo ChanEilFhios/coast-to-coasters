@@ -372,6 +372,22 @@ Rather than planning isolated one-off trips in a vacuum, users often design an e
   * Autonomously generates a portfolio of **3 to 5 coherent expedition proposals** that together cover the campaign theme without regional overlap.
   * Each generated campaign proposal serves as a pre-populated template that can be loaded directly into the primary **TripTik Itinerary Builder** for day-by-day scheduling, lodging, and pitstop fine-tuning.
 
+### 10.6 Seasonal Calendar Optimization, Trade-Off Resolution & Spacing Engine
+When scheduling an entire multi-trip season, the system balances competing calendar windows, PTO budgets, and recovery spacing:
+* **The "Optimal Window" Trade-Off Matrix**:
+  * The ideal low-attendance shoulder season windows (late May, early June, late August weekdays) are scarce and frequently overlap across different candidate regions.
+  * The engine resolves calendar conflicts using a weighted **Priority Score ($S_{\text{priority}}$)**:
+    $$S_{\text{priority}} = \left( W_{\text{credits}} \times N_{\text{unridden}} \right) + \left( W_{\text{prestige}} \times N_{\text{anchor}} \right) + \left( W_{\text{duration}} \times T_{\text{baseline}} \right) + \text{QualityTier}$$
+  * **Trade-Off Rules**:
+    * Allocate the prime, low-crowd shoulder season windows to **"Full-Throttle" and "Multi-Day Required" titan parks** (e.g. Cedar Point, Canada's Wonderland) where crowding severely impacts ride completion.
+    * Shift smaller "Solid Single Day" and "Half-Day Squeeze" loops (e.g. Kentucky Kingdom + Holiday World, or Waldameer) into standard summer periods or weekends, where All-Park Fast Lane or naturally lighter crowds mitigate congestion.
+    * Incorporate regional climate realities (e.g. push Cedar Point past mid-June to avoid May lake gales, but avoid southern parks like Carowinds during peak late-July heat waves).
+* **Trip Spacing & Work/Life Fatigue Constraints**:
+  * To prevent physical exhaustion, midway burnout, and excessive consecutive work absences:
+    * **`min_weeks_between_trips`** (Configurable, defaults to $2 - 3\text{ weeks}$): The campaign scheduler enforces a mandatory resting buffer between multi-day expeditions.
+    * **`max_vacation_days_per_month`** (Configurable, defaults to $3 - 4\text{ PTO days}$): Prevents stacking long weekends in the same calendar month.
+    * **Holiday Weekend Handling**: Highlights Memorial Day, 4th of July, and Labor Day strictly for travel buffer utility, while cautioning against park gates during maximum holiday surge unless Top-Tier Fast Lane is active.
+
 ---
 
 ## 11. Configurable Constraint Engine & Validation Matrix
@@ -774,7 +790,9 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
     "default_stay_until_close": true,
     "include_water_parks": false,
     "include_roadside_oddities": false,
-    "avoid_tolls": true
+    "avoid_tolls": true,
+    "min_weeks_between_trips": 2,
+    "max_vacation_days_per_month": 3
   }
 }
 ```
