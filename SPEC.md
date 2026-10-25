@@ -468,13 +468,23 @@ Per [`AGENTS.md`](file:///home/bobrien/projects/coast-to-coasters/AGENTS.md), st
    * Reducers: `setCatalogData({ parks, coasters })`, `upsertCoaster(coaster)`, `upsertPark(park)`.
 3. **`creditsSlice`**:
    * State: `{ creditsByCoasterId: {}, stats: { userCount: 0, wifeCount: 0, bothCount: 0 } }`
-   * Reducers: `setCredits(creditsList)`, `toggleCreditOptimistic({ coasterId, userId, ridden })`, `setNeverAgain({ coasterId, neverAgain })`.
+   * Reducers: 
+     - `setCredits(creditsList)`: Synchronously replaces credit state from Firestore listener.
+     - `logCreditOptimistic({ coasterId, userId, riddenDate, timeOfDay, forBoth })`: Instantly updates local Redux state for optimistic UI feedback.
+     - `setNeverAgainOptimistic({ coasterId, neverAgain })`: Sets the "would never ride again without rework" flag.
 4. **`tripsSlice`**:
-   * State: `{ tripsById: {}, activeTripId: null, currentDayIndex: 0 }`
-   * Reducers: `setTrips(tripsList)`, `setActiveTrip(id)`, `updateTripLeg(payload)`, `setTripPacing(pacing)`.
+   * State: `{ tripsById: {}, activeTripId: null, currentDayIndex: 0, draftTrip: null }`
+   * Reducers: `setTrips(tripsList)`, `setActiveTrip(id)`, `updateTripLeg(payload)`, `setTripPacing(pacing)`, `setPackingList(items)`.
 5. **`uiSlice`**:
-   * State: `{ isFoldableDualPane: false, outdoorMode: false, textScale: 'normal' }`
-   * Reducers: `setViewportMode({ isFoldableDualPane })`, `toggleOutdoorHighContrast()`.
+   * State: 
+     - `isFoldableDualPane`: Boolean auto-detected via CSS media queries / viewport width ($600\text{px} - 1024\text{px}$).
+     - `outdoorHighContrast`: Boolean for direct sunlight mode.
+     - `nearbyCoasterId`: Coaster ID detected via active geolocation proximity ($\le 100\text{m}$).
+     - `activeTab`: Current route identifier.
+   * Reducers: 
+     - `setViewportMode({ isFoldableDualPane })`
+     - `toggleOutdoorHighContrast()`
+     - `setNearbyCoaster(coasterId)`: Sets nearest detected coaster for Quick-Log banner.
 
 ### 13.3 Offline Persistence Boundary Strategy
 * **Asset Shell (Vite + Workbox `vite-plugin-pwa`)**:
@@ -503,7 +513,7 @@ Simultaneous credit logging requires simple, intuitive boolean union semantics w
   * Relationships and uniqueness are enforced via indexed foreign key fields (`household_id`, `user_id`, `coaster_id`) rather than composite ID string parsing.
   * Tapping **[Log for Both of Us]** queries by `[household_id, coaster_id]` and updates or writes each member's credit record with opaque document IDs.
 
-### 13.4 Gemini BYOK Client Architecture & Tool-Calling Pipeline
+### 13.5 Gemini BYOK Client Architecture & Tool-Calling Pipeline
 ```
 [User Chat Input] 
        │
@@ -528,7 +538,7 @@ Simultaneous credit logging requires simple, intuitive boolean union semantics w
              [UI Updates Instantly On Screen]
 ```
 
-### 13.5 Knowledge Hierarchy, Grounding & Catalog Freshness Engine
+### 13.6 Knowledge Hierarchy, Grounding & Catalog Freshness Engine
 To eliminate AI hallucinations, stale training memory, and out-of-date coaster statuses:
 * **The Strict Epistemic Grounding Hierarchy**:
   When determining coaster statuses, operating hours, opening years, or park closures, the system strictly enforces the following truth hierarchy:
@@ -552,7 +562,7 @@ To eliminate AI hallucinations, stale training memory, and out-of-date coaster s
     }
     ```
 
-### 13.6 LLM Safety Guardrails & Write-Permission Boundaries
+### 13.7 LLM Safety Guardrails & Write-Permission Boundaries
 To protect against rogue tool calls, hallucinations, or prompt-injection attacks corrupting user data:
 * **Strict Autonomous Tool Permissions**:
   * **ALLOWED Autonomous Writes**:
@@ -565,7 +575,7 @@ To protect against rogue tool calls, hallucinations, or prompt-injection attacks
     * The LLM tool dispatcher is physically barred from deleting any records from Firestore (`deleteDoc` is disabled for AI tools; only soft-archiving or status tagging is permitted).
     * The LLM tool dispatcher is strictly barred from modifying, overwriting, or deleting user credit history (`credits` collection). User credits are read-only to the AI (read to identify unridden coasters, but cannot be modified or cleared by AI tools).
 
-### 13.7 Historical Aliases & Re-Theming Lineage
+### 13.8 Historical Aliases & Re-Theming Lineage
 Amusement parks and roller coasters frequently change names, re-theme, or re-brand (e.g., *Paramount's Kings Island $\to$ Kings Island*, *Top Thrill Dragster $\to$ Top Thrill 2*, *Mantis $\to$ Rougarou*, *Bizarro $\to$ Medusa / Superman*):
 * **Historical Name Array (`former_names`)**:
   Both `parks` and `coasters` maintain an explicit lineage array:
@@ -580,7 +590,7 @@ Amusement parks and roller coasters frequently change names, re-theme, or re-bra
 * **Credit Lineage Continuity**:
   Riding a coaster before a re-theme preserves credit integrity. If a user rode *Mantis* in 2005, their credit history explicitly links to the same physical hardware ID (`cst_rougarou`), displaying: *"Ridden as Mantis in 2005"*.
 
-### 13.8 Application Route Structure & Component Hierarchy
+### 13.9 Application Route Structure & Component Hierarchy
 ```
 / (Root Layout: Header, Bottom Nav / Dual-Pane Sidebar, Offline Status Badge)
 ├── /                    --> Dashboard & Live Expedition Widget (Next trip, credit summary)
