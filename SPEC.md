@@ -615,13 +615,17 @@ To avoid Gemini API `400 INVALID_ARGUMENT` errors caused by mixing native `googl
 * **Household-Synced BYOK Key Storage**: Because the entire Firestore database is strictly locked via Security Rules to the two authenticated household Google accounts (`request.auth.token.email in [...]`), the Gemini API key is stored directly inside `households/{household_id}` (and mirrored to `localStorage` with `navigator.storage.persist()`). This eliminates any separate `user_secrets` collection while automatically syncing the key across your desktop, Pixel Fold, and your wife's phone, and surviving any browser cache clear.
 
 ### 13.6 Knowledge Hierarchy, Grounding & Catalog Freshness Engine
-To eliminate AI hallucinations, stale training memory, and out-of-date coaster statuses:
-* **The Strict Epistemic Grounding Hierarchy**:
-  When determining coaster statuses, operating hours, opening years, or park closures, the system strictly enforces the following truth hierarchy:
-  $$\text{Verified Web Search Results} \gg \text{Local Firestore Database} \gg \text{AI LLM Pre-Trained Memory}$$
-  1. **Tier 1 (Ultimate Ground Truth)**: **Live Web Search / Official Park News / RCDB**. Real-time search always overrides both local database records and internal model memory.
-  2. **Tier 2 (Authoritative Operational State)**: **Local Firestore Database**. The curated catalog and user-recorded credits take precedence over the model's internal pre-trained beliefs.
-  3. **Tier 3 (Lowest Confidence Fallback)**: **AI Pre-Trained Corpus**. The model's internal memory is treated as provisional knowledge only, subject to immediate verification via Tier 1 or Tier 2.
+To eliminate AI hallucinations on operational facts while preserving instant, deep enthusiast expertise on ad-hoc questions:
+* **Split Epistemic Grounding by Question Type**:
+  1. **Time-Sensitive Operational Facts (Operating Status, SBNO/Re-Tracking, Park Hours, New Openings)**:
+     Strictly enforces the verification hierarchy:
+     $$\text{Verified Web Search Results} \gg \text{Local Firestore Database} \gg \text{AI LLM Pre-Trained Memory}$$
+     - **Tier 1 (Ultimate Ground Truth)**: **Live Web Search / Official Park News / RCDB** (`searchWeb`). Always overrides both local database records and internal model memory for mutable statuses and schedules.
+     - **Tier 2 (Authoritative Operational State)**: **Local Firestore Database**. The curated catalog and household ride credits take precedence over pre-trained model beliefs.
+     - **Tier 3 (Fallback)**: **AI Pre-Trained Corpus**. Never trusted unverified for whether a ride is currently open or closed.
+  2. **Ad-Hoc Enthusiast, Ride-Dynamics & Historical Questions (e.g., "Best seat on Magnum XL-200?", "Wheel vs. non-wheel seats on PTC trains", restraint quirks, coaster history)**:
+     - Answered **immediately and conversationally** by combining local `intelligence_markdown` and household ride notes with Gemini's deep internal pre-trained enthusiast corpus—without wasting latency on unnecessary `searchWeb` round-trips.
+     - When an ad-hoc conversation surfaces a high-value tactical insight (e.g., a specific "magic seat" or restraint tip), Gemini can offer to append it permanently to that coaster's `intelligence_markdown` via `proposeCatalogOrCreditPatch`.
 * **Continuous Accuracy & Catalog Freshness Strategy**:
   Amusement parks constantly announce new hardware, retire classic woodies, re-track with steel (e.g. Titan Track / RMC), or undergo seasonal SBNO transitions:
   * **On-Demand Grounding via `searchWeb`**:
