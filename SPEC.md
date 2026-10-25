@@ -685,61 +685,25 @@ Amusement parks and roller coasters frequently change names, re-theme, or re-bra
 
 ## 14. Unified Firestore Data Schemas (4 Collections Total)
 
-All entities are stored uniformly in Cloud Firestore across just **4 top-level collections** (`parks`, `coasters`, `households`, `trips`). Offline persistence is enabled client-side. During seed ingestion, legacy `park_id` and `coaster_id` primary keys are normalized to canonical `id` fields while preserving foreign key references.
+### The Hybrid Schema Principle: Discrete Code Fields vs. Rich Markdown Intelligence
+To prevent brittle over-schematization, every document strictly separates **Discrete Fields** from **Markdown Intelligence**:
+1. **Discrete Fields**: Numbers, booleans, coordinates, and strict enums required by deterministic JavaScript code for mathematical equations ($T_{\text{baseline}}$, $S_{\text{priority}}$, Haversine distance, cross-track corridor geometry), constraint auditing, map plotting, passholder calculations, and UI filtering/sorting.
+2. **Markdown Intelligence Fields (`*_markdown`)**: Rich, structured Markdown text (headings, bullet lists, bold callouts) read and synthesized by humans and the AI assistant. This eliminates fragile sub-arrays and allows the AI to capture arbitrary park/ride nuances without schema migrations.
 
 ### 14.1 `parks` Collection
-*(Coaster-specific attributes like `is_night_ride_titan`, `reliability_tier`, and `status` live exclusively on `coasters` and are derived dynamically via selectors so `parks` and `coasters` never desync).*
 ```json
 {
   "id": "prk_01hk000001",
   "name": "Kings Island",
-  "former_names": [
-    { "name": "Paramount's Kings Island", "era": "1993-2006" }
-  ],
-  "slug": "kings-island",
+  "former_names": ["Paramount's Kings Island"],
   "city": "Mason",
   "state": "OH",
   "country": "USA",
+  "timezone": "America/New_York",
   "coordinates": { "latitude": 39.3431, "longitude": -84.2667 },
   "chain": "Six Flags",
-  "notes": "Home backyard mega-park featuring the world's longest wooden coaster...",
-  "sister_parks_85mi": [
-    { "park_id": "prk_01hk000002", "name": "Stricker's Grove", "distance_miles": 27 }
-  ],
-  "intelligence_cache": {
-    "visit_classification": "Full-Throttle Day (9-12h)",
-    "recommended_duration_hours": 10.5,
-    "shade_rating": "Moderate (Scattered Canopies)",
-    "topography_grade": "Flat (High-Mileage: 4.2 mi)",
-    "dining": {
-      "iconic_must_eats": [
-        "Blue Ice Cream (Blueberry Soft-Serve in Planet Snoopy & Rivertown)",
-        "Skyline Cheese Coneys"
-      ],
-      "scratch_kitchens": ["Miami River Brewhouse (AC)", "Grain & Grill"],
-      "off_property_gems": [
-        { "name": "Sonder Brewing", "type": "Craft Brewery & Scratch Kitchen", "drive_mins": 8 },
-        { "name": "Graeter's Ice Cream", "type": "French Pot Handcrafted Ice Cream", "drive_mins": 5 }
-      ]
-    },
-    "flats_shows_and_refuges": {
-      "notable_flats": [
-        { "name": "Delirium", "type": "Giant Frisbee", "thrill": "High" },
-        { "name": "Drop Tower", "type": "Intamin Gyro Drop (315ft)", "thrill": "High" }
-      ],
-      "ac_refuges_and_shows": [
-        { "name": "Phantom Theater Encore", "venue": "Kings Island Theater", "type": "Show" },
-        { "name": "Miami River Brewhouse", "venue": "Rivertown", "type": "Dining" },
-        { "name": "Festhaus", "venue": "Oktoberfest", "type": "Dining/Show" },
-        { "name": "Flight of Fear Queue", "venue": "Area 72", "type": "Indoor Ride" }
-      ]
-    },
-    "seasonal_weather_risks": {
-      "may": { "high_wind_risk": "low", "rain_out_risk": "moderate" },
-      "july": { "heat_index_risk": "high", "convective_storm_risk": "moderate" },
-      "october": { "cold_floor_risk": "high", "notes": "Temps drop below 45F after 8 PM" }
-    }
-  }
+  "has_water_park": true,
+  "intelligence_markdown": "### Overview & Vibe\nHome backyard mega-park featuring the world's longest wooden coaster and elite B&M hyper/giga hardware.\n\n### Shade, Topography & Heat Strategy\n- **Shade**: Moderate (Scattered Canopies)\n- **Topography**: Flat (High-Mileage: 4.2 mi circuit; use KI & Miami Valley Railroad steam train for transit)\n- **Midday AC Refuges**: Miami River Brewhouse, Festhaus, Kings Island Theater (*Phantom Theater Encore*), Flight of Fear indoor queue.\n\n### Curated Dining & Local Gems\n- **Iconic Must-Eats**: Blue Ice Cream (Planet Snoopy & Rivertown); Skyline Cheese Coneys\n- **Best In-Park Scratch Kitchens**: Miami River Brewhouse (AC, craft beer), Grain & Grill\n- **Off-Property Local Staples**: Sonder Brewing (8 min), Graeter's Ice Cream (5 min)\n\n### Notable Flats & Seasonal Weather\n- **Signature Flats**: Delirium (Giant Frisbee), Drop Tower (315ft Gyro Drop)\n- **Weather Risks**: July afternoon convective storms; October Haunt nights drop below 45°F cold operating floor after 8 PM."
 }
 ```
 
@@ -750,38 +714,24 @@ All entities are stored uniformly in Cloud Firestore across just **4 top-level c
   "park_id": "prk_01hk000001",
   "name": "The Beast",
   "former_names": [],
-  "coordinates": { "latitude": 39.3401, "longitude": -84.2652 }, // Nullable; populated via seed, OSM, or self-healing exit-ramp GPS capture
-  "type": "Wooden Terrain Out-and-Back",
-  "prestige_tier": "anchor", // "anchor" | "headliner" | "supporting" | "kiddie"
+  "coordinates": { "latitude": 39.3401, "longitude": -84.2652 }, // Nullable; used by Tier-2 <=100m GPS Quick-Log
+  "status": "operating", // "operating" | "sbno" | "defunct" (Used by active roster filter)
+  "type": "Wooden Terrain Out-and-Back", // Used by catalog filter
+  "prestige_tier": "anchor", // "anchor" (50m) | "headliner" (30m) | "supporting" (30m) | "kiddie" (15m)
+  "capacity_tier": "High", // "Low" (+20m bottleneck penalty) | "Medium" | "High"
+  "min_height_inches": 48, // Used by child height & rider-swap filter
   "height_ft": 110.0,
   "drop_ft": 141.0,
   "speed_mph": 64.8,
   "length_ft": 7361.0,
-  "min_height_inches": 48,
   "consensus_rating": 4.9,
   "thrill_intensity": 4,
-  "capacity_tier": "High", // "Low" | "Medium" | "High"
-  "reliability_tier": "High", // "Low" | "Moderate" | "High"
-  "weather_limits": {
-    "min_temp_f": 40,
-    "max_wind_mph": 30
-  },
-  "is_sun_trap_queue": false,
-  "is_night_ride_titan": true,
-  "rope_drop_priority": "standard", // "immediate_rope_drop" | "early_clear" | "midday_people_eater" | "night_ride"
-  "status": "operating", // "operating" | "sbno" | "under_retrack" | "closed_for_season" | "defunct"
-  "status_details": {
-    "last_verified": "2026-05-01",
-    "verified_source": "RCDB / Park Advisory",
-    "notes": "Retracked by Gravity Group with Titan Track in 2024"
-  },
-  "defunct_year": null,
-  "records": "Guinness World Record: Longest wooden roller coaster on Earth (7,361 ft); ACE Landmark",
-  "notable": "540° enclosed double helix, 35 wooded acres, subterranean tunnels, legendary night rides"
+  "intelligence_markdown": "- **Records**: Guinness World Record: Longest wooden roller coaster on Earth (7,361 ft); ACE Landmark.\n- **Notable Elements**: 540° enclosed double helix, 35 wooded acres, subterranean tunnels.\n- **Touring & Strategy**: Mandatory **Night Ride Titan** (reserve final 60 mins before close for pitch-black woods ride). Retracked by Gravity Group with Titan Track in 2024.\n- **Weather & Operations**: High reliability; pauses briefly during dusk fireworks."
 }
 ```
 
 ### 14.3 `households` Collection (Single Document Syncing Profile, Passes, Preferences, Key & Credits)
+*(Remains discrete because preferences, pass exclusions, and credit timestamp arrays are directly evaluated by deterministic JS math and `arrayUnion`).*
 ```json
 {
   "id": "hsh_01hk000001",
@@ -798,7 +748,7 @@ All entities are stored uniformly in Cloud Firestore across just **4 top-level c
   },
   "active_season_passes": [
     {
-      "chain": "Six Flags / Cedar Fair",
+      "chain": "Six Flags",
       "pass_tier": "Prestige + All-Park Passport",
       "valid_year": 2026,
       "includes_parking": true,
@@ -848,7 +798,7 @@ All entities are stored uniformly in Cloud Firestore across just **4 top-level c
 }
 ```
 
-### 14.4 `trips` Collection (Unified Day-by-Day TripTik Array)
+### 14.4 `trips` Collection (Hybrid Discrete Metrics + TripTik Strip Markdown)
 ```json
 {
   "id": "trp_01jm8v9z00001",
@@ -868,27 +818,35 @@ All entities are stored uniformly in Cloud Firestore across just **4 top-level c
     "party_pace": "agile_adults",
     "fastpass_strategy": "standby"
   },
+  "packing_checklist": [
+    { "item": "Zipper cargo shorts (loose article compliance)", "checked": true },
+    { "item": "Portable USB-C power bank", "checked": false }
+  ],
   "days": [
     {
       "day_number": 1,
       "date": "2026-06-10",
       "drive_legs": [
-        { "from": "Mason, OH", "to": "Kennywood", "duration_hours": 4.1, "pitstops": ["Sheetz Exit 115"] }
+        {
+          "from_name": "Mason, OH",
+          "from_coords": { "latitude": 39.3601, "longitude": -84.3099 },
+          "to_name": "Kennywood",
+          "to_coords": { "latitude": 40.3869, "longitude": -79.8619 },
+          "duration_hours": 4.1,
+          "distance_miles": 288,
+          "road_strip_markdown": "**Pitstops**: Clean restrooms & MTO food at **Sheetz (I-70 Exit 115)**.\n**Route Advisory**: Non-toll I-70 East corridor selected per household preferences."
+        }
       ],
       "parks": [
         {
           "park_id": "prk_01hk000018",
           "calculated_duration_hours": 7.5,
           "calendar_source": "official", // "official" | "extrapolated"
-          "target_coasters": ["cst_01hk030001", "cst_01hk030002"],
-          "order_of_attack": [
-            { "phase": "Rope Drop (0-45m)", "coaster_ids": ["cst_01hk030002"] },
-            { "phase": "Midday People-Eaters (1-4pm)", "coaster_ids": ["cst_01hk030005", "cst_01hk030006"] },
-            { "phase": "Night Ride Finale (Last 60m)", "coaster_ids": ["cst_01hk030001"] }
-          ]
+          "target_coaster_ids": ["cst_01hk030001", "cst_01hk030002"],
+          "park_strip_markdown": "### Order of Attack\n1. **Rope Drop (First 45m)**: *Steel Curtain* (high mechanical volatility) & *Exterminator* (low-capacity indoor spinning mouse).\n2. **Midday Classics & Flats**: *Jack Rabbit*, *Racer*, *Thunderbolt*, plus historic *Kangaroo* & *Noah's Ark*.\n3. **Must-Eat Lunch**: Loaded cheddar & bacon fries at **The Potato Patch**.\n4. **Night Ride Finale**: Reserve final 45 mins for **Phantom's Revenge** plunging into the pitch-black ravine."
         }
       ],
-      "lodging": { "name": "Hampton Inn Pittsburgh/West Mifflin", "booked": false }
+      "evening_strip_markdown": "### Lodging & Evening\n- **Hotel**: Hampton Inn Pittsburgh/West Mifflin (10 mins from gate).\n- **Post-Park Bite**: Primanti Bros (coleslaw & fries sandwich) if exiting before 9 PM.\n- **Tomorrow Rope Drop**: Depart hotel at 8:15 AM for Waldameer."
     }
   ]
 }
