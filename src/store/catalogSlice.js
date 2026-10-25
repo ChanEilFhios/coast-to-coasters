@@ -178,3 +178,4 @@ export const selectAllCoastersFlattened = createSelector(
 );
 
 export default catalogSlice.reducer;
+

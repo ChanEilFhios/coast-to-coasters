@@ -580,3 +580,4 @@ export function auditTrip(tripDoc, household = {}, parksById = {}) {
     dayMetrics,
   };
 }
+

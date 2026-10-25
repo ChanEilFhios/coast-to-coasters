@@ -111,3 +111,4 @@ All core data compilation, deterministic math/geometry, Redux slices, Firebase `
 3. **`src/views/DashboardView.jsx` (`/`)**:
    - High-impact overview combining Household Credit Summary (`selectCreditStats`), Active TripTik countdown card, Top Unridden High-Yield Parks within driving range, and quick navigation.
 - *Verify with `npm run lint` & `npm run build`, then commit: `feat: complete AI Travel Coordinator chat, diff approval cards, dashboard, and household settings`.*
+

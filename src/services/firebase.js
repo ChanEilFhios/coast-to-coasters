@@ -472,3 +472,4 @@ export async function signOutHouseholdUser() {
   if (!isFirebaseConfigured || !auth) return;
   await signOut(auth);
 }
+
