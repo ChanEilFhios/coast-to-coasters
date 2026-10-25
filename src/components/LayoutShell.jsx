@@ -94,7 +94,7 @@ export default function LayoutShell({ activeRoute, onNavigate, children }) {
           if (isManual) setIsLocating(false);
           console.debug('Geolocation update:', err.message);
         },
-        { enableHighAccuracy: true, maximumAge: 90000, timeout: 6000 }
+        { enableHighAccuracy: true, maximumAge: isManual ? 0 : 90000, timeout: 6000 }
       );
     },
     [dispatch, parks]
@@ -210,7 +210,7 @@ export default function LayoutShell({ activeRoute, onNavigate, children }) {
               disabled={isLocating}
               className={`rounded-lg px-2.5 py-1.5 flex items-center gap-2 text-xs md:text-sm font-semibold transition-all cursor-pointer ${
                 activePark
-                  ? 'bg-emerald-600 hover:bg-emerald-500 text-white font-bold ring-2 ring-emerald-400/50 shadow-md animate-pulse'
+                  ? 'bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-md'
                   : 'bg-slate-800/80 hover:bg-slate-800 text-slate-300 border border-slate-700/80'
               }`}
               title="Tap to update current location"
