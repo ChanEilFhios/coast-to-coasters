@@ -409,6 +409,17 @@ Theme park environments make reading glasses impractical and high-risk on rides:
 * **Touch Targets & Thumb Zones**:
   * Minimum touch target size of $48\times48\text{px}$ (optimally $56\times56\text{px}$) for one-handed operation while walking along noisy midways.
 
+### 12.3 Geolocation-Assisted "Nearby Ride" Quick-Log
+To eliminate tedious midway searching and scrolling:
+* **Proximity Radius Matching**:
+  * When inside or near an amusement park, the app queries the browser `navigator.geolocation` API.
+  * Continuously evaluates Haversine distance against known coaster coordinates within the active park.
+* **Smart Proximity Banner**:
+  * Coasters within $\le 100\text{ meters}$ ($\approx 320\text{ feet}$) automatically float to the top of the interface in a prominent **"You are near [Coaster Name]"** Quick-Log banner.
+  * Single-tap logging buttons: **[Log for Me]**, **[Log for Wife]**, or **[Log for Both]**.
+* **Battery & Privacy Optimization**:
+  * Geolocation polling activates only when viewing the active park screen or credit log view; sleeps when the app is in the background or during highway transit legs.
+
 ---
 
 ## 13. Frontend Architecture & Technical System Design
@@ -476,6 +487,17 @@ Per [`AGENTS.md`](file:///home/bobrien/projects/coast-to-coasters/AGENTS.md), st
     1. Redux updates immediately (optimistic UI).
     2. Firestore writes to IndexedDB locally.
     3. As soon as cellular connection is restored anywhere in the park, Firestore auto-syncs the write to the cloud.
+
+### 13.4 Concurrent Edit Resolution & Conflict-Free Credit Sync
+When two family members simultaneously log credits or edit itineraries:
+* **Deterministic Credit Document IDs**:
+  * Credit records use composite deterministic keys: `${householdId}_${userId}_${coasterId}`.
+  * Because Bob's credit and Wife's credit are physically separate Firestore documents, simultaneous taps at the ride exit never overwrite, lock, or corrupt each other's data.
+* **Simultaneous "Log for Both" Conflict Resolution**:
+  * If both users tap "Log for Both" simultaneously at the exit ramp, writes execute via idempotent `setDoc(docRef, data, { merge: true })` with server-timestamp reconciliation (`serverTimestamp()`).
+  * Last-write-wins with field-level merging ensures that non-conflicting fields (e.g. Bob adding a note, Wife setting `never_again: true`) merge cleanly without data loss.
+* **Itinerary Leg Concurrency**:
+  * Trip planning edits utilize atomic field updates (`arrayUnion`, `arrayRemove`) rather than overwriting full trip document arrays, preventing race conditions during simultaneous editing.
 
 ### 13.4 Gemini BYOK Client Architecture & Tool-Calling Pipeline
 ```
