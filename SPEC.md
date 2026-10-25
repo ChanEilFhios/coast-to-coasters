@@ -35,8 +35,13 @@ $$T_{\text{baseline}} = \left( T_{\text{coasters}} \times M_{\text{lap}} + T_{\t
 
 ### 3.2 Component Definitions & Multipliers
 
-#### A. Coaster Time Component ($T_{\text{coasters}}$)
-Coaster queues and dispatch cycle times scale by ride prestige, physical complexity, and demand:
+#### A. Coaster Time Component ($T_{\text{coasters}}$) & Active Roster Filtering
+Before summing coaster times, the engine filters the park's coaster roster to an **Active Target Set ($C_{\text{active}}$)**:
+1. **Operational Filter**: Strictly exclude coasters where `status !== "operating"` (excludes `sbno`, `under_retrack`, `closed_for_season`, `defunct`).
+2. **Preference & Safety Filter**: Exclude coasters where all active riders have flagged `never_again: true`, or coasters exceeding child height limits when `rider_swap_enabled === false`.
+3. **Credit Scope Filter**: In `"1-and-Done"` mode ($M_{\text{lap}} = 1.00$), optionally scope $C_{\text{active}}$ strictly to **unridden credits** (plus explicit re-ride selections); in `"Balanced"` or `"Marathon"` modes, include all unridden credits plus ridden `anchor` and `headliner` coasters.
+
+Coaster queues and dispatch cycle times scale by ride prestige, physical complexity, and demand across $C_{\text{active}}$:
 $$T_{\text{coasters}} = (N_{\text{giga/hyper/RMC}} \times 50\text{ min}) + (N_{\text{mid-tier}} \times 30\text{ min}) + (N_{\text{kiddie/family}} \times 15\text{ min}) + (N_{\text{low-capacity-shuttle}} \times 20\text{ min})$$
 * **$N_{\text{giga/hyper/RMC}}$ (Anchor Titans)**: Marquee headliners with high demand. Budget $50\text{ minutes}$ each (queue, dispatch, ride cycle, exit).
 * **$N_{\text{mid-tier}}$ (Headliners & Classics)**: Standard adult coasters, loopers, mine trains, and woodies. Budget $30\text{ minutes}$ each.
@@ -103,9 +108,14 @@ Two parks may only be scheduled on the same calendar day if **all** conditions a
     1. **Regional Destination Clusters**: Dense clusters of sister parks within the $\le 90\text{-minute}$ transit limit (e.g., Kennywood + Idlewild, or Kings Island + Cedar Point over a weekend).
     2. **Corridor Stepping-Stones ("On-the-Way" Waypoints)**: Parks that sit along the highway artery connecting distant destinations, even if separated by $3 - 5\text{ hours}$ of driving.
     * *Example*: Heading west to **Worlds of Fun** in Kansas City, MO ($\approx 9\text{ hours}$ from Cincinnati). **Six Flags St. Louis / Six Flags Mid-America** sits directly along the I-70 highway corridor. It serves as an optimal **Day 1 Stepping-Stone** ($\approx 5\text{ hours}$ drive, half/full day visit), followed by a Day 2 morning transit to Kansas City ($\approx 3.5\text{ hours}$).
-  * **Corridor Detour Calculation**: Rather than requiring parks to be near each other, candidate stepping-stone parks are evaluated by their **Detour Penalty**:
-    $$\Delta T_{\text{detour}} = T(\text{Origin} \to \text{Waypoint}) + T(\text{Waypoint} \to \text{Destination}) - T(\text{Origin} \to \text{Destination})$$
-    If $\Delta T_{\text{detour}} \le `max_en_route_detour_minutes`$ (default $35\text{ minutes}$ off the main interstate corridor), the park is classified as an **Eligible Corridor Stepping-Stone**.
+  * **Directed-Leg Corridor Detour & Cross-Track Geometry**:
+    To prevent circular loop zero-outs ($\text{Origin} = \text{Destination}$) and Pythagorean hypotenuse underestimation on long highway legs, candidate stepping-stone parks ($W$) are evaluated **per individual directed leg ($A \to B$)** using three mandatory geometric guards:
+    1. **Bounding Projection Guard**: The scalar projection of $W$ onto vector $\vec{AB}$ must satisfy $0 < \text{proj}_{AB}(W) < |AB|$ (ensuring $W$ lies strictly between $A$ and $B$ rather than behind $A$ or past $B$).
+    2. **Triangle Detour Time Ceiling**:
+       $$\Delta T_{\text{detour}}(A \to W \to B) = T(A \to W) + T(W \to B) - T(A \to B) \le \text{max\_en\_route\_detour\_minutes}$$
+    3. **Cross-Track Perpendicular Distance Ceiling ($d_{\text{cross}}$)**:
+       Because straight-line triangles underestimate perpendicular exit-ramp detours on long legs, the perpendicular cross-track distance from $W$ to the great-circle path $AB$ must also satisfy:
+       $$d_{\text{cross}}(W, AB) \le \frac{1}{2} \times v_{\text{highway}} \times \left(\frac{\text{max\_en\_route\_detour\_minutes}}{60}\right) \approx 18 - 22\text{ miles}$$
 * **Calibrated Great-Circle / Haversine Engine**:
   * Uses straight-line distance scaled by an Appalachian/Midwest blended winding factor ($1.28\times$) and nominal transit speed ($58\text{ mph}$) for zero-latency, offline routing.
 * **Toll Road Avoidance Awareness**:
@@ -130,8 +140,9 @@ Two parks may only be scheduled on the same calendar day if **all** conditions a
 
 ### Rule 6: The Modern Digital "TripTik" & Visual Map Engine
 Inspired by the classic AAA spiral-bound TripTik route books, the expedition output emphasizes visual, spatial storytelling over raw spreadsheet tables:
-* **Interactive Route & Corridor Map**:
-  * An interactive visual map (using lightweight, mobile-friendly Leaflet/OpenStreetMap or vector SVG overlays) showing the continuous circular driving corridor.
+* **Offline-First Vector Route & Corridor Map**:
+  * Bundles a lightweight, zero-dependency **GeoJSON / SVG Vector Basemap** (US/Canadian state boundaries and primary interstate arteries I-70, I-71, I-75, I-76, I-80, I-90 at $< 120\text{ KB}$) directly inside the PWA asset shell so the TripTik map renders 100% offline in cellular dead zones without broken raster map tiles.
+  * When online, optionally enhances with interactive street-level tile layers.
   * Park nodes color-coded by visit classification (Purple for *Full-Throttle*, Blue for *Solid Single Day*, Orange for *Half-Day Squeeze*).
   * Pinpoints high-value unridden coaster icons along the route.
   * Overlays highway service plazas, high-confidence clean restrooms, and overnight hotel pins directly along the route line.
@@ -345,9 +356,10 @@ Expedition planning operates across both individual trips and full season budget
 
 ### 10.2 All-Park Fast Lane / Flash Pass: Feasibility vs. Vacation Days
 * **The Weekend Feasibility Equation**: Taking mid-week vacation days incurs real opportunity costs (burned PTO days), and low-attendance days frequently suffer from operational understaffing (single-train operations, closed secondary food venues, delayed ride openings).
-* **The Multi-Park / All-Season Fast Lane Strategy**:
+* **The Multi-Park / All-Season Fast Lane Strategy & Park-Level Exclusions**:
   * Investing in an All-Season / All-Park Fast Lane (or single-day Fast Lane Plus on peak Saturdays) allows aggressive, high-efficiency Saturday/Sunday touring during peak summer without queue stagnation.
   * The engine's pacing model recalibrates with $M_{\text{fastpass}} = 0.55$, transforming a 12-hour Saturday queue grind into an effortless 6-hour power-run, preserving vacation days while guaranteeing full-circuit coaster completion.
+  * **Granular Park-Level Exclusions**: Pass add-ons support explicit `fastlane_excluded_park_ids` and `dining_excluded_park_ids` arrays (e.g., holding an All-Park Fast Lane that covers Six Flags parks but explicitly excludes *Cedar Point*, or single-ride upcharge exclusions like *Top Thrill 2*). The pacing and campaign engines automatically apply $M_{\text{fastpass}} = 0.55$ at eligible chain parks while reverting to $M_{\text{fastpass}} = 1.00$ (or flagging a single-day paid add-on) at excluded parks.
 
 ### 10.3 All-Season Dining & Drink Add-On Amortization
 * **All-Park Season Dining Passes**:
@@ -432,11 +444,12 @@ The application is deployed as a Progressive Web App (PWA) accessed primarily ou
 
 ### 12.1 Mobile-First & Pixel Fold / Foldable Tablet Optimization
 * **Responsive Breakpoints & Dual Form-Factor Design**:
-  * **Compact Mobile (Folded Phone / Standard Mobile $\le 600\text{px}$)**: Single-column vertical stream, bottom app navigation bar, sticky floating actions, full-screen drawer overlays.
-  * **Foldable Unfolded / Tablet (e.g. Pixel Fold 10, iPad Mini $600\text{px} - 1024\text{px}$)**: 
+  * **Compact Mobile (Folded Phone / Standard Mobile $\le 640\text{px}$)**: Single-column vertical stream, bottom app navigation bar, sticky floating actions, full-screen drawer overlays.
+  * **Foldable Unfolded / Tablet (e.g. Pixel Fold 10, iPad Mini $641\text{px} - 1024\text{px}$)**: 
     * Adaptive two-pane layout: Left pane displays list/route catalog or TripTik road strip; Right pane displays the interactive map, coaster detail card, or park order-of-attack.
-    * Hinge/fold-aware layout padding preventing visual elements from splitting across the crease.
-  * **Desktop Browser ($\ge 1024\text{px}$)**: Centered multi-column master-detail workspace, persistent sidebar navigation, expanded high-density planning dashboards.
+    * **Vertical Navigation Rail & Virtual Keyboard Protection**: On nearly-square unfolded screens ($\approx 700 \times 715\text{ CSS px}$), the horizontal bottom navigation bar transforms into a compact $64\text{px}$ left-edge vertical navigation rail, and layouts strictly use `100dvh` (dynamic viewport height). This prevents the Android virtual keyboard from crushing the scrollable workspace when typing in AI chat or search inputs.
+    * **Hinge / Crease Segment Awareness**: Honors CSS Viewport Segments (`env(viewport-segment-width 0 0)`) with a central gutter gap so interactive controls and text never straddle the physical fold crease.
+  * **Desktop Browser ($\ge 1025\text{px}$)**: Centered multi-column master-detail workspace, persistent sidebar navigation, expanded high-density planning dashboards.
 
 ### 12.2 "No-Reading-Glasses" Outdoor Legibility Standard
 Theme park environments make reading glasses impractical and high-risk on rides:
@@ -451,13 +464,16 @@ Theme park environments make reading glasses impractical and high-risk on rides:
 
 ### 12.3 Geolocation-Assisted "Nearby Ride" Quick-Log
 To eliminate tedious midway searching and scrolling:
-* **Proximity Radius Matching**:
-  * When inside or near an amusement park, the app queries the browser `navigator.geolocation` API.
-  * Continuously evaluates Haversine distance against known coaster coordinates within the active park.
-* **Smart Proximity Banner**:
-  * Coasters within $\le 100\text{ meters}$ ($\approx 320\text{ feet}$) automatically float to the top of the interface in a prominent **"You are near [Coaster Name]"** Quick-Log banner.
-  * Streamlined dual-choice action buttons: **[Log for Just Me]** or **[Log for Both of Us]**.
-* **Battery & Privacy Optimization**:
+* **Two-Tier Geofencing (Park Level $\to$ Coaster Level)**:
+  * **Tier 1 (Macro Park Geofence $\le 2.5\text{ km}$ from `park.coordinates`)**: Immediately identifies which amusement park the user is currently visiting and auto-filters the Quick-Log interface to that park's active, operating coasters sorted by unridden priority.
+  * **Tier 2 (Micro Coaster Geofence $\le 100\text{ meters}$ from `coaster.coordinates`)**: When coaster-level coordinates are available, coasters within $\le 100\text{ meters}$ ($\approx 320\text{ feet}$) float to the top in a prominent **"You are near [Coaster Name]"** Quick-Log banner.
+* **Self-Healing Coaster Coordinate Capture**:
+  * Because initial seed datasets often include park-level coordinates without individual ride coordinates, `coaster.coordinates` is nullable (`{ latitude, longitude } | null`).
+  * When a user logs a ride credit while physically inside the park's macro geofence ($\le 2.5\text{ km}$), if `coaster.coordinates` is `null`, the app can automatically pin the exit-ramp GPS fix to that coaster (or enrich via OpenStreetMap Overpass API).
+* **Faraday Queue & Station Cache Tolerance**:
+  * Steel coaster stations and indoor queues block live satellite fixes. Geolocation queries use `{ enableHighAccuracy: true, maximumAge: 90000, timeout: 5000 }` so a GPS fix acquired on the midway 60–90 seconds prior to entering a station building remains immediately usable without hanging.
+* **Streamlined Action Buttons & Battery Optimization**:
+  * Dual-choice action buttons: **[Log for Just Me]** or **[Log for Both of Us]**.
   * Geolocation polling activates only when viewing the active park screen or credit log view; sleeps when the app is in the background or during highway transit legs.
 
 ### 12.4 Rapid Historical Credit Onboarding & Backfill Wizard
@@ -518,78 +534,89 @@ Per [`AGENTS.md`](file:///home/bobrien/projects/coast-to-coasters/AGENTS.md), st
    * Reducers: `setAuthUser(user)`, `setHousehold(household)`, `updatePreferences(partialPrefs)`.
 2. **`catalogSlice`**:
    * State: `{ parksById: {}, coastersById: {}, parkIds: [], status: 'idle' }`
-   * Reducers: `setCatalogData({ parks, coasters })`, `upsertCoaster(coaster)`, `upsertPark(park)`.
-3. **`creditsSlice`**:
-   * State: `{ creditsByCoasterId: {}, stats: { userCount: 0, wifeCount: 0, bothCount: 0 } }`
    * Reducers: 
-     - `setCredits(creditsList)`: Synchronously replaces credit state from Firestore listener.
-     - `logCreditOptimistic({ coasterId, userId, riddenDate, timeOfDay, forBoth })`: Instantly updates local Redux state for optimistic UI feedback.
-     - `setNeverAgainOptimistic({ coasterId, neverAgain })`: Sets the "would never ride again without rework" flag.
+     - `setCatalogData({ parks, coasters })`: Initial hydration normalizing `park_id`/`coaster_id` to canonical `id`.
+     - `applyCatalogDiffs({ parkChanges, coasterChanges })`: Granular `snapshot.docChanges()` updates preserving object reference stability across unchanged items.
+   * Memoized Selectors:
+     - `selectParksWithDistanceFromHome`: Dynamically computes `drive_hours` and `distance_miles` from `household.home_base.coordinates` (preventing stale Mason, OH defaults when home base is changed).
+3. **`creditsSlice`**:
+   * State: `{ creditsByCoasterId: {}, rawCreditsById: {}, stats: { userCount: 0, wifeCount: 0, bothCount: 0 } }`
+   * Reducers: 
+     - `applyCreditDiffs(docChanges)`: Processes `added`, `modified`, `removed` events from Firestore's local IndexedDB `onSnapshot` listener, automatically deduplicating by `[coaster_id][user_id]` via boolean union.
 4. **`tripsSlice`**:
    * State: `{ tripsById: {}, activeTripId: null, currentDayIndex: 0, draftTrip: null }`
    * Reducers: `setTrips(tripsList)`, `setActiveTrip(id)`, `updateTripLeg(payload)`, `setTripPacing(pacing)`, `setPackingList(items)`.
 5. **`uiSlice`**:
    * State: 
-     - `isFoldableDualPane`: Boolean auto-detected via CSS media queries / viewport width ($600\text{px} - 1024\text{px}$).
+     - `isFoldableDualPane`: Boolean auto-detected via CSS media queries / viewport width ($641\text{px} - 1024\text{px}$).
      - `outdoorHighContrast`: Boolean for direct sunlight mode.
-     - `nearbyCoasterId`: Coaster ID detected via active geolocation proximity ($\le 100\text{m}$).
+     - `activeParkGeofenceId`: Park ID detected via Tier-1 macro geofence ($\le 2.5\text{km}$).
+     - `nearbyCoasterId`: Coaster ID detected via Tier-2 micro geofence ($\le 100\text{m}$).
+     - `pendingApprovals`: Array of staged AI catalog patches or bulk credit backfills awaiting explicit user confirmation (**[Approve] / [Reject]**).
      - `activeTab`: Current route identifier.
    * Reducers: 
      - `setViewportMode({ isFoldableDualPane })`
      - `toggleOutdoorHighContrast()`
-     - `setNearbyCoaster(coasterId)`: Sets nearest detected coaster for Quick-Log banner.
+     - `setGeofenceState({ activeParkGeofenceId, nearbyCoasterId })`
+     - `stagePendingApproval(patchProposal)` / `resolvePendingApproval(patchId)`
 
-### 13.3 Offline Persistence Boundary Strategy
+### 13.3 Offline Persistence Boundary Strategy & Single-Path Optimistic UI
 * **Asset Shell (Vite + Workbox `vite-plugin-pwa`)**:
-  * Caches JS bundles, CSS, Google Fonts, SVG icons, and HTML entry point.
+  * Caches JS bundles, CSS, Google Fonts, SVG icons, bundled GeoJSON basemap, and HTML entry point.
   * Stale-While-Revalidate strategy: App boots in $< 50\text{ms}$ even with zero cellular signal in ride queues.
-* **Data Storage (Cloud Firestore IndexedDB)**:
+* **Data Storage & Single-Source Optimistic Sync (Cloud Firestore IndexedDB)**:
   * Uses Firestore `persistentLocalCache({ tabManager: persistentMultipleTabManager() })`.
   * All 46 parks, 328 coasters, and user credits are permanently stored in local IndexedDB after the first load.
-  * When a user toggles a credit while standing inside a steel coaster station with no cell reception:
-    1. Redux updates immediately (optimistic UI).
-    2. Firestore writes to IndexedDB locally.
-    3. As soon as cellular connection is restored anywhere in the park, Firestore auto-syncs the write to the cloud.
+  * **Eliminating Dual-Dispatch Flicker**: Because Firestore's `persistentLocalCache` fires local `onSnapshot` events synchronously within $< 5\text{ms}$ of any `setDoc()` call (even in airplane mode, tagged with `hasPendingWrites: true`), UI components do not dispatch separate parallel optimistic Redux actions that could conflict with incoming snapshots. Instead:
+    1. User taps a credit toggle $\to$ Service writes directly to local Firestore (`setDoc`).
+    2. Local IndexedDB immediately triggers `onSnapshot` (`docChanges()`) $\to$ dispatches `applyCreditDiffs` in $< 5\text{ms}$.
+    3. When cellular signal returns, Firestore transparently flushes queued writes to the cloud.
 
-### 13.4 Concurrent Edit Resolution & Conflict-Free Credit Sync
-Simultaneous credit logging requires simple, intuitive boolean union semantics without distributed lock complexity:
+### 13.4 Concurrent Edit Resolution & Idempotent Opaque Keys
+Simultaneous credit logging requires simple, intuitive boolean union semantics without distributed lock complexity or duplicate offline records:
 * **Natural Union Semantics ("Once Ridden, Always Ridden")**:
   * Credit status is essentially a permanent accomplishment flag (`ridden: true`).
   * If Bob logs a ride and Wife also logs the ride at the exit ramp, both write `ridden: true`. There is no conflict to resolve.
-  * If one user marks a ride and the other views it, the UI simply reflects `ridden: true`.
-  * In the rare event someone accidentally taps a coaster they didn't ride, unchecking sets `ridden: false`.
 * **Pragmatic Date & Time Granularity**:
-  * Precision is coarse by design: calendar date (`YYYY-MM-DD`) with optional rough time block (e.g., "Morning", "Afternoon", "Night"). Sub-minute or second-level precision is unnecessary overhead for credit tracking.
-* **Opaque Non-Semantic Document IDs**:
-  * All collections (`parks`, `coasters`, `credits`, `trips`, `households`) strictly use opaque, non-semantic primary keys (e.g. ULID, UUID v4, or Firestore auto-generated IDs such as `crd_01jm8v...`, `cst_01hk01...`).
-  * No business logic, slug strings, or concatenated natural keys are embedded into document IDs (preventing breakages when names, users, or parent entities change).
-  * Relationships and uniqueness are enforced via indexed foreign key fields (`household_id`, `user_id`, `coaster_id`) rather than composite ID string parsing.
-  * Tapping **[Log for Both of Us]** queries by `[household_id, coaster_id]` and updates or writes each member's credit record with opaque document IDs.
+  * Precision is coarse by design: calendar date (`YYYY-MM-DD`) with qualitative `time_of_day` tag (`"morning"`, `"afternoon"`, `"dusk"`, `"night"`).
+* **Opaque Non-Semantic Document IDs with Offline Idempotency**:
+  * All collections (`parks`, `coasters`, `credits`, `trips`, `households`) strictly use opaque, non-semantic primary keys (`prk_01hk...`, `cst_01hk...`, `crd_...`)—no human-readable slugs or parseable string concatenations are ever embedded in IDs.
+  * **Preventing Offline Duplicate Credits**: To prevent two offline devices from generating two separate credit documents when logging the same ride in a dead zone, `credits` document IDs are generated using a **deterministic cryptographic SHA-1 / UUID v5 hash** of the tuple `(household_id, user_id, coaster_id)` prefixed with `crd_` (e.g., `crd_8f9d2a1b4e7c...`).
+  * The resulting key is 100% opaque and non-semantic, yet any two offline devices logging the same rider + coaster are mathematically guaranteed to target the exact same Firestore document ID (`setDoc(..., { merge: true })`).
+  * As a defense-in-depth measure, `creditsSlice` also deduplicates by `[coaster_id][user_id]` using boolean OR union.
 
-### 13.5 Gemini BYOK Client Architecture & Tool-Calling Pipeline
+### 13.5 Gemini BYOK Client Architecture, Decoupled Search & Staged Approval Pipeline
+To avoid Gemini API `400 INVALID_ARGUMENT` errors caused by mixing native `googleSearch` grounding with custom `functionDeclarations` in the same request, search grounding is encapsulated as an explicit two-step agentic tool, and restricted writes are routed through a staging queue:
+
 ```
 [User Chat Input] 
        │
        ▼
-[Gemini Client Service (@google/genai)]
-       │ (Sends conversation history + Declarative Tool Definitions)
-       ▼
-[Gemini Model Reasoning]
+[Primary Gemini Coordinator (@google/genai with Function Declarations)]
        │
-       ├───> Returns Text Reply ───> Rendered in Chat Stream
+       ├───> 1. Needs Live Facts? Calls `searchWebAndVerify({ query })`
+       │           │
+       │           ▼
+       │     [Dedicated Grounding Sub-Call (configured strictly with { googleSearch: {} })]
+       │           │
+       │           └───> Returns Grounded Facts + Verified URLs to Primary Coordinator
        │
-       └───> Emits Tool Call: e.g. `addOrUpdateCoaster({ name, parkId, specs })`
-                 │
-                 ▼
-         [Local Tool Dispatcher]
-                 │
-                 ├── 1. Validates schema against local rules
-                 ├── 2. Writes doc to Cloud Firestore (`setDoc`)
-                 └── 3. Dispatches synchronous Redux action: `upsertCoaster(newDoc)`
-                         │
-                         ▼
-             [UI Updates Instantly On Screen]
+       ├───> 2. Emits Safe Autonomous Tool (e.g. `createDraftTrip`, `updateFreshness`)
+       │           │
+       │           └───> Writes to Firestore (`setDoc`) ──> `onSnapshot` updates Redux
+       │
+       └───> 3. Emits Restricted Tool (e.g. `patchCoasterSpecs`, `markDefunct`, `bulkBackfillCredits`)
+                   │
+                   ▼
+             [Local Tool Dispatcher Intercepts]
+                   │
+                   └───> Dispatches `stagePendingApproval(diff)` to `uiSlice`
+                               │
+                               ▼
+                   [Interactive Diff Approval Card Rendered in Chat]
+                   [User Taps "Approve Patch"] ──> Writes to Firestore
 ```
+* **Private BYOK Key Storage**: The user's Gemini API key is stored in a private `user_secrets/{uid}` Firestore document (restricted via Firestore Security Rules strictly to `request.auth.uid == uid`) and cached in local `localStorage` for instant multi-device access without exposing keys to shared household documents.
 
 ### 13.6 Knowledge Hierarchy, Grounding & Catalog Freshness Engine
 To eliminate AI hallucinations, stale training memory, and out-of-date coaster statuses:
@@ -662,7 +689,7 @@ Amusement parks and roller coasters frequently change names, re-theme, or re-bra
 
 ## 14. Unified Firestore Data Schemas
 
-All entities are stored uniformly in Cloud Firestore. Offline persistence is enabled client-side.
+All entities are stored uniformly in Cloud Firestore. Offline persistence is enabled client-side. During seed ingestion, legacy `park_id` and `coaster_id` primary keys are normalized to canonical `id` fields while preserving foreign key references.
 
 ### 14.1 `parks` Collection
 ```json
@@ -728,6 +755,7 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
   "park_id": "prk_01hk000001",
   "name": "The Beast",
   "former_names": [],
+  "coordinates": { "latitude": 39.3401, "longitude": -84.2652 }, // Nullable; populated via seed, OSM, or self-healing exit-ramp GPS capture
   "type": "Wooden Terrain Out-and-Back",
   "prestige_tier": "anchor", // "anchor" | "headliner" | "supporting" | "kiddie"
   "height_ft": 110.0,
@@ -761,11 +789,11 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
 ### 14.3 `households` Collection
 ```json
 {
-  "id": "household_default",
+  "id": "hsh_01hk000001",
   "name": "Brien Household",
   "members": [
-    { "uid": "uid_user_1", "displayName": "Bob", "email": "..." },
-    { "uid": "uid_user_2", "displayName": "Wife", "email": "..." }
+    { "uid": "usr_01hk000001", "displayName": "Bob", "email": "..." },
+    { "uid": "usr_01hk000002", "displayName": "Wife", "email": "..." }
   ],
   "home_base": {
     "city": "Mason",
@@ -775,12 +803,14 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
   "active_season_passes": [
     {
       "chain": "Six Flags / Cedar Fair",
-      "pass_tier": "Gold + All-Park Passport",
+      "pass_tier": "Prestige + All-Park Passport",
       "valid_year": 2026,
       "includes_parking": true,
       "includes_all_park_dining": true,
-      "includes_all_park_fastlane": false,
-      "holders": ["uid_user_1", "uid_user_2"]
+      "dining_excluded_park_ids": [],
+      "includes_all_park_fastlane": true,
+      "fastlane_excluded_park_ids": ["prk_01hk000005"],
+      "holders": ["usr_01hk000001", "usr_01hk000002"]
     }
   ],
   "preferences": {
@@ -805,11 +835,12 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
 ### 14.4 `credits` Collection
 ```json
 {
-  "id": "crd_01jm8v4k90001",
+  "id": "crd_8f9d2a1b4e7c", // Deterministic SHA-1 UUID v5 hash of (household_id, user_id, coaster_id)
   "household_id": "hsh_01hk000001",
   "user_id": "usr_01hk000001",
   "coaster_id": "cst_01hk010001",
   "park_id": "prk_01hk000001",
+  "ridden": true,
   "ridden_date": "2025-06-15",
   "time_of_day": "night", // "morning" | "afternoon" | "dusk" | "night"
   "never_again": false, // true = "Would never ride again without major re-track / overhaul"
@@ -840,14 +871,14 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
   "park_stops": [
     {
       "date": "2026-06-10",
-      "park_id": "prk_kennywood",
+      "park_id": "prk_01hk000018",
       "calculated_duration_hours": 7.5,
       "calendar_source": "official", // "official" | "extrapolated"
-      "target_coasters": ["cst_phantom", "cst_steel_curtain"],
+      "target_coasters": ["cst_01hk030001", "cst_01hk030002"],
       "order_of_attack": [
-        { "phase": "Rope Drop (0-45m)", "coaster_ids": ["cst_steel_curtain"] },
-        { "phase": "Midday People-Eaters (1-4pm)", "coaster_ids": ["cst_jack_rabbit", "cst_racer"] },
-        { "phase": "Night Ride Finale (Last 60m)", "coaster_ids": ["cst_phantom"] }
+        { "phase": "Rope Drop (0-45m)", "coaster_ids": ["cst_01hk030002"] },
+        { "phase": "Midday People-Eaters (1-4pm)", "coaster_ids": ["cst_01hk030005", "cst_01hk030006"] },
+        { "phase": "Night Ride Finale (Last 60m)", "coaster_ids": ["cst_01hk030001"] }
       ]
     }
   ],
@@ -858,7 +889,7 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
       "drive_legs": [
         { "from": "Mason, OH", "to": "Kennywood", "duration_hours": 4.1, "pitstops": ["Sheetz Exit 115"] }
       ],
-      "park_visits": ["prk_kennywood"],
+      "park_visits": ["prk_01hk000018"],
       "lodging": { "name": "Hampton Inn Pittsburgh/West Mifflin", "booked": false }
     }
   ]
@@ -867,18 +898,20 @@ All entities are stored uniformly in Cloud Firestore. Offline persistence is ena
 
 ---
 
-## 7. AI Agent Integration & Tool-Calling (BYOK)
+## 15. AI Agent Integration & Tool-Calling (BYOK)
 
-The Gemini client connects via API Key configured in the user profile. It exposes structured tools:
+The Gemini client connects via API Key stored in `user_secrets/{uid}` (cached in `localStorage`). It exposes structured tools:
 
-1. **`calculateParkPacing(parkId, date, touringStyle, partyPace, fastpass)`**:
-   Computes exact $T_{\text{baseline}}$ and feasibility flags.
-2. **`validateRoadTripLeg(fromCoords, toCoords, isParkDay, currentTripHours)`**:
-   Enforces driving ceilings and double-header proximity rules.
-3. **`updateTripItinerary(tripId, updates)`**:
-   Real-time mutation of trip stops, hotels, and pitstops in Firestore.
-4. **`addOrUpdateCoaster(coasterData)`**:
-   Allows chat-based addition of newly built or missing roller coasters.
-5. **`addOrUpdatePark(parkData)`**:
-   Allows chat-based expansion of parks into Firestore matching the intelligence cache schema.
+1. **`searchWebAndVerify(query)`**:
+   Executes an isolated grounded sub-call with `{ tools: [{ googleSearch: {} }] }` to fetch live RCDB/park facts and source URLs without colliding with function-calling schemas.
+2. **`calculateParkPacing(parkId, date, touringStyle, partyPace, fastpass)`**:
+   Computes exact $T_{\text{baseline}}$ across $C_{\text{active}}$ and returns feasibility flags.
+3. **`validateRoadTripLeg(fromCoords, toCoords, waypointCoords, isParkDay)`**:
+   Enforces driving ceilings, double-header transit limits, and cross-track corridor detour geometry.
+4. **`generateSeasonCampaign(theme, targetChain, maxTrips)`**:
+   Clusters unridden credits and passholder privileges into a multi-trip seasonal campaign portfolio.
+5. **`updateTripItinerary(tripId, updates)`**:
+   Autonomous mutation of draft trip stops, hotels, and non-blacklisted pitstops in Firestore.
+6. **`stageCatalogOrCreditPatch(patchType, payload, sourceUrl)`**:
+   Stages restricted catalog edits (new coasters, spec updates, `defunct` status) or bulk historical credit backfills into `uiSlice.pendingApprovals` for one-tap user confirmation.
 
