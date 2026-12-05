@@ -1,6 +1,6 @@
 # Project Status Tracker (`STATUS.md`)
 
-**Current Phase**: `Slice 0B Complete — Unified DataTransport, Partitioned Zustand Stores & Redux Retired`  
+**Current Phase**: `Slice 1A Complete — 3-Breakpoint CSS Grid Shell, Navigation, URL Routing & GPS Pill`  
 **Last Updated**: 2026-12-05
 
 ---
@@ -18,6 +18,15 @@
   * Verified `npm run gate`: `tsc --noEmit`, `oxlint` (0 warnings/errors on 34 files), `arch-eval` (21 TS/TSX files), `vitest` (7 files / 27 tests passed), `vite build`.
   * Hardening pass (`A.1–A.5`, `B.6–B.8`): locked `actionStatusStore` behind read-only `useActionStatus`, closed unauthorized-folder/layer/escape-hatch/multi-line `fixed`/`.then()` bypasses in `scripts/arch-eval.mjs`, fixed API key removal on clear, added Firestore household auto-bootstrap + nested `setDoc` merge writes, and removed `SAMPLE_TRIP` in favor of clean `[]` empty trip state.
   * Foundation fixes (`#2–#5`): added `removeCreditRide` (`arrayRemove`), safe Firebase HMR singleton init (`firebaseApp.ts`), strict `HouseholdSettingsPatchSchema` validation, and `entry`/quote-aware brace checks in `arch-eval.mjs`.
+* **Slice 1A**:
+  * Built `src/services/locationService.ts` (GPS permission check, fresh coordinate query, Zod-validated Nominatim reverse-geocode) and synchronous `void` commands in `src/state/actions/locationActions.ts`.
+  * Built `useSyncExternalStore` URL hash router (`src/ui/shared/useUrlRoute.ts`) with zero `useEffect`.
+  * Built 3-breakpoint CSS Grid shell (`AppShell.tsx`, `TopHeader.tsx`, `GpsPermissionBanner.tsx`, `WorkspaceGrid.tsx`) with desktop/unfolded 3-pillar + AI toggle rail, mobile bottom 4-tab bar + top-right Settings, and location pill.
+  * Verified `npm run gate`: `tsc --noEmit`, `oxlint` (0 warnings/errors on 42 files), `arch-eval` (28 TS/TSX files), `vitest` (8 files / 29 tests passed), `vite build`.
+  * Verified live Chrome DevTools UAT across `1440x900` (2-pane → 3-pane AI toggle), `840x700` (2-column Fold split), and `390x844` (bottom nav pinned, hash routing `#/trips`, `#/log`, `#/ai`, `#/settings`, `#/explore`) with `0` console errors and `0` horizontal overflow.
+
+## Pending Decisions Noted for Upcoming Slices
+* **Slice 2B Auth / Member Model (Brendan's Choice — Option B)**: Gate credit/trip writes behind real Google sign-in; show strictly signed-in real household members with multi-select user checkboxes/chips (no placeholder members and no "Log Both" button).
 
 ## Preserved Existing Assets
 * **Seed Catalog**: `src/data/initialCatalog.json` (46 parks, 328 embedded coasters — **locked read-only**)
@@ -29,4 +38,4 @@
 * **Architecture & Slice Plan**: [docs/ARCHITECTURE_AND_PLAN.md](file:///home/bobrien/projects/coast-to-coasters/docs/ARCHITECTURE_AND_PLAN.md)
 
 ## Next Action
-* Execute **Slice 1A** (3-Breakpoint CSS Grid Shell, 3-Pillar + AI Navigation, URL hash routing, and GPS location pill + Browser UAT across 390×844, 840×700, 1440×900).
+* Execute **Slice 1B** (install `leaflet`, create `.agents/skills/leaflet-map-patterns/SKILL.md`, build isolated `<ParkMap />` with `isolate` wrapper + `ResizeObserver`, and render all 46 chain-colored park pins centered on Mason, OH).

@@ -4,9 +4,11 @@ import { ErrorBoundary } from 'react-error-boundary';
 import App from './App';
 import './index.css';
 import { startDataSync } from './state/actions/syncBootstrap';
+import { initLocationWatchCommand } from './state/actions/locationActions';
 import AppErrorFallback from './ui/shared/AppErrorFallback';
 
 startDataSync();
+initLocationWatchCommand();
 
 const rootEl = document.getElementById('root');
 if (!rootEl) {

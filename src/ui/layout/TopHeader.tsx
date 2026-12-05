@@ -1,0 +1,105 @@
+import { Award, MapPin, Settings, ShieldAlert } from 'lucide-react';
+import { computeCreditStats } from '../../domain/pacingMath';
+import type { UrlState } from '../../domain/types';
+import { refreshLocationCommand } from '../../state/actions/locationActions';
+import { useCatalogStore, useHouseholdStore } from '../../state/sync/syncStores';
+import { useUiStore } from '../../state/ui/uiStore';
+
+interface TopHeaderProps {
+  urlState: UrlState;
+  onNavigate: (next: UrlState) => void;
+}
+
+export default function TopHeader({ urlState, onNavigate }: TopHeaderProps) {
+  const parks = useCatalogStore((s) => s.parks);
+  const parksById = useCatalogStore((s) => s.parksById);
+  const authUser = useHouseholdStore((s) => s.authUser);
+  const household = useHouseholdStore((s) => s.household);
+
+  const activeParkGeofenceId = useUiStore((s) => s.activeParkGeofenceId);
+  const currentLocationLabel = useUiStore((s) => s.currentLocationLabel);
+  const isLocating = useUiStore((s) => s.isLocating);
+  const pendingApprovals = useUiStore((s) => s.pendingApprovals);
+  const setAiPanelOpen = useUiStore((s) => s.setAiPanelOpen);
+
+  const activePark = activeParkGeofenceId ? parksById[activeParkGeofenceId] : undefined;
+  const currentMember =
+    household.members.find((m) => m.uid === authUser?.uid) ?? household.members[0];
+  const displayName = currentMember?.displayName ?? authUser?.displayName ?? 'Guest';
+
+  const creditStats = computeCreditStats(parks, household);
+  const userCreditCount = currentMember
+    ? (creditStats.memberCounts[currentMember.uid] ?? 0)
+    : 0;
+
+  return (
+    <header className="shrink-0 px-3 md:px-4 py-2.5 flex items-center justify-between gap-2 bg-slate-900 border-b border-slate-800 z-20 min-w-0">
+      <button
+        type="button"
+        onClick={() => refreshLocationCommand(true)}
+        disabled={isLocating}
+        title="Tap to refresh current GPS location"
+        className={`min-h-10 rounded-lg px-2.5 py-1.5 flex items-center gap-2 text-xs md:text-sm font-semibold transition-colors cursor-pointer min-w-0 max-w-[55vw] md:max-w-xs ${
+          activePark
+            ? 'bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-sm'
+            : 'bg-slate-800/80 hover:bg-slate-800 text-slate-200 border border-slate-700/80'
+        }`}
+      >
+        <MapPin
+          className={`w-4 h-4 shrink-0 ${
+            activePark
+              ? 'text-white'
+              : isLocating
+                ? 'animate-spin text-amber-400'
+                : 'text-amber-400'
+          }`}
+        />
+        <span className="truncate">
+          {isLocating ? 'Locating...' : activePark ? activePark.name : currentLocationLabel}
+        </span>
+      </button>
+
+      <div className="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          onClick={() => onNavigate({ route: 'log' })}
+          title={`${displayName}'s Total Credits`}
+          className="min-h-10 cursor-pointer bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 rounded-lg px-2.5 py-1.5 flex items-center gap-1.5 text-xs md:text-sm font-semibold text-slate-200 transition-colors"
+        >
+          <Award className="w-4 h-4 text-amber-400 shrink-0" />
+          <span className="tabular-nums font-bold text-amber-400">{userCreditCount}</span>
+          <span className="text-slate-300 font-medium hidden sm:inline">{displayName}</span>
+        </button>
+
+        {pendingApprovals.length > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              setAiPanelOpen(true);
+              onNavigate({ route: 'ai' });
+            }}
+            title={`${pendingApprovals.length} pending AI approval(s)`}
+            className="min-h-10 px-2.5 py-1 bg-rose-600 hover:bg-rose-500 text-white rounded-lg flex items-center gap-1.5 text-xs md:text-sm font-bold shadow-sm cursor-pointer"
+          >
+            <ShieldAlert className="w-4 h-4 shrink-0" />
+            <span>{pendingApprovals.length} Pending</span>
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={() => onNavigate({ route: 'settings' })}
+          title="Household Settings"
+          aria-label="Household Settings"
+          className={`md:hidden min-h-10 min-w-10 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+            urlState.route === 'settings'
+              ? 'bg-amber-500 text-slate-950 font-bold shadow'
+              : 'bg-slate-800 text-slate-300 hover:text-white border border-slate-700/80'
+          }`}
+        >
+          <Settings className="w-4 h-4" />
+        </button>
+      </div>
+    </header>
+  );
+}
