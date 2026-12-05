@@ -11,12 +11,12 @@
   * Configured strict TypeScript, Oxlint (`no-explicit-any`), Vitest, `knip`, `scripts/arch-eval.mjs`, slim `AGENTS.md`, Day-1 skills (`slice-workflow`, `layout-css-standards`), and pure TS `src/domain/` (`16` tests passed).
 * **Slice 0B**:
   * Added the ratchet / anti-tamper guardrail to `AGENTS.md` and `slice-workflow/SKILL.md`.
-  * Added `CreditLogInput`, `CreditMetaUpdateInput`, `PendingApproval`, `SAMPLE_TRIP`, and `loadSeedCatalog()` to `src/domain/`.
+  * Added `CreditLogInput`, `CreditMetaUpdateInput`, `PendingApproval`, and `loadSeedCatalog()` (`src/domain/seedCatalog.ts`).
   * Built unified `DataTransport` layer (`src/services/dataTransport.ts`, `localStorageTransport.ts`, `firestoreTransport.ts`, `transportRegistry.ts`) validating all snapshots with Zod and seamlessly routing signed-out sessions through `LocalStorageTransport`.
   * Built strictly partitioned Zustand stores (`src/state/sync/syncStores.ts` private stores behind read-only hooks + `syncInternal` guarded by `arch-eval` to `syncBootstrap.ts`, `src/state/ui/uiStore.ts` ephemeral flags, `src/state/actions/actionStatusStore.ts` & `domainActions.ts` synchronous `void` command coordinators).
   * Uninstalled `@reduxjs/toolkit` and `react-redux`; retired legacy `src/store/*`, `src/utils/planningMath.js`, `src/services/*.js`, `LayoutShell.jsx`, `GpsQuickLogBanner.jsx`, `App.jsx`, `main.jsx`, `App.css`, and starter SVGs; wired `<ErrorBoundary>` + `App.tsx` + `main.tsx`.
   * Verified `npm run gate`: `tsc --noEmit`, `oxlint` (0 warnings/errors on 33 files), `arch-eval` (20 TS/TSX files), `vitest` (7 files / 25 tests passed), `vite build`.
-  * Hardening pass (`A.1–A.5`, `B.8`): locked `actionStatusStore` behind read-only `useActionStatus`, closed unauthorized-folder/layer/escape-hatch/multi-line `fixed`/`.then()` bypasses in `scripts/arch-eval.mjs`, and fixed API key removal on clear.
+  * Hardening pass (`A.1–A.5`, `B.6–B.8`): locked `actionStatusStore` behind read-only `useActionStatus`, closed unauthorized-folder/layer/escape-hatch/multi-line `fixed`/`.then()` bypasses in `scripts/arch-eval.mjs`, fixed API key removal on clear, added Firestore household auto-bootstrap + nested `setDoc` merge writes, and removed `SAMPLE_TRIP` in favor of clean `[]` empty trip state.
 
 ## Preserved Existing Assets
 * **Seed Catalog**: `src/data/initialCatalog.json` (46 parks, 328 embedded coasters — **locked read-only**)

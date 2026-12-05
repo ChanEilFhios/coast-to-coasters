@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { SAMPLE_TRIP } from '../../src/domain/sampleData';
 import { DEFAULT_HOUSEHOLD } from '../../src/domain/schemas';
 import type { Household, Park, Trip } from '../../src/domain/types';
 import {
@@ -7,8 +6,26 @@ import {
   createMemoryStorage,
 } from '../../src/services/localStorageTransport';
 
+const TEST_TRIP: Trip = {
+  id: 'trp_custom_1',
+  household_id: DEFAULT_HOUSEHOLD.id,
+  title: 'Indiana Weekend',
+  status: 'planning',
+  start_date: '2026-06-10',
+  end_date: '2026-06-12',
+  packing_checklist: [],
+  days: [
+    {
+      day_number: 1,
+      date: '2026-06-10',
+      drive_legs: [],
+      parks: [],
+    },
+  ],
+};
+
 describe('services/localStorageTransport', () => {
-  it('hydrates 46 seed parks, DEFAULT_HOUSEHOLD, and SAMPLE_TRIP on subscribe', () => {
+  it('hydrates 46 seed parks, DEFAULT_HOUSEHOLD, and empty trips list on subscribe', () => {
     const storage = createMemoryStorage();
     const transport = createLocalStorageTransport(storage);
 
@@ -31,8 +48,7 @@ describe('services/localStorageTransport', () => {
 
     expect(parks).toHaveLength(46);
     expect(households.at(-1)?.id).toBe(DEFAULT_HOUSEHOLD.id);
-    expect(trips).toHaveLength(1);
-    expect(trips[0]?.id).toBe(SAMPLE_TRIP.id);
+    expect(trips).toEqual([]);
     unsub();
   });
 
@@ -115,17 +131,26 @@ describe('services/localStorageTransport', () => {
     expect(metaEntry?.never_again).toBe(true);
     expect(metaEntry?.notes).toBe('Too jarring');
 
-    const newTrip: Trip = {
-      ...SAMPLE_TRIP,
-      id: 'trp_custom_1',
-      title: 'Indiana Weekend',
-    };
-    await transport.saveTrip(newTrip);
+    await transport.saveTrip(TEST_TRIP);
     expect(latestTrips.some((t) => t.id === 'trp_custom_1')).toBe(true);
 
     await transport.deleteTrip('trp_custom_1');
-    expect(latestTrips.some((t) => t.id === 'trp_custom_1')).toBe(false);
+    expect(latestTrips).toEqual([]);
     unsub();
+
+    // Cold re-hydration after deleting final trip must keep [] (no zombie SAMPLE_TRIP)
+    const rehydrated = createLocalStorageTransport(storage);
+    let afterDeleteTrips: Trip[] = [TEST_TRIP];
+    const unsubRehydrated = rehydrated.subscribe({
+      onAuthChange: () => {},
+      onParksSnapshot: () => {},
+      onHouseholdSnapshot: () => {},
+      onTripsSnapshot: (t) => {
+        afterDeleteTrips = t;
+      },
+    });
+    expect(afterDeleteTrips).toEqual([]);
+    unsubRehydrated();
   });
 
   it('recovers gracefully from corrupt JSON in storage', () => {
@@ -149,8 +174,7 @@ describe('services/localStorageTransport', () => {
     });
 
     expect(households.at(-1)?.id).toBe(DEFAULT_HOUSEHOLD.id);
-    expect(hydratedTrips).toHaveLength(1);
-    expect(hydratedTrips[0]?.id).toBe(SAMPLE_TRIP.id);
+    expect(hydratedTrips).toEqual([]);
     unsub();
   });
 

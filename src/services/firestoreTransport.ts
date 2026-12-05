@@ -18,12 +18,11 @@ import {
   persistentMultipleTabManager,
   query,
   setDoc,
-  updateDoc,
   where,
   type Firestore,
   type Unsubscribe,
 } from 'firebase/firestore';
-import { loadSeedCatalog } from '../domain/sampleData';
+import { loadSeedCatalog } from '../domain/seedCatalog';
 import { DEFAULT_HOUSEHOLD, HouseholdSchema, ParkSchema, TripSchema } from '../domain/schemas';
 import type {
   CreditLogInput,
@@ -129,7 +128,18 @@ export function createFirestoreTransport(): DataTransport {
         const unsubHousehold = onSnapshot(
           householdRef,
           (snapshot) => {
-            if (!snapshot.exists()) return;
+            if (!snapshot.exists()) {
+              void setDoc(householdRef, DEFAULT_HOUSEHOLD, { merge: true }).catch(
+                (err: unknown) => {
+                  callbacks.onError?.(
+                    err instanceof Error
+                      ? err.message
+                      : 'Failed to initialize household document.'
+                  );
+                }
+              );
+              return;
+            }
             const parsed = HouseholdSchema.safeParse({ id: snapshot.id, ...snapshot.data() });
             if (parsed.success) {
               callbacks.onHouseholdSnapshot(parsed.data);
@@ -166,7 +176,7 @@ export function createFirestoreTransport(): DataTransport {
               const parsed = TripSchema.safeParse({ id: d.id, ...d.data() });
               if (parsed.success) validTrips.push(parsed.data);
             }
-            if (validTrips.length > 0) callbacks.onTripsSnapshot(validTrips);
+            callbacks.onTripsSnapshot(validTrips);
           },
           (err) => callbacks.onError?.(err.message)
         );
@@ -184,34 +194,30 @@ export function createFirestoreTransport(): DataTransport {
     async logCredit(input: CreditLogInput) {
       if (!hasLiveSession() || !db) return localFallback.logCredit(input);
       const householdRef = doc(db, 'households', householdId);
-      const updatePayload: Record<string, unknown> = {};
+      const creditsPatch: Record<string, Record<string, Record<string, unknown>>> = {};
       const rideEntry = { date: input.date, time_of_day: input.timeOfDay };
 
       for (const uid of input.memberUids) {
-        updatePayload[`credits.${uid}.${input.coasterId}.rides`] = arrayUnion(rideEntry);
-        if (typeof input.neverAgain === 'boolean') {
-          updatePayload[`credits.${uid}.${input.coasterId}.never_again`] = input.neverAgain;
-        }
-        if (typeof input.notes === 'string') {
-          updatePayload[`credits.${uid}.${input.coasterId}.notes`] = input.notes;
-        }
+        const entryPatch: Record<string, unknown> = { rides: arrayUnion(rideEntry) };
+        if (typeof input.neverAgain === 'boolean') entryPatch.never_again = input.neverAgain;
+        if (typeof input.notes === 'string') entryPatch.notes = input.notes;
+        creditsPatch[uid] = { [input.coasterId]: entryPatch };
       }
-      await updateDoc(householdRef, updatePayload);
+      await setDoc(householdRef, { credits: creditsPatch }, { merge: true });
     },
 
     async updateCreditMeta(input: CreditMetaUpdateInput) {
       if (!hasLiveSession() || !db) return localFallback.updateCreditMeta(input);
       const householdRef = doc(db, 'households', householdId);
-      const updatePayload: Record<string, unknown> = {};
-      if (typeof input.neverAgain === 'boolean') {
-        updatePayload[`credits.${input.memberUid}.${input.coasterId}.never_again`] =
-          input.neverAgain;
-      }
-      if (typeof input.notes === 'string') {
-        updatePayload[`credits.${input.memberUid}.${input.coasterId}.notes`] = input.notes;
-      }
-      if (Object.keys(updatePayload).length > 0) {
-        await updateDoc(householdRef, updatePayload);
+      const entryPatch: Record<string, unknown> = {};
+      if (typeof input.neverAgain === 'boolean') entryPatch.never_again = input.neverAgain;
+      if (typeof input.notes === 'string') entryPatch.notes = input.notes;
+      if (Object.keys(entryPatch).length > 0) {
+        await setDoc(
+          householdRef,
+          { credits: { [input.memberUid]: { [input.coasterId]: entryPatch } } },
+          { merge: true }
+        );
       }
     },
 

@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { SAMPLE_TRIP, loadSeedCatalog } from '../../domain/sampleData';
+import { loadSeedCatalog } from '../../domain/seedCatalog';
 import { DEFAULT_HOUSEHOLD } from '../../domain/schemas';
 import type { AuthUser, Household, Park, Trip } from '../../domain/types';
 
@@ -34,7 +34,7 @@ function sortAndIndexTrips(trips: Trip[]): { trips: Trip[]; tripsById: Record<st
 }
 
 const seedParks = loadSeedCatalog();
-const initialTrips = sortAndIndexTrips([SAMPLE_TRIP]);
+const initialTrips = sortAndIndexTrips([]);
 
 const catalogStore = create<CatalogSyncState>(() => ({
   parks: seedParks,
@@ -108,6 +108,6 @@ export const syncInternal = {
       isAuthReady: false,
       household: DEFAULT_HOUSEHOLD,
     });
-    tripsStore.setState(sortAndIndexTrips([SAMPLE_TRIP]));
+    tripsStore.setState(sortAndIndexTrips([]));
   },
 };

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SAMPLE_TRIP, loadSeedCatalog } from '../domain/sampleData';
+import { loadSeedCatalog } from '../domain/seedCatalog';
 import { DEFAULT_HOUSEHOLD, HouseholdSchema, TripSchema } from '../domain/schemas';
 import type {
   AuthUser,
@@ -57,14 +57,11 @@ function hydrateHousehold(storage: StorageLike): Household {
 function hydrateTrips(storage: StorageLike): Trip[] {
   try {
     const raw = storage.getItem(LOCAL_TRIPS_KEY);
-    if (!raw) return [SAMPLE_TRIP];
+    if (!raw) return [];
     const parsed = z.array(TripSchema).safeParse(JSON.parse(raw));
-    if (!parsed.success || parsed.data.length === 0) {
-      return [SAMPLE_TRIP];
-    }
-    return parsed.data;
+    return parsed.success ? parsed.data : [];
   } catch {
-    return [SAMPLE_TRIP];
+    return [];
   }
 }
 
