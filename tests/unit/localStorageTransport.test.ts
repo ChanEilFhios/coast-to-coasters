@@ -153,4 +153,15 @@ describe('services/localStorageTransport', () => {
     expect(hydratedTrips[0]?.id).toBe(SAMPLE_TRIP.id);
     unsub();
   });
+
+  it('persists and cleanly removes Gemini API key when cleared', async () => {
+    const storage = createMemoryStorage();
+    const transport = createLocalStorageTransport(storage);
+
+    await transport.updateHouseholdSettings({ gemini_api_key: 'AIzaTestKey123' });
+    expect(storage.getItem('c2c_gemini_api_key')).toBe('AIzaTestKey123');
+
+    await transport.updateHouseholdSettings({ gemini_api_key: '' });
+    expect(storage.getItem('c2c_gemini_api_key')).toBeNull();
+  });
 });

@@ -10,14 +10,14 @@ import type {
   Trip,
 } from '../../domain/types';
 import { getDataTransport } from '../../services/transportRegistry';
-import { runCommand, useActionStatusStore } from './actionStatusStore';
+import { actionStatusInternal, runCommand } from './actionStatusStore';
 
 export function logCreditCommand(input: CreditLogInput): void {
   const parsed = CreditLogInputSchema.safeParse(input);
   if (!parsed.success) {
-    useActionStatusStore
-      .getState()
-      .setError(parsed.error.issues[0]?.message ?? 'Invalid coaster credit payload.');
+    actionStatusInternal.setError(
+      parsed.error.issues[0]?.message ?? 'Invalid coaster credit payload.'
+    );
     return;
   }
 
@@ -29,9 +29,9 @@ export function logCreditCommand(input: CreditLogInput): void {
 export function updateCreditMetaCommand(input: CreditMetaUpdateInput): void {
   const parsed = CreditMetaUpdateInputSchema.safeParse(input);
   if (!parsed.success) {
-    useActionStatusStore
-      .getState()
-      .setError(parsed.error.issues[0]?.message ?? 'Invalid credit note payload.');
+    actionStatusInternal.setError(
+      parsed.error.issues[0]?.message ?? 'Invalid credit note payload.'
+    );
     return;
   }
 
@@ -42,7 +42,7 @@ export function updateCreditMetaCommand(input: CreditMetaUpdateInput): void {
 
 export function updateHouseholdSettingsCommand(partial: Partial<Household>): void {
   if (!partial || Object.keys(partial).length === 0) {
-    useActionStatusStore.getState().setError('No household changes supplied.');
+    actionStatusInternal.setError('No household changes supplied.');
     return;
   }
 
@@ -54,9 +54,7 @@ export function updateHouseholdSettingsCommand(partial: Partial<Household>): voi
 export function saveTripCommand(trip: Trip): void {
   const parsed = TripSchema.safeParse(trip);
   if (!parsed.success) {
-    useActionStatusStore
-      .getState()
-      .setError(parsed.error.issues[0]?.message ?? 'Invalid trip document.');
+    actionStatusInternal.setError(parsed.error.issues[0]?.message ?? 'Invalid trip document.');
     return;
   }
 
@@ -67,7 +65,7 @@ export function saveTripCommand(trip: Trip): void {
 
 export function deleteTripCommand(tripId: string): void {
   if (!tripId.trim()) {
-    useActionStatusStore.getState().setError('Trip ID is required to delete.');
+    actionStatusInternal.setError('Trip ID is required to delete.');
     return;
   }
 
@@ -85,5 +83,5 @@ export function signOutCommand(): void {
 }
 
 export function clearActionErrorCommand(): void {
-  useActionStatusStore.getState().clearError();
+  actionStatusInternal.clearError();
 }

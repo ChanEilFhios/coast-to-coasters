@@ -31,6 +31,8 @@ function toRel(absPath) {
 }
 
 function getLayer(relPath) {
+  if (relPath === 'src/App.tsx') return 'ui';
+  if (relPath === 'src/main.tsx') return 'entry';
   if (relPath.startsWith('src/domain/')) return 'domain';
   if (relPath.startsWith('src/services/')) return 'services';
   if (relPath.startsWith('src/state/sync/')) return 'state/sync';
@@ -77,11 +79,52 @@ function stripComments(source) {
     .replace(/(^|[^:])\/\/.*$/gm, '$1');
 }
 
+function lineNumberAt(text, index) {
+  return text.slice(0, index).split('\n').length;
+}
+
+function extractClassNameBlocks(codeOnly) {
+  const blocks = [];
+  const re = /\bclassName\s*=\s*/g;
+  let match;
+  while ((match = re.exec(codeOnly)) !== null) {
+    let idx = match.index + match[0].length;
+    const ch = codeOnly[idx];
+    if (ch === '"' || ch === "'") {
+      const start = idx;
+      idx += 1;
+      while (idx < codeOnly.length && codeOnly[idx] !== ch) {
+        if (codeOnly[idx] === '\\') idx += 2;
+        else idx += 1;
+      }
+      blocks.push({ line: lineNumberAt(codeOnly, start), text: codeOnly.slice(start, idx + 1) });
+    } else if (ch === '{') {
+      const start = idx;
+      let depth = 1;
+      idx += 1;
+      while (idx < codeOnly.length && depth > 0) {
+        const cur = codeOnly[idx];
+        if (cur === '\\') {
+          idx += 2;
+          continue;
+        }
+        if (cur === '{') depth += 1;
+        else if (cur === '}') depth -= 1;
+        idx += 1;
+      }
+      blocks.push({ line: lineNumberAt(codeOnly, start), text: codeOnly.slice(start, idx) });
+    }
+  }
+  return blocks;
+}
+
 function checkEscapeHatches(relPath, content, errors) {
   const rules = [
     { re: /\bas\s+any\b/g, msg: 'Forbidden `as any` escape hatch' },
+    { re: /\bas\s+unknown\s+as\b/g, msg: 'Forbidden `as unknown as` type-laundering cast' },
     { re: /@ts-ignore/g, msg: 'Forbidden `@ts-ignore` suppression' },
     { re: /@ts-expect-error/g, msg: 'Forbidden `@ts-expect-error` suppression' },
+    { re: /@ts-nocheck/g, msg: 'Forbidden `@ts-nocheck` file suppression' },
     { re: /eslint-disable/g, msg: 'Forbidden `eslint-disable` suppression' },
     { re: /oxlint-disable/g, msg: 'Forbidden `oxlint-disable` suppression' },
   ];
@@ -96,85 +139,99 @@ function checkEscapeHatches(relPath, content, errors) {
   });
 }
 
+const LAYER_FORBIDDEN_TARGETS = {
+  domain: new Set(['services', 'state/sync', 'state/ui', 'state/actions', 'ui', 'entry']),
+  services: new Set(['state/sync', 'state/ui', 'state/actions', 'ui', 'entry']),
+  'state/sync': new Set(['state/ui', 'state/actions', 'services', 'ui', 'entry']),
+  'state/ui': new Set(['state/sync', 'state/actions', 'services', 'ui', 'entry']),
+  'state/actions': new Set(['ui', 'entry']),
+  ui: new Set(['services', 'entry']),
+};
+
+const LAYER_FORBIDDEN_PACKAGES = {
+  domain: ['react', 'react-dom', 'firebase', '@google/genai', 'leaflet', 'zustand'],
+  services: ['react', 'react-dom', 'leaflet', 'zustand'],
+  'state/sync': ['react', 'react-dom', 'firebase', '@google/genai', 'leaflet'],
+  'state/ui': ['react', 'react-dom', 'firebase', '@google/genai', 'leaflet'],
+  'state/actions': ['react', 'react-dom', 'firebase', '@google/genai', 'leaflet'],
+  ui: ['firebase', '@google/genai'],
+};
+
 function checkLayerImports(relPath, layer, spec, resolvedRel, errors) {
   const isPkg = (prefix) => spec === prefix || spec.startsWith(`${prefix}/`);
   const targetLayer = resolvedRel ? getLayer(resolvedRel) : null;
 
+  const forbiddenTargets = LAYER_FORBIDDEN_TARGETS[layer];
+  if (forbiddenTargets && targetLayer && forbiddenTargets.has(targetLayer)) {
+    errors.push(`${relPath}: ${layer}/ cannot import ${resolvedRel}`);
+  }
+
+  for (const pkg of LAYER_FORBIDDEN_PACKAGES[layer] || []) {
+    if (isPkg(pkg)) errors.push(`${relPath}: ${layer}/ cannot import external package '${spec}'`);
+  }
+
+  if (layer === 'ui' && isPkg('leaflet') && !UI_LEAFLET_ALLOWLIST.has(relPath)) {
+    errors.push(`${relPath}: leaflet may only be imported inside allowlisted map adapter`);
+  }
+}
+
+function checkLayerGlobals(relPath, layer, codeOnly, errors) {
+  const lines = codeOnly.split('\n');
+
+  if (!SYNC_INTERNAL_ALLOWLIST.has(relPath)) {
+    lines.forEach((line, idx) => {
+      if (/\bsyncInternal\b/.test(line)) {
+        errors.push(`${relPath}:${idx + 1}: syncInternal allowed only in syncStores.ts and syncBootstrap.ts`);
+      }
+    });
+  }
+
+  if (layer !== 'state/actions') {
+    lines.forEach((line, idx) => {
+      if (/\b(actionStatusInternal|runCommand)\b/.test(line)) {
+        errors.push(`${relPath}:${idx + 1}: actionStatusInternal/runCommand allowed only in src/state/actions/`);
+      }
+    });
+  }
+
   if (layer === 'domain') {
-    if (targetLayer && ['services', 'state/sync', 'state/ui', 'state/actions', 'ui'].includes(targetLayer)) {
-      errors.push(`${relPath}: domain/ cannot import ${resolvedRel}`);
-    }
-    for (const pkg of ['react', 'firebase', 'leaflet', 'zustand']) {
-      if (isPkg(pkg)) errors.push(`${relPath}: domain/ cannot import external package '${spec}'`);
-    }
-  } else if (layer === 'services') {
-    if (targetLayer && ['state/sync', 'state/ui', 'state/actions', 'ui'].includes(targetLayer)) {
-      errors.push(`${relPath}: services/ cannot import ${resolvedRel}`);
-    }
-    if (isPkg('react')) errors.push(`${relPath}: services/ cannot import '${spec}'`);
-  } else if (layer === 'state/sync') {
-    if (targetLayer && ['services', 'ui'].includes(targetLayer)) {
-      errors.push(`${relPath}: state/sync/ cannot import ${resolvedRel}`);
-    }
-    for (const pkg of ['react', 'firebase']) {
-      if (isPkg(pkg)) errors.push(`${relPath}: state/sync/ cannot import '${spec}'`);
-    }
-  } else if (layer === 'state/ui') {
-    if (targetLayer && ['state/sync', 'services', 'ui'].includes(targetLayer)) {
-      errors.push(`${relPath}: state/ui/ cannot import ${resolvedRel}`);
-    }
-    if (isPkg('firebase')) errors.push(`${relPath}: state/ui/ cannot import '${spec}'`);
-  } else if (layer === 'state/actions') {
-    if (targetLayer === 'ui') {
-      errors.push(`${relPath}: state/actions/ cannot import ${resolvedRel}`);
-    }
-    if (isPkg('firebase')) errors.push(`${relPath}: state/actions/ cannot import '${spec}'`);
-  } else if (layer === 'ui') {
-    if (targetLayer === 'services') {
-      errors.push(`${relPath}: ui/ cannot import ${resolvedRel} (route writes through state/actions/)`);
-    }
-    if (isPkg('firebase')) errors.push(`${relPath}: ui/ cannot import '${spec}'`);
-    if (isPkg('leaflet') && !UI_LEAFLET_ALLOWLIST.has(relPath)) {
-      errors.push(`${relPath}: leaflet may only be imported inside allowlisted map adapter`);
+    lines.forEach((line, idx) => {
+      const ln = idx + 1;
+      if (/\b(window|document|localStorage|sessionStorage)\b/.test(line) || /\bfetch\s*\(/.test(line)) {
+        errors.push(`${relPath}:${ln}: domain/ cannot reference browser globals or fetch()`);
+      }
+    });
+  }
+
+  if (layer === 'ui') {
+    const allowFixed = UI_OVERLAY_ALLOWLIST.has(relPath);
+    lines.forEach((line, idx) => {
+      const ln = idx + 1;
+      if (/\bfetch\s*\(/.test(line)) errors.push(`${relPath}:${ln}: ui/ cannot call fetch() directly`);
+      if (/\bXMLHttpRequest\b/.test(line)) errors.push(`${relPath}:${ln}: ui/ cannot use XMLHttpRequest`);
+      if (/\.then\s*\(/.test(line)) errors.push(`${relPath}:${ln}: ui/ cannot chain .then() promises`);
+      if (/\basync\b/.test(line) || /\bawait\b/.test(line)) errors.push(`${relPath}:${ln}: ui/ must stay synchronous`);
+      if (/\b(localStorage|sessionStorage)\b/.test(line)) errors.push(`${relPath}:${ln}: ui/ cannot access Web Storage`);
+      if (/z-\[/.test(line)) errors.push(`${relPath}:${ln}: arbitrary z-[...] banned (use z-10/z-20/z-30)`);
+      if (/!important/.test(line)) errors.push(`${relPath}:${ln}: !important banned`);
+      if (/\bpb-20\b/.test(line)) errors.push(`${relPath}:${ln}: pb-20 spacing hack banned (use CSS Grid)`);
+      if (!allowFixed && /position\s*:\s*['"]fixed['"]/.test(line)) {
+        errors.push(`${relPath}:${ln}: inline position:'fixed' banned outside allowlisted modals`);
+      }
+    });
+
+    if (!allowFixed) {
+      for (const block of extractClassNameBlocks(codeOnly)) {
+        if (/(?:^|[\s"'`:])fixed(?=$|[\s"'`])/.test(block.text)) {
+          errors.push(`${relPath}:${block.line}: Tailwind 'fixed' banned in className outside modals`);
+        }
+      }
     }
   }
 }
 
-function checkUiPatterns(relPath, content, errors) {
-  const codeOnly = stripComments(content);
-  const lines = codeOnly.split('\n');
-  const allowFixed = UI_OVERLAY_ALLOWLIST.has(relPath);
-
-  lines.forEach((line, idx) => {
-    const ln = idx + 1;
-    if (/\bfetch\s*\(/.test(line)) {
-      errors.push(`${relPath}:${ln}: ui/ cannot call fetch() directly`);
-    }
-    if (/\basync\b/.test(line) || /\bawait\b/.test(line)) {
-      errors.push(`${relPath}:${ln}: ui/ must stay synchronous (no async/await)`);
-    }
-    if (/z-\[/.test(line)) {
-      errors.push(`${relPath}:${ln}: arbitrary z-[...] banned (use z-10/z-20/z-30 ladder)`);
-    }
-    if (/!important/.test(line)) {
-      errors.push(`${relPath}:${ln}: !important banned`);
-    }
-    if (/\bpb-20\b/.test(line)) {
-      errors.push(`${relPath}:${ln}: pb-20 spacing hack banned (use CSS Grid rows)`);
-    }
-    if (!allowFixed) {
-      if (/position\s*:\s*['"]fixed['"]/.test(line)) {
-        errors.push(`${relPath}:${ln}: inline position:'fixed' banned outside allowlisted modals`);
-      }
-      if (/['"`\s]fixed['"`\s]/.test(line) && /(className|cn\(|clsx)/.test(line)) {
-        errors.push(`${relPath}:${ln}: Tailwind 'fixed' positioning banned outside allowlisted modals`);
-      }
-    }
-  });
-}
-
 function detectCycles(graph, errors) {
-  const state = new Map(); // 0=unvisited, 1=visiting, 2=done
+  const state = new Map();
   const stack = [];
 
   function dfs(node) {
@@ -183,9 +240,7 @@ function detectCycles(graph, errors) {
     for (const next of graph.get(node) || []) {
       const nextState = state.get(next) || 0;
       if (nextState === 1) {
-        const cycleStart = stack.indexOf(next);
-        const cycle = [...stack.slice(cycleStart), next].join(' -> ');
-        errors.push(`Circular dependency detected: ${cycle}`);
+        errors.push(`Circular dependency detected: ${[...stack.slice(stack.indexOf(next)), next].join(' -> ')}`);
       } else if (nextState === 0 && graph.has(next)) {
         dfs(next);
       }
@@ -210,45 +265,31 @@ function main() {
     const content = fs.readFileSync(absPath, 'utf8');
     const lineCount = content.split('\n').length;
 
+    if (layer === 'other') {
+      errors.push(`${relPath}: unauthorized TS/TSX file outside UDF directories`);
+    }
     if (lineCount > MAX_LINES) {
       errors.push(`${relPath}: ${lineCount} lines exceeds max ${MAX_LINES} lines`);
     }
 
     checkEscapeHatches(relPath, content, errors);
-
-    if (!SYNC_INTERNAL_ALLOWLIST.has(relPath)) {
-      const codeLines = stripComments(content).split('\n');
-      codeLines.forEach((line, idx) => {
-        if (/\bsyncInternal\b/.test(line)) {
-          errors.push(
-            `${relPath}:${idx + 1}: syncInternal may only be referenced in syncStores.ts and syncBootstrap.ts`
-          );
-        }
-      });
-    }
+    const codeOnly = stripComments(content);
 
     const edges = [];
     for (const spec of extractImports(content)) {
       const resolvedRel = resolveImportTarget(absPath, spec);
-      if (resolvedRel && /\.(ts|tsx)$/.test(resolvedRel)) {
-        edges.push(resolvedRel);
-      }
+      if (resolvedRel && /\.(ts|tsx)$/.test(resolvedRel)) edges.push(resolvedRel);
       checkLayerImports(relPath, layer, spec, resolvedRel, errors);
     }
     graph.set(relPath, edges);
-
-    if (layer === 'ui') {
-      checkUiPatterns(relPath, content, errors);
-    }
+    checkLayerGlobals(relPath, layer, codeOnly, errors);
   }
 
   detectCycles(graph, errors);
 
   if (errors.length > 0) {
     console.error(`arch-eval failed with ${errors.length} violation(s):`);
-    for (const err of errors) {
-      console.error(`  - ${err}`);
-    }
+    for (const err of errors) console.error(`  - ${err}`);
     process.exit(1);
   }
 

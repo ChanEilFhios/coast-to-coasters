@@ -6,7 +6,10 @@ import {
   createMemoryStorage,
 } from '../../src/services/localStorageTransport';
 import { resetDataTransport, setDataTransport } from '../../src/services/transportRegistry';
-import { useActionStatusStore } from '../../src/state/actions/actionStatusStore';
+import {
+  actionStatusInternal,
+  getActionStatusSnapshot,
+} from '../../src/state/actions/actionStatusStore';
 import {
   clearActionErrorCommand,
   logCreditCommand,
@@ -25,7 +28,7 @@ describe('state/actions & store isolation', () => {
 
   beforeEach(() => {
     syncInternal.resetSyncStores();
-    useActionStatusStore.getState().reset();
+    actionStatusInternal.reset();
     useUiStore.getState().resetUiStore();
     setDataTransport(createLocalStorageTransport(createMemoryStorage()));
     stopSync = startDataSync();
@@ -49,7 +52,7 @@ describe('state/actions & store isolation', () => {
 
     const rides = getHouseholdSnapshot().household.credits[uid]?.['cst_01hk010002']?.rides;
     expect(rides).toEqual([{ date: '2026-08-01', time_of_day: 'day' }]);
-    expect(useActionStatusStore.getState().lastError).toBeNull();
+    expect(getActionStatusSnapshot().lastError).toBeNull();
   });
 
   it('sets synchronous validation error on invalid input without calling transport', () => {
@@ -74,9 +77,9 @@ describe('state/actions & store isolation', () => {
     });
 
     expect(transportCalled).toBe(false);
-    expect(useActionStatusStore.getState().lastError).toBeTruthy();
+    expect(getActionStatusSnapshot().lastError).toBeTruthy();
     clearActionErrorCommand();
-    expect(useActionStatusStore.getState().lastError).toBeNull();
+    expect(getActionStatusSnapshot().lastError).toBeNull();
   });
 
   it('blocks double-taps while pending and clears pendingKeys on transport rejection', async () => {
@@ -109,13 +112,13 @@ describe('state/actions & store isolation', () => {
     logCreditCommand(payload);
 
     expect(calls).toBe(1);
-    expect(useActionStatusStore.getState().pendingKeys['credit:cst_01hk010003']).toBe(true);
+    expect(getActionStatusSnapshot().pendingKeys['credit:cst_01hk010003']).toBe(true);
 
     rejectPending(new Error('Network write failed'));
     await flushMicrotasks();
 
-    expect(useActionStatusStore.getState().pendingKeys['credit:cst_01hk010003']).toBeUndefined();
-    expect(useActionStatusStore.getState().lastError).toBe('Network write failed');
+    expect(getActionStatusSnapshot().pendingKeys['credit:cst_01hk010003']).toBeUndefined();
+    expect(getActionStatusSnapshot().lastError).toBe('Network write failed');
   });
 
   it('keeps ephemeral UI store toggles isolated from domain stores', () => {

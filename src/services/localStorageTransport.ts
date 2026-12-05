@@ -72,6 +72,8 @@ function persistHousehold(storage: StorageLike, household: Household): void {
   storage.setItem(LOCAL_HOUSEHOLD_KEY, JSON.stringify(household));
   if (household.gemini_api_key) {
     storage.setItem(GEMINI_KEY_STORAGE_KEY, household.gemini_api_key);
+  } else {
+    storage.removeItem(GEMINI_KEY_STORAGE_KEY);
   }
 }
 

@@ -1,6 +1,6 @@
 import { computeCreditStats } from './domain/pacingMath';
 import { clearActionErrorCommand } from './state/actions/domainActions';
-import { useActionStatusStore } from './state/actions/actionStatusStore';
+import { useActionStatus } from './state/actions/actionStatusStore';
 import {
   useCatalogStore,
   useHouseholdStore,
@@ -13,7 +13,7 @@ export default function App() {
   const isAuthReady = useHouseholdStore((s) => s.isAuthReady);
   const household = useHouseholdStore((s) => s.household);
   const trips = useTripsStore((s) => s.trips);
-  const lastError = useActionStatusStore((s) => s.lastError);
+  const lastError = useActionStatus((s) => s.lastError);
 
   const stats = computeCreditStats(parks, household);
   const transportMode = !isAuthReady

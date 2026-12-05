@@ -35,8 +35,6 @@ import type {
 import type { DataTransport, DataTransportCallbacks } from './dataTransport';
 import { createLocalStorageTransport } from './localStorageTransport';
 
-const GEMINI_KEY_STORAGE_KEY = 'c2c_gemini_api_key';
-
 function requestDurableStorage(): void {
   if (typeof navigator !== 'undefined' && typeof navigator.storage?.persist === 'function') {
     void navigator.storage.persist().catch(() => false);
@@ -218,10 +216,10 @@ export function createFirestoreTransport(): DataTransport {
     },
 
     async updateHouseholdSettings(partial: Partial<Household>) {
-      if (typeof window !== 'undefined' && partial.gemini_api_key) {
-        window.localStorage.setItem(GEMINI_KEY_STORAGE_KEY, partial.gemini_api_key);
-      }
       if (!hasLiveSession() || !db) return localFallback.updateHouseholdSettings(partial);
+      if (typeof partial.gemini_api_key === 'string') {
+        await localFallback.updateHouseholdSettings({ gemini_api_key: partial.gemini_api_key });
+      }
       await setDoc(doc(db, 'households', householdId), partial, { merge: true });
     },
 
