@@ -1,0 +1,208 @@
+export interface Coordinates {
+  latitude: number;
+  longitude: number;
+}
+
+export type CoasterStatus =
+  | 'operating'
+  | 'defunct'
+  | 'sbno'
+  | 'under_retrack'
+  | 'closed_for_season';
+
+export type PrestigeTier = 'anchor' | 'headliner' | 'supporting' | 'kiddie';
+
+export type CapacityTier = 'High' | 'Medium' | 'Low';
+
+export interface Coaster {
+  id: string;
+  name: string;
+  former_names: string[];
+  coordinates: Coordinates | null;
+  status: CoasterStatus;
+  type: string;
+  prestige_tier: PrestigeTier;
+  capacity_tier: CapacityTier;
+  min_height_inches?: number | null;
+  height_ft?: number | null;
+  drop_ft?: number | null;
+  speed_mph?: number | null;
+  length_ft?: number | null;
+  consensus_rating?: number | null;
+  thrill_intensity?: number | null;
+  intelligence_markdown: string;
+}
+
+export interface ParkFreshness {
+  last_verified_at: string;
+  verification_source: string;
+  status_notes: string;
+}
+
+export interface Park {
+  id: string;
+  slug: string;
+  name: string;
+  former_names: string[];
+  city: string;
+  state: string;
+  country: string;
+  timezone: string;
+  coordinates: Coordinates;
+  chain: string;
+  has_water_park: boolean;
+  freshness: ParkFreshness;
+  intelligence_markdown: string;
+  coasters: Coaster[];
+}
+
+export type TimeOfDay = 'day' | 'night';
+
+export interface RideEntry {
+  date: string;
+  time_of_day: TimeOfDay;
+}
+
+export interface CoasterCredit {
+  never_again: boolean;
+  notes: string;
+  rides: RideEntry[];
+}
+
+export type MemberCreditsMap = Record<string, CoasterCredit>;
+export type HouseholdCreditsMap = Record<string, MemberCreditsMap>;
+
+export interface HouseholdMember {
+  uid: string;
+  displayName: string;
+  email: string;
+}
+
+export interface HomeBase {
+  city: string;
+  state: string;
+  coordinates: Coordinates;
+}
+
+export interface SeasonPass {
+  chain: string;
+  pass_tier: string;
+  valid_year: number;
+  includes_parking: boolean;
+  includes_all_park_dining: boolean;
+  dining_excluded_park_ids: string[];
+  includes_all_park_fastlane: boolean;
+  fastlane_excluded_park_ids: string[];
+  holders: string[];
+}
+
+export type TouringStyle = 'credit_run' | 'balanced' | 'completionist';
+export type PartyPace = 'agile_adults' | 'relaxed_cruisers' | 'stroller_family';
+export type FastpassStrategy = 'standby' | 'express';
+
+export interface HouseholdPreferences {
+  max_drive_hours_park_day: number;
+  max_drive_hours_travel_day: number;
+  sister_park_cluster_radius_miles: number;
+  max_en_route_detour_minutes: number;
+  default_pacing_style: TouringStyle;
+  party_transit_pace: PartyPace;
+  max_combined_day_hours: number;
+  brand_blacklist: string[];
+  default_stay_until_close: boolean;
+  include_water_parks: boolean;
+  include_roadside_oddities: boolean;
+  avoid_tolls: boolean;
+  min_weeks_between_trips: number;
+  max_vacation_days_per_month: number;
+}
+
+export interface Household {
+  id: string;
+  name: string;
+  gemini_api_key: string;
+  members: HouseholdMember[];
+  home_base: HomeBase;
+  active_season_passes: SeasonPass[];
+  preferences: HouseholdPreferences;
+  credits: HouseholdCreditsMap;
+}
+
+export interface AuthUser {
+  uid: string;
+  displayName: string;
+  email?: string;
+  isLocalMode?: boolean;
+}
+
+export interface DriveLeg {
+  from_name: string;
+  from_coords?: Coordinates;
+  to_name: string;
+  to_coords?: Coordinates;
+  duration_hours?: number;
+  distance_miles?: number;
+  road_strip_markdown?: string;
+}
+
+export interface TripParkStop {
+  park_id: string;
+  calculated_duration_hours?: number;
+  calendar_source?: 'official' | 'extrapolated';
+  target_coaster_ids: string[];
+  park_strip_markdown?: string;
+}
+
+export interface TripDay {
+  day_number: number;
+  date: string;
+  drive_legs: DriveLeg[];
+  parks: TripParkStop[];
+  evening_strip_markdown?: string;
+}
+
+export type TripStatus = 'planning' | 'active' | 'completed';
+
+export interface PartyComposition {
+  adults: number;
+  children: number;
+  min_child_height_inches: number;
+  rider_swap_enabled: boolean;
+}
+
+export interface PaceSettings {
+  touring_style: TouringStyle;
+  party_pace: PartyPace;
+  fastpass_strategy: FastpassStrategy;
+}
+
+export interface PackingChecklistItem {
+  item: string;
+  checked: boolean;
+}
+
+export interface Trip {
+  id: string;
+  household_id: string;
+  title: string;
+  status: TripStatus;
+  start_date: string;
+  end_date: string;
+  party_composition?: PartyComposition;
+  pace_settings?: PaceSettings;
+  packing_checklist: PackingChecklistItem[];
+  days: TripDay[];
+}
+
+export type AppRoute = 'explore' | 'trips' | 'log' | 'ai' | 'settings';
+export type MapColorMode = 'chain' | 'duration' | 'pass' | 'visited';
+
+export interface UrlState {
+  route: AppRoute;
+  park?: string;
+  trip?: string;
+  chain?: string;
+  q?: string;
+  maxDrive?: number;
+  colorBy?: MapColorMode;
+}

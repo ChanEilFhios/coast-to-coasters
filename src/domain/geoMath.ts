@@ -1,0 +1,199 @@
+import type {
+  CorridorDetourResult,
+  GeofenceDetectionResult,
+  RoadDriveEstimate,
+  SisterParkSummary,
+} from './mathTypes';
+import type { Coordinates, Park } from './types';
+
+const EARTH_RADIUS_MILES = 3958.8;
+const DEFAULT_WINDING_FACTOR = 1.28;
+const DEFAULT_HIGHWAY_MPH = 58;
+const MACRO_PARK_RADIUS_MILES = 1.553; // 2.5 km
+const MICRO_COASTER_RADIUS_MILES = 0.0621; // 100 m
+
+function toRadians(degrees: number): number {
+  return (degrees * Math.PI) / 180;
+}
+
+export function calculateHaversineMiles(
+  coordA: Coordinates | null | undefined,
+  coordB: Coordinates | null | undefined
+): number {
+  if (!coordA || !coordB) return 0;
+
+  const dLat = toRadians(coordB.latitude - coordA.latitude);
+  const dLon = toRadians(coordB.longitude - coordA.longitude);
+  const lat1 = toRadians(coordA.latitude);
+  const lat2 = toRadians(coordB.latitude);
+
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return EARTH_RADIUS_MILES * c;
+}
+
+export function estimateRoadDrive(
+  coordA: Coordinates | null | undefined,
+  coordB: Coordinates | null | undefined,
+  windingFactor = DEFAULT_WINDING_FACTOR,
+  avgSpeedMph = DEFAULT_HIGHWAY_MPH
+): RoadDriveEstimate {
+  const straightLineMiles = calculateHaversineMiles(coordA, coordB);
+  const roadMiles = Math.round(straightLineMiles * windingFactor);
+  const driveHours = Number(((straightLineMiles * windingFactor) / avgSpeedMph).toFixed(2));
+  const driveMinutes = Math.round(driveHours * 60);
+
+  const wholeHours = Math.floor(driveMinutes / 60);
+  const remMins = driveMinutes % 60;
+  const formattedDriveTime =
+    wholeHours === 0
+      ? `${remMins} mins`
+      : remMins === 0
+        ? `${wholeHours} hr${wholeHours > 1 ? 's' : ''}`
+        : `${wholeHours} hr${wholeHours > 1 ? 's' : ''}, ${remMins} mins`;
+
+  return {
+    straightLineMiles: Number(straightLineMiles.toFixed(1)),
+    roadMiles,
+    driveHours,
+    driveMinutes,
+    formattedDriveTime,
+  };
+}
+
+export function findSisterParksWithinRadius(
+  park: Park | null | undefined,
+  allParks: Park[],
+  radiusMiles = 85
+): SisterParkSummary[] {
+  if (!park) return [];
+
+  return allParks
+    .filter((other) => other.id !== park.id)
+    .map((other) => {
+      const drive = estimateRoadDrive(park.coordinates, other.coordinates);
+      return {
+        id: other.id,
+        name: other.name,
+        chain: other.chain,
+        distance_miles: drive.roadMiles,
+        drive_hours: drive.driveHours,
+        drive_minutes: drive.driveMinutes,
+      };
+    })
+    .filter((candidate) => candidate.distance_miles <= radiusMiles)
+    .sort((a, b) => a.distance_miles - b.distance_miles);
+}
+
+export function evaluateCorridorDetour(
+  originCoords: Coordinates | null | undefined,
+  destCoords: Coordinates | null | undefined,
+  waypointCoords: Coordinates | null | undefined,
+  maxDetourMinutes = 35,
+  maxCrossTrackMiles = 22
+): CorridorDetourResult {
+  if (!originCoords || !destCoords || !waypointCoords) {
+    return {
+      isForwardProgress: false,
+      projectionRatio: 0,
+      crossTrackMiles: Infinity,
+      addedDetourMinutes: Infinity,
+      isValidCorridorStop: false,
+    };
+  }
+
+  const meanLatRad = toRadians(
+    (originCoords.latitude + destCoords.latitude + waypointCoords.latitude) / 3
+  );
+  const milesPerDegLat = 69.0;
+  const milesPerDegLon = 69.172 * Math.cos(meanLatRad);
+
+  const bx = (destCoords.longitude - originCoords.longitude) * milesPerDegLon;
+  const by = (destCoords.latitude - originCoords.latitude) * milesPerDegLat;
+  const wx = (waypointCoords.longitude - originCoords.longitude) * milesPerDegLon;
+  const wy = (waypointCoords.latitude - originCoords.latitude) * milesPerDegLat;
+
+  const abLenSq = bx * bx + by * by;
+  if (abLenSq === 0) {
+    return {
+      isForwardProgress: false,
+      projectionRatio: 0,
+      crossTrackMiles: 0,
+      addedDetourMinutes: 0,
+      isValidCorridorStop: false,
+    };
+  }
+
+  const projectionRatio = (wx * bx + wy * by) / abLenSq;
+  const isForwardProgress = projectionRatio > 0 && projectionRatio < 1;
+
+  const projX = projectionRatio * bx;
+  const projY = projectionRatio * by;
+  const crossTrackMiles = Number(Math.hypot(wx - projX, wy - projY).toFixed(1));
+
+  const directDrive = estimateRoadDrive(originCoords, destCoords);
+  const leg1Drive = estimateRoadDrive(originCoords, waypointCoords);
+  const leg2Drive = estimateRoadDrive(waypointCoords, destCoords);
+  const addedDetourMinutes =
+    leg1Drive.driveMinutes + leg2Drive.driveMinutes - directDrive.driveMinutes;
+
+  const isValidCorridorStop =
+    isForwardProgress &&
+    crossTrackMiles <= maxCrossTrackMiles &&
+    addedDetourMinutes <= maxDetourMinutes;
+
+  return {
+    isForwardProgress,
+    projectionRatio: Number(projectionRatio.toFixed(3)),
+    crossTrackMiles,
+    addedDetourMinutes,
+    isValidCorridorStop,
+  };
+}
+
+export function detectActiveGeofences(
+  userCoords: Coordinates | null | undefined,
+  parks: Park[],
+  accuracyMeters = 20
+): GeofenceDetectionResult {
+  if (!userCoords) {
+    return { activeParkGeofenceId: null, nearbyCoasterId: null, distanceToParkMiles: null };
+  }
+
+  let closestPark: Park | null = null;
+  let minParkMiles = Infinity;
+
+  for (const park of parks) {
+    const distMiles = calculateHaversineMiles(userCoords, park.coordinates);
+    if (distMiles <= MACRO_PARK_RADIUS_MILES && distMiles < minParkMiles) {
+      minParkMiles = distMiles;
+      closestPark = park;
+    }
+  }
+
+  if (!closestPark) {
+    return { activeParkGeofenceId: null, nearbyCoasterId: null, distanceToParkMiles: null };
+  }
+
+  let nearbyCoasterId: string | null = null;
+  if (accuracyMeters <= 50) {
+    let minCoasterMiles = Infinity;
+    for (const coaster of closestPark.coasters) {
+      if (coaster.status !== 'operating' || !coaster.coordinates) continue;
+      const distCoaster = calculateHaversineMiles(userCoords, coaster.coordinates);
+      if (distCoaster <= MICRO_COASTER_RADIUS_MILES && distCoaster < minCoasterMiles) {
+        minCoasterMiles = distCoaster;
+        nearbyCoasterId = coaster.id;
+      }
+    }
+  }
+
+  return {
+    activeParkGeofenceId: closestPark.id,
+    nearbyCoasterId,
+    distanceToParkMiles: Number(minParkMiles.toFixed(2)),
+  };
+}

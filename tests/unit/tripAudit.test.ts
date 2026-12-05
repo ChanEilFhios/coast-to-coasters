@@ -1,0 +1,102 @@
+import { describe, expect, it } from 'vitest';
+import initialCatalog from '../../src/data/initialCatalog.json';
+import { DEFAULT_HOUSEHOLD, ParkSchema } from '../../src/domain/schemas';
+import { auditTrip } from '../../src/domain/tripAudit';
+import type { Park, Trip } from '../../src/domain/types';
+
+const PARKS: Park[] = initialCatalog.map((raw) => ParkSchema.parse(raw));
+const PARKS_BY_ID: Record<string, Park> = Object.fromEntries(PARKS.map((p) => [p.id, p]));
+const KINGS_ISLAND = PARKS.find((p) => p.slug === 'kings-island');
+const CEDAR_POINT = PARKS.find((p) => p.slug === 'cedar-point');
+const HERSHEYPARK = PARKS.find((p) => p.slug === 'hersheypark');
+
+describe('domain/tripAudit', () => {
+  it('passes a clean park day without warnings or errors', () => {
+    expect(KINGS_ISLAND).toBeDefined();
+    if (!KINGS_ISLAND) return;
+
+    const trip: Trip = {
+      id: 'trp_clean',
+      household_id: DEFAULT_HOUSEHOLD.id,
+      title: 'Local KI Day',
+      status: 'planning',
+      start_date: '2026-06-15',
+      end_date: '2026-06-15',
+      packing_checklist: [],
+      days: [
+        {
+          day_number: 1,
+          date: '2026-06-15',
+          drive_legs: [{ from_name: 'Mason, OH', to_name: 'Kings Island', duration_hours: 0.3 }],
+          parks: [
+            {
+              park_id: KINGS_ISLAND.id,
+              calculated_duration_hours: 8.0,
+              calendar_source: 'official',
+              target_coaster_ids: [],
+            },
+          ],
+        },
+      ],
+    };
+
+    const result = auditTrip(trip, DEFAULT_HOUSEHOLD, PARKS_BY_ID);
+    expect(result.isValid).toBe(true);
+    expect(result.warnings).toHaveLength(0);
+  });
+
+  it('flags drive ceiling, combined fatigue, double-header overload/transit, extrapolated calendars, and blacklisted brands', () => {
+    expect(CEDAR_POINT).toBeDefined();
+    expect(HERSHEYPARK).toBeDefined();
+    if (!CEDAR_POINT || !HERSHEYPARK) return;
+
+    const trip: Trip = {
+      id: 'trp_violations',
+      household_id: DEFAULT_HOUSEHOLD.id,
+      title: 'Overstuffed Marathon',
+      status: 'planning',
+      start_date: '2026-07-04',
+      end_date: '2026-07-04',
+      packing_checklist: [],
+      days: [
+        {
+          day_number: 1,
+          date: '2026-07-04',
+          drive_legs: [
+            {
+              from_name: 'Mason, OH',
+              to_name: 'Cedar Point',
+              duration_hours: 6.0,
+              road_strip_markdown: "Quick stop at Buc-ee's on exit 10.",
+            },
+          ],
+          parks: [
+            {
+              park_id: CEDAR_POINT.id,
+              calculated_duration_hours: 8.5,
+              calendar_source: 'extrapolated',
+              target_coaster_ids: [],
+            },
+            {
+              park_id: HERSHEYPARK.id,
+              calculated_duration_hours: 7.0,
+              calendar_source: 'official',
+              target_coaster_ids: [],
+            },
+          ],
+        },
+      ],
+    };
+
+    const result = auditTrip(trip, DEFAULT_HOUSEHOLD, PARKS_BY_ID);
+    const types = new Set(result.warnings.map((w) => w.type));
+
+    expect(result.isValid).toBe(false);
+    expect(types.has('DRIVE_CEILING_EXCEEDED')).toBe(true);
+    expect(types.has('COMBINED_FATIGUE_EXCEEDED')).toBe(true);
+    expect(types.has('EXTRAPOLATED_CALENDAR')).toBe(true);
+    expect(types.has('DOUBLE_HEADER_OVERLOAD')).toBe(true);
+    expect(types.has('DOUBLE_HEADER_TRANSIT_EXCEEDED')).toBe(true);
+    expect(types.has('BLACKLISTED_BRAND_DETECTED')).toBe(true);
+  });
+});
