@@ -1,6 +1,6 @@
 # Coast to Coasters (C2C) — Architecture & Micro-Slice Plan
 
-> **Status**: `DRAFT — Pending Adversarial Red-Team Review before Slice 0A`
+> **Status**: `APPROVED — Active Engineering Blueprint`
 
 ---
 
@@ -16,7 +16,7 @@ Selected to convert runtime surprises into instant compile/check errors while ke
 * **Error Resilience**: `react-error-boundary` wrapping major panes (Map, Strategy Sheet, Trips, Log, AI) with clean recovery fallbacks.
 * **Mapping**: Vanilla `leaflet` wrapped inside a single isolated `<ParkMap />` adapter (added in **Slice 1B**).
 * **Backend & AI**: Firebase Auth (Google Sign-In) + Cloud Firestore (`onSnapshot` + IndexedDB offline persistence), BYOK `@google/genai`.
-* **Quality & Verification**: `tsc --noEmit`, `oxlint`, `vitest`, `scripts/arch-eval.mjs`, and milestone `knip` dead-code audits.
+* **Quality & Verification**: `tsc --noEmit`, `oxlint`, `vitest`, `scripts/arch-eval.mjs`, and `knip` dead-code audits (advisory at Slice 2C and 4B, blocking in `npm run gate` starting Slice 5).
 * **Explicitly Excluded**:
   * *TanStack Query* (conflicts with Firestore's real-time `onSnapshot` + IndexedDB sync engine).
   * *React Hook Form* (unnecessary ceremony for map, dial, and 1-tap toggle UI; controlled inputs + `zod` suffice).
@@ -25,18 +25,26 @@ Selected to convert runtime surprises into instant compile/check errors while ke
 
 ---
 
-## 2. Strict Unidirectional Data Flow (UDF) Layer Boundaries
+## 2. Strict Unidirectional Data Flow (UDF) Layer Boundaries & Hardened Defenses
 
 Dependencies flow strictly downward (`ui -> state -> services -> domain`), enforced mechanically by `scripts/arch-eval.mjs`:
 
 | Directory | Responsibility | Permitted Imports | Prohibited |
 | :--- | :--- | :--- | :--- |
-| `src/domain/` | Pure TS types, Zod schemas, `planningMath.ts`, `urlState.ts`, pure filters/selectors | None external (`zod` allowed) | I/O, state stores, React, DOM, `fetch` |
-| `src/services/` | `DataTransport` (Firestore + Local Demo adapter), Auth, GPS, Reverse Geocode, Gemini client (`transport -> zod.parse -> domain`) | `domain/` | UI state, React components, raw unvalidated returns |
+| `src/domain/` | Pure TS types, Zod schemas, `geoMath.ts`, `pacingMath.ts`, `tripAudit.ts`, `urlState.ts` | None external (`zod` allowed) | I/O, state stores, React, DOM, `fetch` |
+| `src/services/` | Unified `DataTransport` (Firestore + LocalStorage Demo adapter), Auth, GPS, Reverse Geocode, Gemini client (`transport -> zod.parse -> domain`) | `domain/` | UI state, React components, raw unvalidated returns |
 | `src/state/sync/` | Read-only in-memory snapshot mirrors (`catalog`, `household`, `trips`) populated solely by `DataTransport` subscriptions | `domain/` | UI-callable domain mutators, `services/` imports |
 | `src/state/ui/` | Ephemeral UI flags (`aiPanelOpen`, `mobileExploreMode`, `gpsStatus`) | `domain/` | Importing `state/sync/` or `services/`, duplicating URL state |
 | `src/state/actions/` | Synchronous (`void`) command coordinators: double-tap pending guards, Zod validation, `try/catch/finally`, declarative errors | `domain/`, `services/`, `state/sync/` | Returning raw promises to JSX handlers |
 | `src/ui/` | Pure synchronous presentation (`layout/`, `map/`, `explore/`, `trips/`, `log/`, `ai/`, `settings/`) | `domain/`, `state/` | Importing `services/`, calling `fetch()`, `async/await` in event handlers |
+
+### Red-Team Hardened Defenses
+1. **Unified `DataTransport` (`src/services/`)**: `FirestoreAdapter` (signed in) and `LocalStorageAdapter` (signed out / automated browser UAT) implement the exact same `subscribe(cb)` + write contract so `src/state/sync/` stays strictly read-only in both modes.
+2. **Synchronous Form Validation + `void` Commands**: Local-first Firestore writes validate synchronously via `zod.safeParse()` in the submit handler, then fire a `void` command and close/navigate immediately; truly remote-only calls (Google Sign-In, Gemini chat) render declaratively from `isPending` / `error` state—zero `async`/`await` or `useEffect` watchers in `src/ui/`.
+3. **Cohesive 4-Layer UDF + 300-Line Ceiling**: Strict downward imports (`ui -> state -> services -> domain`), cohesive modules per domain (no artificial micro-file shredding), max 300 lines per non-test `.ts`/`.tsx` file.
+4. **Precision `arch-eval.mjs` + Named Allowlists**: Hard-ban unconditionally unsafe patterns (`as any`, `@ts-ignore`, `@ts-expect-error`, `oxlint-disable`, `eslint-disable`, `fetch(` or Firebase imports in `src/ui/`, arbitrary `z-[`, `!important`, `pb-20`, circular imports, `async`/`await` in `src/ui/`), while explicitly allowlisting named imperative adapter files (e.g., `src/ui/map/ParkMap.tsx`) and pairing with fresh-context `code-auditor` reviews.
+5. **Leaflet Grid Protections (Slice 1B)**: Wrap `<ParkMap />` in `isolate` (`isolation: isolate`) so Leaflet's `z-index: 400–1000` panes never bleed over Tailwind headers/drawers, and bind a `ResizeObserver` calling `map.invalidateSize()` when columns/AI drawer resize.
+6. **`knip` Graduation Schedule**: Advisory `npm run audit:deadcode` run at **end of Slice 2C** and **end of Slice 4B**; **graduates permanently into blocking `npm run gate` starting at Slice 5** (once all 4 surfaces `Explore`, `Trips`, `AI`, `Log` are wired).
 
 ---
 
@@ -77,7 +85,7 @@ tsc --noEmit && oxlint && node scripts/arch-eval.mjs && vitest run && vite build
 
 | Slice | Scope | Verification / UAT Checkpoint |
 | :--- | :--- | :--- |
-| **0A** | TypeScript (`strict: true`), `vitest`, `zod`, `react-error-boundary`, `knip`, slim `AGENTS.md`, Day-1 skills, `scripts/arch-eval.mjs`, `src/domain/` types/schemas/`planningMath.ts`/`urlState.ts` + unit tests | `npm run gate` green on new `domain/` layer |
+| **0A** | TypeScript (`strict: true`), `vitest`, `zod`, `react-error-boundary`, `knip`, slim `AGENTS.md`, Day-1 skills, `scripts/arch-eval.mjs`, `src/domain/` types/schemas/math/`urlState.ts` + unit tests | `npm run gate` green on new `domain/` layer |
 | **0B** | Drop Redux Toolkit; implement `DataTransport` (Firestore + LocalStorage Demo fallback), `src/state/sync/`, `src/state/ui/`, `src/state/actions/` + store/transport unit tests | `npm run gate` green; round-trip read/write verified in Vitest |
 | **1A** | 3-Breakpoint CSS Grid Shell (`Explore`, `Trips`, `Log` + desktop/unfolded AI drawer toggle + mobile `AI` tab + `Settings`), URL hash routing, GPS location pill | Browser check at 390×844, 840×700, 1440×900 with placeholder views |
 | **1B** | Install `leaflet`; build isolated `<ParkMap />` (`isolate` wrapper + `ResizeObserver`), all 46 chain-colored pins centered on Mason, OH, click popup with drive time | Interactive pan/zoom, pin clicks, AI drawer toggle resize without gray tiles |
@@ -91,3 +99,12 @@ tsc --noEmit && oxlint && node scripts/arch-eval.mjs && vitest run && vite build
 | **4B** | AI Staged Approvals (`[Approve] / [Reject]` cards for trip edits, catalog patches, and bulk historical credit backfills) + header pending badge | Stage, approve, and reject a sample patch with live persistence |
 | **5** | Shared History & Memory View (`Log`: His-and-Hers totals, visited parks, global ride/note search, `Credit Gaps` / `Notes` / `Never Again` / `Unridden Anchors`, fast backfill) | UAT browsing, gap checking, note review, and bulk park backfill |
 | **6** | Offline PWA (`vite-plugin-pwa`), graceful offline map fallback, `knip` dead-code cleanup, final field polish | Offline reload verification & full gate pass |
+
+---
+
+## 6. Legacy Code Retirement Schedule
+
+* **Keep Permanently**: `src/data/initialCatalog.json` (locked read-only), `scripts/compileSeedCatalog.js`, `seed_data/`, `firestore.rules`, `.env.local`.
+* **Port & Retire in Slice 0B**: `src/utils/planningMath.js` (ported to `src/domain/` in Slice 0A), `src/store/*` (replaced by Zustand sync/ui/actions), `src/services/firebase.js` (replaced by `DataTransport`), `src/services/geminiService.js` (3-tool grounded search pattern preserved in git history until Slice 4A), unused `src/App.css`, and starter SVGs.
+* **Port & Retire in Slice 1A**: `src/components/LayoutShell.jsx` (Nominatim reverse-geocode + `maximumAge: 0` manual GPS refresh ported to `src/services/locationService.ts`), `GpsQuickLogBanner.jsx`, `App.jsx`, `main.jsx`.
+* **Port & Retire in Slice 2A**: `src/components/MarkdownBlock.jsx` → `src/ui/shared/MarkdownBlock.tsx`.

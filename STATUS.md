@@ -1,6 +1,6 @@
 # Project Status Tracker (`STATUS.md`)
 
-**Current Phase**: `Pre-Slice 0 — Planning Docs Established, Pending Adversarial Red-Team Review`  
+**Current Phase**: `Archive removed; v2 architecture approved; executing Slice 0A`  
 **Last Updated**: 2026-12-05
 
 ---
@@ -13,8 +13,6 @@
 ## Active Planning Documents
 * **Product Spec**: [docs/SPEC.md](file:///home/bobrien/projects/coast-to-coasters/docs/SPEC.md)
 * **Architecture & Slice Plan**: [docs/ARCHITECTURE_AND_PLAN.md](file:///home/bobrien/projects/coast-to-coasters/docs/ARCHITECTURE_AND_PLAN.md)
-* **Archived Legacy Docs**: [docs/archive/SPEC.md](file:///home/bobrien/projects/coast-to-coasters/docs/archive/SPEC.md), [docs/archive/FLASH_BUILD_PLAN.md](file:///home/bobrien/projects/coast-to-coasters/docs/archive/FLASH_BUILD_PLAN.md)
 
 ## Next Action
-1. Review Red-Team Challenge questions on `docs/ARCHITECTURE_AND_PLAN.md` and lock decisions.
-2. Execute **Slice 0A** (TypeScript, Vitest, `scripts/arch-eval.mjs`, slim `AGENTS.md`, Day-1 skills, `src/domain/`).
+* Execute **Slice 0A** (TypeScript `strict`, Vitest, Zod, `scripts/arch-eval.mjs`, slim `AGENTS.md`, Day-1 skills, typed `src/domain/` + unit tests).
