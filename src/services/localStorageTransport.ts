@@ -1,0 +1,196 @@
+import { z } from 'zod';
+import { SAMPLE_TRIP, loadSeedCatalog } from '../domain/sampleData';
+import { DEFAULT_HOUSEHOLD, HouseholdSchema, TripSchema } from '../domain/schemas';
+import type {
+  AuthUser,
+  CreditLogInput,
+  CreditMetaUpdateInput,
+  Household,
+  Trip,
+} from '../domain/types';
+import type { DataTransport, DataTransportCallbacks, StorageLike } from './dataTransport';
+
+const LOCAL_HOUSEHOLD_KEY = 'c2c_household_doc';
+const LOCAL_TRIPS_KEY = 'c2c_trips_list';
+const GEMINI_KEY_STORAGE_KEY = 'c2c_gemini_api_key';
+
+export function createMemoryStorage(): StorageLike {
+  const map = new Map<string, string>();
+  return {
+    getItem: (key) => map.get(key) ?? null,
+    setItem: (key, value) => {
+      map.set(key, value);
+    },
+    removeItem: (key) => {
+      map.delete(key);
+    },
+  };
+}
+
+function resolveDefaultStorage(): StorageLike {
+  if (typeof window !== 'undefined' && window.localStorage) {
+    return window.localStorage;
+  }
+  return createMemoryStorage();
+}
+
+function hydrateHousehold(storage: StorageLike): Household {
+  const savedKey = storage.getItem(GEMINI_KEY_STORAGE_KEY) ?? '';
+  try {
+    const raw = storage.getItem(LOCAL_HOUSEHOLD_KEY);
+    if (!raw) {
+      return { ...DEFAULT_HOUSEHOLD, gemini_api_key: savedKey };
+    }
+    const parsed = HouseholdSchema.safeParse(JSON.parse(raw));
+    if (!parsed.success) {
+      return { ...DEFAULT_HOUSEHOLD, gemini_api_key: savedKey };
+    }
+    return {
+      ...parsed.data,
+      gemini_api_key: parsed.data.gemini_api_key || savedKey,
+    };
+  } catch {
+    return { ...DEFAULT_HOUSEHOLD, gemini_api_key: savedKey };
+  }
+}
+
+function hydrateTrips(storage: StorageLike): Trip[] {
+  try {
+    const raw = storage.getItem(LOCAL_TRIPS_KEY);
+    if (!raw) return [SAMPLE_TRIP];
+    const parsed = z.array(TripSchema).safeParse(JSON.parse(raw));
+    if (!parsed.success || parsed.data.length === 0) {
+      return [SAMPLE_TRIP];
+    }
+    return parsed.data;
+  } catch {
+    return [SAMPLE_TRIP];
+  }
+}
+
+function persistHousehold(storage: StorageLike, household: Household): void {
+  storage.setItem(LOCAL_HOUSEHOLD_KEY, JSON.stringify(household));
+  if (household.gemini_api_key) {
+    storage.setItem(GEMINI_KEY_STORAGE_KEY, household.gemini_api_key);
+  }
+}
+
+export function createLocalStorageTransport(customStorage?: StorageLike): DataTransport {
+  const storage = customStorage ?? resolveDefaultStorage();
+  const subscribers = new Set<DataTransportCallbacks>();
+  let currentHousehold = hydrateHousehold(storage);
+  let currentTrips = hydrateTrips(storage);
+  const seedParks = loadSeedCatalog();
+
+  const localUser: AuthUser = {
+    uid: currentHousehold.members[0]?.uid ?? 'usr_01hk000001',
+    displayName: currentHousehold.members[0]?.displayName ?? 'Brendan',
+    isLocalMode: true,
+  };
+
+  function notifyHousehold(next: Household): void {
+    currentHousehold = next;
+    persistHousehold(storage, next);
+    for (const sub of subscribers) sub.onHouseholdSnapshot(next);
+  }
+
+  function notifyTrips(next: Trip[]): void {
+    currentTrips = next;
+    storage.setItem(LOCAL_TRIPS_KEY, JSON.stringify(next));
+    for (const sub of subscribers) sub.onTripsSnapshot(next);
+  }
+
+  return {
+    mode: 'local',
+
+    subscribe(callbacks) {
+      subscribers.add(callbacks);
+      callbacks.onAuthChange(localUser);
+      callbacks.onParksSnapshot(seedParks);
+      callbacks.onHouseholdSnapshot(currentHousehold);
+      callbacks.onTripsSnapshot(currentTrips);
+      return () => {
+        subscribers.delete(callbacks);
+      };
+    },
+
+    async logCredit(input: CreditLogInput) {
+      const nextCredits = structuredClone(currentHousehold.credits);
+      const rideEntry = { date: input.date, time_of_day: input.timeOfDay };
+
+      for (const uid of input.memberUids) {
+        const memberMap = nextCredits[uid] ?? {};
+        const existing = memberMap[input.coasterId] ?? {
+          never_again: false,
+          notes: '',
+          rides: [],
+        };
+        const alreadyExists = existing.rides.some(
+          (r) => r.date === rideEntry.date && r.time_of_day === rideEntry.time_of_day
+        );
+        memberMap[input.coasterId] = {
+          never_again:
+            typeof input.neverAgain === 'boolean' ? input.neverAgain : existing.never_again,
+          notes: typeof input.notes === 'string' ? input.notes : existing.notes,
+          rides: alreadyExists ? existing.rides : [...existing.rides, rideEntry],
+        };
+        nextCredits[uid] = memberMap;
+      }
+
+      notifyHousehold({ ...currentHousehold, credits: nextCredits });
+    },
+
+    async updateCreditMeta(input: CreditMetaUpdateInput) {
+      const nextCredits = structuredClone(currentHousehold.credits);
+      const memberMap = nextCredits[input.memberUid] ?? {};
+      const existing = memberMap[input.coasterId] ?? {
+        never_again: false,
+        notes: '',
+        rides: [],
+      };
+      memberMap[input.coasterId] = {
+        ...existing,
+        never_again:
+          typeof input.neverAgain === 'boolean' ? input.neverAgain : existing.never_again,
+        notes: typeof input.notes === 'string' ? input.notes : existing.notes,
+      };
+      nextCredits[input.memberUid] = memberMap;
+
+      notifyHousehold({ ...currentHousehold, credits: nextCredits });
+    },
+
+    async updateHouseholdSettings(partial: Partial<Household>) {
+      const merged: Household = {
+        ...currentHousehold,
+        ...partial,
+        preferences: {
+          ...currentHousehold.preferences,
+          ...(partial.preferences ?? {}),
+        },
+      };
+      notifyHousehold(merged);
+    },
+
+    async saveTrip(trip: Trip) {
+      const idx = currentTrips.findIndex((t) => t.id === trip.id);
+      const next =
+        idx >= 0
+          ? currentTrips.map((t, i) => (i === idx ? trip : t))
+          : [...currentTrips, trip];
+      notifyTrips(next);
+      return trip;
+    },
+
+    async deleteTrip(tripId: string) {
+      notifyTrips(currentTrips.filter((t) => t.id !== tripId));
+    },
+
+    async signInWithGoogle() {
+      return localUser;
+    },
+
+    async signOut() {
+      return;
+    },
+  };
+}

@@ -1,6 +1,8 @@
-import { createSelector, createSlice } from '@reduxjs/toolkit';
+import initialCatalogRaw from '../data/initialCatalog.json';
+import { ParkSchema } from './schemas';
+import type { Park, Trip } from './types';
 
-export const SAMPLE_TRIP = {
+export const SAMPLE_TRIP: Trip = {
   id: 'trp_01jm8v9z00001',
   household_id: 'hsh_01hk000001',
   title: 'Pennsylvania Coaster Classic',
@@ -61,50 +63,11 @@ export const SAMPLE_TRIP = {
   ],
 };
 
-const initialState = {
-  tripsById: {
-    [SAMPLE_TRIP.id]: SAMPLE_TRIP,
-  },
-  draftTrip: null,
-};
+let cachedCatalog: Park[] | null = null;
 
-const tripsSlice = createSlice({
-  name: 'trips',
-  initialState,
-  reducers: {
-    setTrips(state, action) {
-      const list = Array.isArray(action.payload) ? action.payload : [];
-      const nextById = {};
-      for (const trip of list) {
-        if (!trip?.id) continue;
-        nextById[trip.id] = trip;
-      }
-      state.tripsById =
-        Object.keys(nextById).length > 0
-          ? nextById
-          : { [SAMPLE_TRIP.id]: SAMPLE_TRIP };
-    },
-    upsertTripLocal(state, action) {
-      const trip = action.payload;
-      if (!trip?.id) return;
-      state.tripsById[trip.id] = trip;
-    },
-    setDraftTrip(state, action) {
-      state.draftTrip = action.payload || null;
-    },
-  },
-});
-
-export const { setTrips, upsertTripLocal, setDraftTrip } = tripsSlice.actions;
-
-export const selectTripsById = (state) => state.trips.tripsById;
-export const selectDraftTrip = (state) => state.trips.draftTrip;
-
-export const selectAllTrips = createSelector([selectTripsById], (tripsById) =>
-  Object.values(tripsById).sort((a, b) =>
-    (a.start_date || '').localeCompare(b.start_date || '')
-  )
-);
-
-export default tripsSlice.reducer;
-
+export function loadSeedCatalog(): Park[] {
+  if (!cachedCatalog) {
+    cachedCatalog = initialCatalogRaw.map((raw) => ParkSchema.parse(raw));
+  }
+  return cachedCatalog;
+}

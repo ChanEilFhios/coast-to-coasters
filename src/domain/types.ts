@@ -206,3 +206,28 @@ export interface UrlState {
   maxDrive?: number;
   colorBy?: MapColorMode;
 }
+
+export interface CreditLogInput {
+  coasterId: string;
+  memberUids: string[];
+  date: string;
+  timeOfDay: TimeOfDay;
+  notes?: string;
+  neverAgain?: boolean;
+}
+
+export interface CreditMetaUpdateInput {
+  coasterId: string;
+  memberUid: string;
+  neverAgain?: boolean;
+  notes?: string;
+}
+
+export interface PendingApproval {
+  id: string;
+  patch_type: 'catalog_update' | 'bulk_credit_backfill';
+  summary: string;
+  source_url?: string;
+  createdAt: string;
+  payload: Record<string, unknown>;
+}

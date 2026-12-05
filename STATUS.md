@@ -1,6 +1,6 @@
 # Project Status Tracker (`STATUS.md`)
 
-**Current Phase**: `Slice 0A Complete — Tooling, Guardrails, Day-1 Skills & Typed Domain Layer`  
+**Current Phase**: `Slice 0B Complete — Unified DataTransport, Partitioned Zustand Stores & Redux Retired`  
 **Last Updated**: 2026-12-05
 
 ---
@@ -8,19 +8,23 @@
 ## Completed Slices
 * **Slice 0A**:
   * Installed `zod`, `zustand`, `react-error-boundary`, `typescript`, `vitest`, `knip`.
-  * Configured strict TypeScript (`tsconfig.json`), `vitest.config.ts`, `.oxlintrc.json` (`no-explicit-any`), `knip.json`, and `npm run gate`.
-  * Built `scripts/arch-eval.mjs` enforcing layer boundaries, circular dependency checks, <= 300-line ceiling, zero escape hatches, and CSS/sync UI rules.
-  * Trimmed `AGENTS.md` (< 40 lines) and added Day-1 progressive-disclosure skills (`slice-workflow`, `layout-css-standards`).
-  * Built pure TypeScript `src/domain/` (`types.ts`, `mathTypes.ts`, `schemas.ts`, `geoMath.ts`, `pacingMath.ts`, `tripAudit.ts`, `urlState.ts`).
-  * Verified `npm run gate`: `tsc --noEmit`, `oxlint` (0 warnings/errors), `arch-eval` (7 TS files), `vitest` (5 files / 16 tests passed), `vite build`.
+  * Configured strict TypeScript, Oxlint (`no-explicit-any`), Vitest, `knip`, `scripts/arch-eval.mjs`, slim `AGENTS.md`, Day-1 skills (`slice-workflow`, `layout-css-standards`), and pure TS `src/domain/` (`16` tests passed).
+* **Slice 0B**:
+  * Added the ratchet / anti-tamper guardrail to `AGENTS.md` and `slice-workflow/SKILL.md`.
+  * Added `CreditLogInput`, `CreditMetaUpdateInput`, `PendingApproval`, `SAMPLE_TRIP`, and `loadSeedCatalog()` to `src/domain/`.
+  * Built unified `DataTransport` layer (`src/services/dataTransport.ts`, `localStorageTransport.ts`, `firestoreTransport.ts`, `transportRegistry.ts`) validating all snapshots with Zod and seamlessly routing signed-out sessions through `LocalStorageTransport`.
+  * Built strictly partitioned Zustand stores (`src/state/sync/syncStores.ts` read-only mirrors, `src/state/ui/uiStore.ts` ephemeral flags, `src/state/actions/actionStatusStore.ts` & `domainActions.ts` synchronous `void` command coordinators).
+  * Uninstalled `@reduxjs/toolkit` and `react-redux`; retired legacy `src/store/*`, `src/utils/planningMath.js`, `src/services/*.js`, `LayoutShell.jsx`, `GpsQuickLogBanner.jsx`, `App.jsx`, `main.jsx`, `App.css`, and starter SVGs; wired `<ErrorBoundary>` + `App.tsx` + `main.tsx`.
+  * Verified `npm run gate`: `tsc --noEmit`, `oxlint` (0 warnings/errors on 32 files), `arch-eval` (19 TS/TSX files), `vitest` (7 files / 24 tests passed), `vite build`.
 
 ## Preserved Existing Assets
 * **Seed Catalog**: `src/data/initialCatalog.json` (46 parks, 328 embedded coasters — **locked read-only**)
 * **Firebase Backend**: Project `coast-to-coaster`, Google Auth enabled, 2-member household security rules deployed in `firestore.rules`, credentials in local `.env.local`
+* **Deferred Port**: `src/components/MarkdownBlock.jsx` preserved until **Slice 2A** (`src/ui/shared/MarkdownBlock.tsx`).
 
 ## Active Planning Documents
 * **Product Spec**: [docs/SPEC.md](file:///home/bobrien/projects/coast-to-coasters/docs/SPEC.md)
 * **Architecture & Slice Plan**: [docs/ARCHITECTURE_AND_PLAN.md](file:///home/bobrien/projects/coast-to-coasters/docs/ARCHITECTURE_AND_PLAN.md)
 
 ## Next Action
-* Execute **Slice 0B** (Drop Redux Toolkit; build unified `DataTransport` with Firestore + LocalStorage fallback, `src/state/sync/`, `src/state/ui/`, `src/state/actions/`, and Vitest transport/store tests; retire legacy `planningMath.js`, `src/store/*`, `firebase.js`, `geminiService.js`, `App.css`, starter SVGs).
+* Execute **Slice 1A** (3-Breakpoint CSS Grid Shell, 3-Pillar + AI Navigation, URL hash routing, and GPS location pill + Browser UAT across 390×844, 840×700, 1440×900).

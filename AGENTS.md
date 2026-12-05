@@ -22,5 +22,6 @@
 
 ## 4. Quality Gate, Protected Data & Context Hygiene
 - Run `npm run gate` (`tsc --noEmit && oxlint && node scripts/arch-eval.mjs && vitest run && vite build`) before every commit; zero `as any`, `@ts-ignore`, `@ts-expect-error`, or lint suppressions.
+- Ratchet up `scripts/arch-eval.mjs` when repeatable, mechanically detectable anti-patterns appear; NEVER weaken rules, remove checks, or expand allowlists in `arch-eval.mjs`, `tsconfig.json`, or `.oxlintrc.json` without explicit user approval.
 - `src/data/initialCatalog.json` is strictly READ-ONLY (`chmod a-w`) unless explicitly instructed by the user.
 - Never inspect `node_modules/` or `dist/`; delegate large file reads (such as `initialCatalog.json`) to the `research` subagent.

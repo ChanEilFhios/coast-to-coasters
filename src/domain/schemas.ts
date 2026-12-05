@@ -172,6 +172,13 @@ export const CreditLogInputSchema = z.object({
   neverAgain: z.boolean().optional(),
 });
 
+export const CreditMetaUpdateInputSchema = z.object({
+  coasterId: z.string().min(1),
+  memberUid: z.string().min(1),
+  neverAgain: z.boolean().optional(),
+  notes: z.string().optional(),
+});
+
 export const DEFAULT_HOUSEHOLD: Household = {
   id: 'hsh_01hk000001',
   name: 'Brien Household',
