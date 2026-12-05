@@ -36,24 +36,48 @@ function sortAndIndexTrips(trips: Trip[]): { trips: Trip[]; tripsById: Record<st
 const seedParks = loadSeedCatalog();
 const initialTrips = sortAndIndexTrips([SAMPLE_TRIP]);
 
-export const useCatalogStore = create<CatalogSyncState>(() => ({
+const catalogStore = create<CatalogSyncState>(() => ({
   parks: seedParks,
   parksById: indexParks(seedParks),
   isHydrated: true,
 }));
 
-export const useHouseholdStore = create<HouseholdSyncState>(() => ({
+const householdStore = create<HouseholdSyncState>(() => ({
   authUser: null,
   isAuthReady: false,
   household: DEFAULT_HOUSEHOLD,
 }));
 
-export const useTripsStore = create<TripsSyncState>(() => initialTrips);
+const tripsStore = create<TripsSyncState>(() => initialTrips);
+
+export function useCatalogStore<T>(selector: (state: CatalogSyncState) => T): T {
+  return catalogStore(selector);
+}
+
+export function useHouseholdStore<T>(selector: (state: HouseholdSyncState) => T): T {
+  return householdStore(selector);
+}
+
+export function useTripsStore<T>(selector: (state: TripsSyncState) => T): T {
+  return tripsStore(selector);
+}
+
+export function getCatalogSnapshot(): CatalogSyncState {
+  return catalogStore.getState();
+}
+
+export function getHouseholdSnapshot(): HouseholdSyncState {
+  return householdStore.getState();
+}
+
+export function getTripsSnapshot(): TripsSyncState {
+  return tripsStore.getState();
+}
 
 export const syncInternal = {
   replaceParks(parks: Park[]): void {
     const resolved = parks.length > 0 ? parks : loadSeedCatalog();
-    useCatalogStore.setState({
+    catalogStore.setState({
       parks: resolved,
       parksById: indexParks(resolved),
       isHydrated: true,
@@ -61,29 +85,29 @@ export const syncInternal = {
   },
 
   replaceAuth(authUser: AuthUser | null): void {
-    useHouseholdStore.setState({ authUser, isAuthReady: true });
+    householdStore.setState({ authUser, isAuthReady: true });
   },
 
   replaceHousehold(household: Household): void {
-    useHouseholdStore.setState({ household });
+    householdStore.setState({ household });
   },
 
   replaceTrips(trips: Trip[]): void {
-    useTripsStore.setState(sortAndIndexTrips(trips));
+    tripsStore.setState(sortAndIndexTrips(trips));
   },
 
   resetSyncStores(): void {
     const fallbackParks = loadSeedCatalog();
-    useCatalogStore.setState({
+    catalogStore.setState({
       parks: fallbackParks,
       parksById: indexParks(fallbackParks),
       isHydrated: true,
     });
-    useHouseholdStore.setState({
+    householdStore.setState({
       authUser: null,
       isAuthReady: false,
       household: DEFAULT_HOUSEHOLD,
     });
-    useTripsStore.setState(sortAndIndexTrips([SAMPLE_TRIP]));
+    tripsStore.setState(sortAndIndexTrips([SAMPLE_TRIP]));
   },
 };

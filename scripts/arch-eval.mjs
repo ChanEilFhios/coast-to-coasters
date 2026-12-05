@@ -6,6 +6,10 @@ const SRC_DIR = path.join(ROOT, 'src');
 const MAX_LINES = 300;
 const UI_OVERLAY_ALLOWLIST = new Set(['src/ui/shared/Modal.tsx']);
 const UI_LEAFLET_ALLOWLIST = new Set(['src/ui/map/ParkMap.tsx']);
+const SYNC_INTERNAL_ALLOWLIST = new Set([
+  'src/state/sync/syncStores.ts',
+  'src/state/actions/syncBootstrap.ts',
+]);
 
 function collectTsFiles(dir) {
   if (!fs.existsSync(dir)) return [];
@@ -211,6 +215,17 @@ function main() {
     }
 
     checkEscapeHatches(relPath, content, errors);
+
+    if (!SYNC_INTERNAL_ALLOWLIST.has(relPath)) {
+      const codeLines = stripComments(content).split('\n');
+      codeLines.forEach((line, idx) => {
+        if (/\bsyncInternal\b/.test(line)) {
+          errors.push(
+            `${relPath}:${idx + 1}: syncInternal may only be referenced in syncStores.ts and syncBootstrap.ts`
+          );
+        }
+      });
+    }
 
     const edges = [];
     for (const spec of extractImports(content)) {

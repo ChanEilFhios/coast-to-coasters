@@ -10,9 +10,9 @@ import { useActionStatusStore } from '../../src/state/actions/actionStatusStore'
 import {
   clearActionErrorCommand,
   logCreditCommand,
-  startDataSync,
 } from '../../src/state/actions/domainActions';
-import { syncInternal, useHouseholdStore } from '../../src/state/sync/syncStores';
+import { startDataSync } from '../../src/state/actions/syncBootstrap';
+import { getHouseholdSnapshot, syncInternal } from '../../src/state/sync/syncStores';
 import { useUiStore } from '../../src/state/ui/uiStore';
 
 async function flushMicrotasks(): Promise<void> {
@@ -47,7 +47,7 @@ describe('state/actions & store isolation', () => {
 
     await flushMicrotasks();
 
-    const rides = useHouseholdStore.getState().household.credits[uid]?.['cst_01hk010002']?.rides;
+    const rides = getHouseholdSnapshot().household.credits[uid]?.['cst_01hk010002']?.rides;
     expect(rides).toEqual([{ date: '2026-08-01', time_of_day: 'day' }]);
     expect(useActionStatusStore.getState().lastError).toBeNull();
   });
@@ -119,12 +119,12 @@ describe('state/actions & store isolation', () => {
   });
 
   it('keeps ephemeral UI store toggles isolated from domain stores', () => {
-    const beforeHousehold = useHouseholdStore.getState().household;
+    const beforeHousehold = getHouseholdSnapshot().household;
     useUiStore.getState().toggleAiPanel();
     useUiStore.getState().setMobileExploreMode('list');
 
     expect(useUiStore.getState().aiPanelOpen).toBe(true);
     expect(useUiStore.getState().mobileExploreMode).toBe('list');
-    expect(useHouseholdStore.getState().household).toBe(beforeHousehold);
+    expect(getHouseholdSnapshot().household).toBe(beforeHousehold);
   });
 });

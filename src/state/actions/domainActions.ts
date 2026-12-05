@@ -10,19 +10,7 @@ import type {
   Trip,
 } from '../../domain/types';
 import { getDataTransport } from '../../services/transportRegistry';
-import { syncInternal } from '../sync/syncStores';
 import { runCommand, useActionStatusStore } from './actionStatusStore';
-
-export function startDataSync(): () => void {
-  const transport = getDataTransport();
-  return transport.subscribe({
-    onAuthChange: (user) => syncInternal.replaceAuth(user),
-    onParksSnapshot: (parks) => syncInternal.replaceParks(parks),
-    onHouseholdSnapshot: (household) => syncInternal.replaceHousehold(household),
-    onTripsSnapshot: (trips) => syncInternal.replaceTrips(trips),
-    onError: (message) => useActionStatusStore.getState().setError(message),
-  });
-}
 
 export function logCreditCommand(input: CreditLogInput): void {
   const parsed = CreditLogInputSchema.safeParse(input);

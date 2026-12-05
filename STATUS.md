@@ -13,9 +13,9 @@
   * Added the ratchet / anti-tamper guardrail to `AGENTS.md` and `slice-workflow/SKILL.md`.
   * Added `CreditLogInput`, `CreditMetaUpdateInput`, `PendingApproval`, `SAMPLE_TRIP`, and `loadSeedCatalog()` to `src/domain/`.
   * Built unified `DataTransport` layer (`src/services/dataTransport.ts`, `localStorageTransport.ts`, `firestoreTransport.ts`, `transportRegistry.ts`) validating all snapshots with Zod and seamlessly routing signed-out sessions through `LocalStorageTransport`.
-  * Built strictly partitioned Zustand stores (`src/state/sync/syncStores.ts` read-only mirrors, `src/state/ui/uiStore.ts` ephemeral flags, `src/state/actions/actionStatusStore.ts` & `domainActions.ts` synchronous `void` command coordinators).
+  * Built strictly partitioned Zustand stores (`src/state/sync/syncStores.ts` private stores behind read-only hooks + `syncInternal` guarded by `arch-eval` to `syncBootstrap.ts`, `src/state/ui/uiStore.ts` ephemeral flags, `src/state/actions/actionStatusStore.ts` & `domainActions.ts` synchronous `void` command coordinators).
   * Uninstalled `@reduxjs/toolkit` and `react-redux`; retired legacy `src/store/*`, `src/utils/planningMath.js`, `src/services/*.js`, `LayoutShell.jsx`, `GpsQuickLogBanner.jsx`, `App.jsx`, `main.jsx`, `App.css`, and starter SVGs; wired `<ErrorBoundary>` + `App.tsx` + `main.tsx`.
-  * Verified `npm run gate`: `tsc --noEmit`, `oxlint` (0 warnings/errors on 32 files), `arch-eval` (19 TS/TSX files), `vitest` (7 files / 24 tests passed), `vite build`.
+  * Verified `npm run gate`: `tsc --noEmit`, `oxlint` (0 warnings/errors on 33 files), `arch-eval` (20 TS/TSX files), `vitest` (7 files / 24 tests passed), `vite build`.
 
 ## Preserved Existing Assets
 * **Seed Catalog**: `src/data/initialCatalog.json` (46 parks, 328 embedded coasters — **locked read-only**)

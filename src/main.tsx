@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { ErrorBoundary } from 'react-error-boundary';
 import App from './App';
 import './index.css';
-import { startDataSync } from './state/actions/domainActions';
+import { startDataSync } from './state/actions/syncBootstrap';
 import AppErrorFallback from './ui/shared/AppErrorFallback';
 
 startDataSync();
