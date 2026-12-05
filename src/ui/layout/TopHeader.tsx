@@ -41,7 +41,7 @@ export default function TopHeader({ urlState, onNavigate }: TopHeaderProps) {
         title="Tap to refresh current GPS location"
         className={`min-h-10 rounded-lg px-2.5 py-1.5 flex items-center gap-2 text-xs md:text-sm font-semibold transition-colors cursor-pointer min-w-0 max-w-[55vw] md:max-w-xs ${
           activePark
-            ? 'bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-sm'
+            ? 'bg-blue-700 hover:bg-blue-600 text-white font-bold ring-1 ring-blue-400/40 shadow-sm'
             : 'bg-slate-800/80 hover:bg-slate-800 text-slate-200 border border-slate-700/80'
         }`}
       >

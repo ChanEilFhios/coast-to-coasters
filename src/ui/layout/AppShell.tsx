@@ -82,7 +82,7 @@ export default function AppShell({ urlState, onNavigate }: AppShellProps) {
               aria-pressed={aiPanelOpen}
               className={`min-h-12 w-full rounded-xl flex flex-col items-center justify-center py-2 px-1 transition-colors relative cursor-pointer ${
                 aiPanelOpen
-                  ? 'bg-emerald-600/20 text-emerald-300 ring-1 ring-emerald-500/60 font-bold'
+                  ? 'bg-blue-700/45 text-blue-200 ring-1 ring-blue-500/75 font-bold shadow-sm'
                   : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
               }`}
             >
@@ -128,7 +128,7 @@ export default function AppShell({ urlState, onNavigate }: AppShellProps) {
           </div>
         )}
 
-        <WorkspaceGrid urlState={urlState} onNavigate={onNavigate} />
+        <WorkspaceGrid urlState={urlState} />
       </div>
 
       {/* Folded Mobile Bottom Navigation Bar (< 768px, exactly 4rem / row 2) */}
