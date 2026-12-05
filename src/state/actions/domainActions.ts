@@ -1,12 +1,15 @@
 import {
   CreditLogInputSchema,
   CreditMetaUpdateInputSchema,
+  CreditRemoveInputSchema,
+  HouseholdSettingsPatchSchema,
   TripSchema,
 } from '../../domain/schemas';
 import type {
   CreditLogInput,
   CreditMetaUpdateInput,
-  Household,
+  CreditRemoveInput,
+  HouseholdSettingsPatch,
   Trip,
 } from '../../domain/types';
 import { getDataTransport } from '../../services/transportRegistry';
@@ -26,6 +29,20 @@ export function logCreditCommand(input: CreditLogInput): void {
   );
 }
 
+export function removeCreditRideCommand(input: CreditRemoveInput): void {
+  const parsed = CreditRemoveInputSchema.safeParse(input);
+  if (!parsed.success) {
+    actionStatusInternal.setError(
+      parsed.error.issues[0]?.message ?? 'Invalid coaster undo payload.'
+    );
+    return;
+  }
+
+  runCommand(`credit-remove:${parsed.data.coasterId}:${parsed.data.memberUid}`, () =>
+    getDataTransport().removeCreditRide(parsed.data)
+  );
+}
+
 export function updateCreditMetaCommand(input: CreditMetaUpdateInput): void {
   const parsed = CreditMetaUpdateInputSchema.safeParse(input);
   if (!parsed.success) {
@@ -40,14 +57,22 @@ export function updateCreditMetaCommand(input: CreditMetaUpdateInput): void {
   );
 }
 
-export function updateHouseholdSettingsCommand(partial: Partial<Household>): void {
-  if (!partial || Object.keys(partial).length === 0) {
+export function updateHouseholdSettingsCommand(partial: HouseholdSettingsPatch): void {
+  const parsed = HouseholdSettingsPatchSchema.safeParse(partial);
+  if (!parsed.success) {
+    actionStatusInternal.setError(
+      parsed.error.issues[0]?.message ?? 'Invalid household settings payload.'
+    );
+    return;
+  }
+  const hasChange = Object.values(parsed.data).some((v) => v !== undefined);
+  if (!hasChange) {
     actionStatusInternal.setError('No household changes supplied.');
     return;
   }
 
   runCommand('household:settings', () =>
-    getDataTransport().updateHouseholdSettings(partial)
+    getDataTransport().updateHouseholdSettings(parsed.data)
   );
 }
 

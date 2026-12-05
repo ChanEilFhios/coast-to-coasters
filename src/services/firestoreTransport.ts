@@ -1,21 +1,17 @@
-import { initializeApp } from 'firebase/app';
 import {
   GoogleAuthProvider,
-  getAuth,
   onAuthStateChanged,
   signInWithPopup,
   signOut as firebaseSignOut,
   type Auth,
 } from 'firebase/auth';
 import {
+  arrayRemove,
   arrayUnion,
   collection,
   deleteDoc,
   doc,
-  initializeFirestore,
   onSnapshot,
-  persistentLocalCache,
-  persistentMultipleTabManager,
   query,
   setDoc,
   where,
@@ -27,11 +23,13 @@ import { DEFAULT_HOUSEHOLD, HouseholdSchema, ParkSchema, TripSchema } from '../d
 import type {
   CreditLogInput,
   CreditMetaUpdateInput,
-  Household,
+  CreditRemoveInput,
+  HouseholdSettingsPatch,
   Park,
   Trip,
 } from '../domain/types';
 import type { DataTransport, DataTransportCallbacks } from './dataTransport';
+import { getOrInitFirebase } from './firebaseApp';
 import { createLocalStorageTransport } from './localStorageTransport';
 
 function requestDurableStorage(): void {
@@ -58,13 +56,9 @@ export function createFirestoreTransport(): DataTransport {
   let db: Firestore | null = null;
 
   if (isConfigured) {
-    const app = initializeApp(firebaseConfig);
-    auth = getAuth(app);
-    db = initializeFirestore(app, {
-      localCache: persistentLocalCache({
-        tabManager: persistentMultipleTabManager(),
-      }),
-    });
+    const handles = getOrInitFirebase(firebaseConfig);
+    auth = handles.auth;
+    db = handles.db;
   }
 
   function hasLiveSession(): boolean {
@@ -206,6 +200,16 @@ export function createFirestoreTransport(): DataTransport {
       await setDoc(householdRef, { credits: creditsPatch }, { merge: true });
     },
 
+    async removeCreditRide(input: CreditRemoveInput) {
+      if (!hasLiveSession() || !db) return localFallback.removeCreditRide(input);
+      const rideEntry = { date: input.date, time_of_day: input.timeOfDay };
+      await setDoc(
+        doc(db, 'households', householdId),
+        { credits: { [input.memberUid]: { [input.coasterId]: { rides: arrayRemove(rideEntry) } } } },
+        { merge: true }
+      );
+    },
+
     async updateCreditMeta(input: CreditMetaUpdateInput) {
       if (!hasLiveSession() || !db) return localFallback.updateCreditMeta(input);
       const householdRef = doc(db, 'households', householdId);
@@ -221,7 +225,7 @@ export function createFirestoreTransport(): DataTransport {
       }
     },
 
-    async updateHouseholdSettings(partial: Partial<Household>) {
+    async updateHouseholdSettings(partial: HouseholdSettingsPatch) {
       if (!hasLiveSession() || !db) return localFallback.updateHouseholdSettings(partial);
       if (typeof partial.gemini_api_key === 'string') {
         await localFallback.updateHouseholdSettings({ gemini_api_key: partial.gemini_api_key });

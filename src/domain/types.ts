@@ -223,6 +223,22 @@ export interface CreditMetaUpdateInput {
   notes?: string;
 }
 
+export interface CreditRemoveInput {
+  coasterId: string;
+  memberUid: string;
+  date: string;
+  timeOfDay: TimeOfDay;
+}
+
+export interface HouseholdSettingsPatch {
+  name?: string;
+  gemini_api_key?: string;
+  members?: HouseholdMember[];
+  home_base?: HomeBase;
+  active_season_passes?: SeasonPass[];
+  preferences?: Partial<HouseholdPreferences>;
+}
+
 export interface PendingApproval {
   id: string;
   patch_type: 'catalog_update' | 'bulk_credit_backfill';

@@ -188,4 +188,45 @@ describe('services/localStorageTransport', () => {
     await transport.updateHouseholdSettings({ gemini_api_key: '' });
     expect(storage.getItem('c2c_gemini_api_key')).toBeNull();
   });
+
+  it('removes a single matching ride via removeCreditRide while preserving other rides', async () => {
+    const storage = createMemoryStorage();
+    const transport = createLocalStorageTransport(storage);
+    let latestHousehold: Household = DEFAULT_HOUSEHOLD;
+
+    const unsub = transport.subscribe({
+      onAuthChange: () => {},
+      onParksSnapshot: () => {},
+      onHouseholdSnapshot: (h) => {
+        latestHousehold = h;
+      },
+      onTripsSnapshot: () => {},
+    });
+
+    const uid = DEFAULT_HOUSEHOLD.members[0]?.uid ?? 'usr_01hk000001';
+    await transport.logCredit({
+      coasterId: 'cst_01hk010001',
+      memberUids: [uid],
+      date: '2026-07-01',
+      timeOfDay: 'day',
+    });
+    await transport.logCredit({
+      coasterId: 'cst_01hk010001',
+      memberUids: [uid],
+      date: '2026-07-01',
+      timeOfDay: 'night',
+    });
+
+    await transport.removeCreditRide({
+      coasterId: 'cst_01hk010001',
+      memberUid: uid,
+      date: '2026-07-01',
+      timeOfDay: 'day',
+    });
+
+    expect(latestHousehold.credits[uid]?.['cst_01hk010001']?.rides).toEqual([
+      { date: '2026-07-01', time_of_day: 'night' },
+    ]);
+    unsub();
+  });
 });

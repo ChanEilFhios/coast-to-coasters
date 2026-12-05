@@ -101,6 +101,7 @@ function extractClassNameBlocks(codeOnly) {
     } else if (ch === '{') {
       const start = idx;
       let depth = 1;
+      let quote = null;
       idx += 1;
       while (idx < codeOnly.length && depth > 0) {
         const cur = codeOnly[idx];
@@ -108,8 +109,15 @@ function extractClassNameBlocks(codeOnly) {
           idx += 2;
           continue;
         }
-        if (cur === '{') depth += 1;
-        else if (cur === '}') depth -= 1;
+        if (quote) {
+          if (cur === quote) quote = null;
+        } else if (cur === '"' || cur === "'" || cur === '`') {
+          quote = cur;
+        } else if (cur === '{') {
+          depth += 1;
+        } else if (cur === '}') {
+          depth -= 1;
+        }
         idx += 1;
       }
       blocks.push({ line: lineNumberAt(codeOnly, start), text: codeOnly.slice(start, idx) });
@@ -146,6 +154,7 @@ const LAYER_FORBIDDEN_TARGETS = {
   'state/ui': new Set(['state/sync', 'state/actions', 'services', 'ui', 'entry']),
   'state/actions': new Set(['ui', 'entry']),
   ui: new Set(['services', 'entry']),
+  entry: new Set(['services']),
 };
 
 const LAYER_FORBIDDEN_PACKAGES = {
@@ -155,6 +164,7 @@ const LAYER_FORBIDDEN_PACKAGES = {
   'state/ui': ['react', 'react-dom', 'firebase', '@google/genai', 'leaflet'],
   'state/actions': ['react', 'react-dom', 'firebase', '@google/genai', 'leaflet'],
   ui: ['firebase', '@google/genai'],
+  entry: ['firebase', '@google/genai', 'leaflet'],
 };
 
 function checkLayerImports(relPath, layer, spec, resolvedRel, errors) {

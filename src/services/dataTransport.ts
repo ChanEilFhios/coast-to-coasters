@@ -2,7 +2,9 @@ import type {
   AuthUser,
   CreditLogInput,
   CreditMetaUpdateInput,
+  CreditRemoveInput,
   Household,
+  HouseholdSettingsPatch,
   Park,
   Trip,
 } from '../domain/types';
@@ -25,8 +27,9 @@ export interface DataTransport {
   readonly mode: 'firestore' | 'local';
   subscribe(callbacks: DataTransportCallbacks): () => void;
   logCredit(input: CreditLogInput): Promise<void>;
+  removeCreditRide(input: CreditRemoveInput): Promise<void>;
   updateCreditMeta(input: CreditMetaUpdateInput): Promise<void>;
-  updateHouseholdSettings(partial: Partial<Household>): Promise<void>;
+  updateHouseholdSettings(partial: HouseholdSettingsPatch): Promise<void>;
   saveTrip(trip: Trip): Promise<Trip>;
   deleteTrip(tripId: string): Promise<void>;
   signInWithGoogle(): Promise<AuthUser | null>;

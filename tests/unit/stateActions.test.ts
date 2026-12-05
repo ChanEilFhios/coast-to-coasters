@@ -13,6 +13,8 @@ import {
 import {
   clearActionErrorCommand,
   logCreditCommand,
+  removeCreditRideCommand,
+  updateHouseholdSettingsCommand,
 } from '../../src/state/actions/domainActions';
 import { startDataSync } from '../../src/state/actions/syncBootstrap';
 import { getHouseholdSnapshot, syncInternal } from '../../src/state/sync/syncStores';
@@ -129,5 +131,34 @@ describe('state/actions & store isolation', () => {
     expect(useUiStore.getState().aiPanelOpen).toBe(true);
     expect(useUiStore.getState().mobileExploreMode).toBe('list');
     expect(getHouseholdSnapshot().household).toBe(beforeHousehold);
+  });
+
+  it('undoes a logged ride via removeCreditRideCommand and validates settings patches synchronously', async () => {
+    const uid = DEFAULT_HOUSEHOLD.members[0]?.uid ?? 'usr_01hk000001';
+    logCreditCommand({
+      coasterId: 'cst_01hk010004',
+      memberUids: [uid],
+      date: '2026-08-05',
+      timeOfDay: 'night',
+    });
+    await flushMicrotasks();
+
+    expect(getHouseholdSnapshot().household.credits[uid]?.['cst_01hk010004']?.rides).toHaveLength(1);
+
+    removeCreditRideCommand({
+      coasterId: 'cst_01hk010004',
+      memberUid: uid,
+      date: '2026-08-05',
+      timeOfDay: 'night',
+    });
+    await flushMicrotasks();
+
+    expect(getHouseholdSnapshot().household.credits[uid]?.['cst_01hk010004']?.rides).toEqual([]);
+
+    updateHouseholdSettingsCommand({
+      preferences: { max_drive_hours_park_day: -2 },
+    });
+    expect(getActionStatusSnapshot().lastError).toBeTruthy();
+    expect(getHouseholdSnapshot().household.preferences.max_drive_hours_park_day).toBe(4.5);
   });
 });

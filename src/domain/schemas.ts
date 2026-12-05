@@ -179,6 +179,30 @@ export const CreditMetaUpdateInputSchema = z.object({
   notes: z.string().optional(),
 });
 
+export const CreditRemoveInputSchema = z.object({
+  coasterId: z.string().min(1),
+  memberUid: z.string().min(1),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  timeOfDay: z.enum(['day', 'night']),
+});
+
+export const HouseholdSettingsPatchSchema = z
+  .object({
+    name: z.string().min(1).optional(),
+    gemini_api_key: z.string().optional(),
+    members: z.array(HouseholdMemberSchema).min(1).optional(),
+    home_base: z
+      .object({
+        city: z.string().min(1),
+        state: z.string().min(1),
+        coordinates: CoordinatesSchema,
+      })
+      .optional(),
+    active_season_passes: z.array(SeasonPassSchema).optional(),
+    preferences: HouseholdPreferencesSchema.partial().optional(),
+  })
+  .strict();
+
 export const DEFAULT_HOUSEHOLD: Household = {
   id: 'hsh_01hk000001',
   name: 'Brien Household',

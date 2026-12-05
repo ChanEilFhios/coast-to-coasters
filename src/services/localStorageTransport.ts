@@ -5,7 +5,9 @@ import type {
   AuthUser,
   CreditLogInput,
   CreditMetaUpdateInput,
+  CreditRemoveInput,
   Household,
+  HouseholdSettingsPatch,
   Trip,
 } from '../domain/types';
 import type { DataTransport, DataTransportCallbacks, StorageLike } from './dataTransport';
@@ -139,6 +141,21 @@ export function createLocalStorageTransport(customStorage?: StorageLike): DataTr
       notifyHousehold({ ...currentHousehold, credits: nextCredits });
     },
 
+    async removeCreditRide(input: CreditRemoveInput) {
+      const nextCredits = structuredClone(currentHousehold.credits);
+      const memberMap = nextCredits[input.memberUid];
+      const existing = memberMap?.[input.coasterId];
+      if (!memberMap || !existing) return;
+
+      memberMap[input.coasterId] = {
+        ...existing,
+        rides: existing.rides.filter(
+          (r) => !(r.date === input.date && r.time_of_day === input.timeOfDay)
+        ),
+      };
+      notifyHousehold({ ...currentHousehold, credits: nextCredits });
+    },
+
     async updateCreditMeta(input: CreditMetaUpdateInput) {
       const nextCredits = structuredClone(currentHousehold.credits);
       const memberMap = nextCredits[input.memberUid] ?? {};
@@ -158,7 +175,7 @@ export function createLocalStorageTransport(customStorage?: StorageLike): DataTr
       notifyHousehold({ ...currentHousehold, credits: nextCredits });
     },
 
-    async updateHouseholdSettings(partial: Partial<Household>) {
+    async updateHouseholdSettings(partial: HouseholdSettingsPatch) {
       const merged: Household = {
         ...currentHousehold,
         ...partial,
