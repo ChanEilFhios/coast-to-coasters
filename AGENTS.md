@@ -2,6 +2,7 @@
 
 ## 1. Workflow & Cadence
 - Build one micro-slice at a time per [docs/SPEC.md](docs/SPEC.md) and [docs/ARCHITECTURE_AND_PLAN.md](docs/ARCHITECTURE_AND_PLAN.md).
+- Start every fresh conversation working on UI slices by launching Vite (`npm run dev -- --port 5173 --strictPort`) and verifying Chrome DevTools (`9222`) per `.agents/skills/slice-workflow/SKILL.md`.
 - Update `STATUS.md` after every completed slice and make atomic Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`).
 
 ## 2. Stack & Strict Unidirectional Layering
