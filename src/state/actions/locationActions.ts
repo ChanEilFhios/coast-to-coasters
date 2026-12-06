@@ -9,16 +9,17 @@ import { useUiStore } from '../ui/uiStore';
 import { runCommand } from './actionStatusStore';
 
 export function refreshLocationCommand(forceFresh: boolean): void {
-  const currentLabel = useUiStore.getState().currentLocationLabel;
-  useUiStore.getState().setLocationStatus(currentLabel, true);
-
   runCommand('gps:locate', async () => {
+    const initialUi = useUiStore.getState();
+    initialUi.setLocationStatus(initialUi.currentLocationLabel, true);
+
     try {
       const { reading, denied } = await getCurrentCoordinates(forceFresh);
       const ui = useUiStore.getState();
 
       if (denied) {
         ui.setGpsPermissionState('denied');
+        ui.setLocationStatus(ui.currentLocationLabel, false);
         return;
       }
 
@@ -28,10 +29,13 @@ export function refreshLocationCommand(forceFresh: boolean): void {
       const parks = getCatalogSnapshot().parks;
       const geo = detectActiveGeofences(reading.coords, parks, reading.accuracyMeters);
       ui.setGeofenceState(geo.activeParkGeofenceId, geo.nearbyCoasterId);
+      // Clear spinner immediately once GPS fix lands so slow Nominatim HTTP never stalls the pill
+      ui.setLocationStatus(ui.currentLocationLabel, false);
 
       const cityState = await reverseGeocodeCityState(reading.coords);
       if (cityState) {
-        ui.setLocationStatus(cityState, false);
+        const latestUi = useUiStore.getState();
+        latestUi.setLocationStatus(cityState, latestUi.isLocating);
       }
     } finally {
       const ui = useUiStore.getState();

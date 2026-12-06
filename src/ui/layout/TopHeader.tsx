@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { Award, MapPin, Settings, ShieldAlert } from 'lucide-react';
 import { computeCreditStats } from '../../domain/pacingMath';
 import type { UrlState } from '../../domain/types';
@@ -27,7 +28,10 @@ export default function TopHeader({ urlState, onNavigate }: TopHeaderProps) {
     household.members.find((m) => m.uid === authUser?.uid) ?? household.members[0];
   const displayName = currentMember?.displayName ?? authUser?.displayName ?? 'Guest';
 
-  const creditStats = computeCreditStats(parks, household);
+  const creditStats = useMemo(
+    () => computeCreditStats(parks, household),
+    [parks, household]
+  );
   const userCreditCount = currentMember
     ? (creditStats.memberCounts[currentMember.uid] ?? 0)
     : 0;
@@ -72,18 +76,26 @@ export default function TopHeader({ urlState, onNavigate }: TopHeaderProps) {
         </button>
 
         {pendingApprovals.length > 0 && (
-          <button
-            type="button"
-            onClick={() => {
-              setAiPanelOpen(true);
-              onNavigate({ route: 'ai' });
-            }}
-            title={`${pendingApprovals.length} pending AI approval(s)`}
-            className="min-h-10 px-2.5 py-1 bg-rose-600 hover:bg-rose-500 text-white rounded-lg flex items-center gap-1.5 text-xs md:text-sm font-bold shadow-sm cursor-pointer"
-          >
-            <ShieldAlert className="w-4 h-4 shrink-0" />
-            <span>{pendingApprovals.length} Pending</span>
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={() => setAiPanelOpen(true)}
+              title={`${pendingApprovals.length} pending AI approval(s)`}
+              className="hidden md:flex min-h-10 px-2.5 py-1 bg-rose-600 hover:bg-rose-500 text-white rounded-lg items-center gap-1.5 text-xs md:text-sm font-bold shadow-sm cursor-pointer"
+            >
+              <ShieldAlert className="w-4 h-4 shrink-0" />
+              <span>{pendingApprovals.length} Pending</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate({ route: 'ai' })}
+              title={`${pendingApprovals.length} pending AI approval(s)`}
+              className="md:hidden min-h-10 px-2.5 py-1 bg-rose-600 hover:bg-rose-500 text-white rounded-lg flex items-center gap-1.5 text-xs font-bold shadow-sm cursor-pointer"
+            >
+              <ShieldAlert className="w-4 h-4 shrink-0" />
+              <span>{pendingApprovals.length} Pending</span>
+            </button>
+          </>
         )}
 
         <button

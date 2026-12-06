@@ -24,6 +24,7 @@
   * Built 3-breakpoint CSS Grid shell (`AppShell.tsx`, `TopHeader.tsx`, `GpsPermissionBanner.tsx`, `WorkspaceGrid.tsx`) with desktop/unfolded 3-pillar + AI toggle rail, mobile bottom 4-tab bar + top-right Settings, and location pill.
   * Verified `npm run gate`: `tsc --noEmit`, `oxlint` (0 warnings/errors on 42 files), `arch-eval` (28 TS/TSX files), `vitest` (8 files / 29 tests passed), `vite build`.
   * Verified live Chrome DevTools UAT across `1440x900` (2-pane → 3-pane AI toggle), `840x700` (2-column Fold split), and `390x844` (bottom nav pinned, hash routing `#/trips`, `#/log`, `#/ai`, `#/settings`, `#/explore`) with `0` console errors and `0` horizontal overflow.
+  * Slice 1A visual & hardening pass (`#1–#4`): added cobalt-blue slide-animated `DockedAiDrawer`, removed redundant canvas buttons, added 4s `AbortSignal.timeout` + immediate spinner clear on GPS, added `useMemo`, fixed mobile map row min-height (`minmax(16rem,55dvh)`), and enabled seamless folded `#/ai` → unfolded `840x700` continuity.
 
 ## Pending Decisions Noted for Upcoming Slices
 * **Slice 2B Auth / Member Model (Brendan's Choice — Option B)**: Gate credit/trip writes behind real Google sign-in; show strictly signed-in real household members with multi-select user checkboxes/chips (no placeholder members and no "Log Both" button).

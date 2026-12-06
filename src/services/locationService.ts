@@ -85,7 +85,8 @@ export function getCurrentCoordinates(
 export async function reverseGeocodeCityState(coords: Coordinates): Promise<string | null> {
   try {
     const res = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${coords.latitude}&lon=${coords.longitude}&zoom=10`
+      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${coords.latitude}&lon=${coords.longitude}&zoom=10`,
+      { signal: AbortSignal.timeout(4000) }
     );
     if (!res.ok) return null;
     return parseNominatimCityState(await res.json());

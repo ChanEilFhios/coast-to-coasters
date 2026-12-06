@@ -16,7 +16,7 @@ export default function DockedAiDrawer({ open, onClose }: DockedAiDrawerProps) {
       }`}
     >
       <div
-        className={`w-full h-full min-w-0 flex flex-col transition-all duration-200 ease-out ${
+        className={`w-full min-w-[18rem] lg:w-[22rem] h-full flex flex-col transition-all duration-200 ease-out ${
           open
             ? 'opacity-100 translate-x-0'
             : 'opacity-0 translate-x-4 pointer-events-none'

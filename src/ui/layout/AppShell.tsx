@@ -31,9 +31,22 @@ interface AppShellProps {
 
 export default function AppShell({ urlState, onNavigate }: AppShellProps) {
   const aiPanelOpen = useUiStore((s) => s.aiPanelOpen);
-  const toggleAiPanel = useUiStore((s) => s.toggleAiPanel);
+  const setAiPanelOpen = useUiStore((s) => s.setAiPanelOpen);
   const pendingApprovals = useUiStore((s) => s.pendingApprovals);
   const lastError = useActionStatus((s) => s.lastError);
+
+  const effectiveAiOpen = aiPanelOpen || urlState.route === 'ai';
+
+  const handleToggleRailAi = () => {
+    if (effectiveAiOpen) {
+      setAiPanelOpen(false);
+      if (urlState.route === 'ai') {
+        onNavigate({ route: 'explore' });
+      }
+      return;
+    }
+    setAiPanelOpen(true);
+  };
 
   return (
     <div className="h-dvh w-full grid grid-cols-1 grid-rows-[minmax(0,1fr)_4rem] md:grid-cols-[5rem_minmax(0,1fr)] md:grid-rows-1 bg-slate-950 text-slate-100 overflow-hidden">
@@ -77,11 +90,11 @@ export default function AppShell({ urlState, onNavigate }: AppShellProps) {
 
             <button
               type="button"
-              onClick={toggleAiPanel}
+              onClick={handleToggleRailAi}
               title="Toggle Docked AI Co-Planner"
-              aria-pressed={aiPanelOpen}
+              aria-pressed={effectiveAiOpen}
               className={`min-h-12 w-full rounded-xl flex flex-col items-center justify-center py-2 px-1 transition-colors relative cursor-pointer ${
-                aiPanelOpen
+                effectiveAiOpen
                   ? 'bg-blue-700/45 text-blue-200 ring-1 ring-blue-500/75 font-bold shadow-sm'
                   : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
               }`}
@@ -128,7 +141,7 @@ export default function AppShell({ urlState, onNavigate }: AppShellProps) {
           </div>
         )}
 
-        <WorkspaceGrid urlState={urlState} />
+        <WorkspaceGrid urlState={urlState} onNavigate={onNavigate} />
       </div>
 
       {/* Folded Mobile Bottom Navigation Bar (< 768px, exactly 4rem / row 2) */}
