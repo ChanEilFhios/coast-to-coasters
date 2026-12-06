@@ -38,6 +38,8 @@
 
 ## Pending Decisions Noted for Upcoming Slices
 * **Slice 2B Auth / Member Model (Brendan's Choice — Option B)**: Gate credit/trip writes behind real Google sign-in; show strictly signed-in real household members with multi-select user checkboxes/chips (no placeholder members and no "Log Both" button).
+* **Slice 2B One-Time Parks Seeding & Live Master Catalog**: `src/data/initialCatalog.json` (46 parks) is strictly a one-time initial seed into Firebase `/parks` (plus read-only signed-out local demo fallback). Wait for a server-confirmed empty `/parks` collection (`!fromCache`) before atomic batch seeding once; afterward Firebase is the sole master catalog and updates to one park document never touch or replace any other park. Deferred until Slice 2B so seeding can be tested live against Firebase.
+* **Slice 2B Separated Per-Member Cloud Records**: Keep one shared household settings document (`home_base`, `active_season_passes`, `preferences`, `gemini_api_key`) and split each real signed-in household member's profile and ride log (`displayName`, `email`, `credits`) into its own document under `/households/{householdId}/members/{memberUid}` with matching `firestore.rules` allowing both verified household emails read/write access (preserving one-phone His-and-Hers logging while eliminating cross-phone write collisions). Deferred until Slice 2B alongside Google Sign-In.
 * **Slice 4A Folded-Mobile AI Context UX**: Full-screen `#/ai` hides the active park/trip context on `< 768px`; evaluate adding an explicit context pill at the top of `#/ai` vs a collapsible bottom mini-chat overlay once real AI prompts and Strategy/Trip panes exist.
 
 ## Preserved Existing Assets

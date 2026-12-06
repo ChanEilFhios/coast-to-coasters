@@ -100,6 +100,8 @@ tsc --noEmit && oxlint && node scripts/arch-eval.mjs && vitest run && vite build
 | **5** | Shared History & Memory View (`Log`: His-and-Hers totals, visited parks, global ride/note search, `Credit Gaps` / `Notes` / `Never Again` / `Unridden Anchors`, fast backfill) | UAT browsing, gap checking, note review, and bulk park backfill |
 | **6** | Offline PWA (`vite-plugin-pwa`), graceful offline map fallback, `knip` dead-code cleanup, final field polish | Offline reload verification & full gate pass |
 
+> **Slice 2B Firebase Data-Model Decisions**: (1) `src/data/initialCatalog.json` is strictly a one-time initial seed into Firestore `/parks` (triggered only on a server-confirmed `!fromCache` empty collection via an atomic batch) and read-only signed-out local demo fallback; afterward, Firestore `/parks/{parkId}` is the sole live catalog updated strictly per-park in situ. (2) Keep one shared household settings document (`/households/{householdId}`) and isolate each real member's profile and ride credits into `/households/{householdId}/members/{memberUid}` with matching `firestore.rules` allowing both verified household emails read/write access.
+
 ---
 
 ## 6. Legacy Code Retirement Schedule
