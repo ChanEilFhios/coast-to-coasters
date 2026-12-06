@@ -11,15 +11,15 @@ const SYNC_INTERNAL_ALLOWLIST = new Set([
   'src/state/actions/syncBootstrap.ts',
 ]);
 
-function collectTsFiles(dir) {
+function collectFiles(dir, extRe) {
   if (!fs.existsSync(dir)) return [];
   const results = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       if (entry.name === 'node_modules' || entry.name === 'dist') continue;
-      results.push(...collectTsFiles(full));
-    } else if (entry.isFile() && /\.(ts|tsx)$/.test(entry.name) && !entry.name.endsWith('.d.ts')) {
+      results.push(...collectFiles(full, extRe));
+    } else if (entry.isFile() && extRe.test(entry.name) && !entry.name.endsWith('.d.ts')) {
       results.push(full);
     }
   }
@@ -222,6 +222,12 @@ function checkLayerGlobals(relPath, layer, codeOnly, errors) {
       if (/\.then\s*\(/.test(line)) errors.push(`${relPath}:${ln}: ui/ cannot chain .then() promises`);
       if (/\basync\b/.test(line) || /\bawait\b/.test(line)) errors.push(`${relPath}:${ln}: ui/ must stay synchronous`);
       if (/\b(localStorage|sessionStorage)\b/.test(line)) errors.push(`${relPath}:${ln}: ui/ cannot access Web Storage`);
+      if (/\.(innerHTML|outerHTML|insertAdjacentHTML)\b|\bdangerouslySetInnerHTML\b/.test(line)) {
+        errors.push(`${relPath}:${ln}: raw HTML injection sink banned in ui/ (use safe DOM nodes/React)`);
+      }
+      if (relPath.startsWith('src/ui/map/') && /\.bind(?:Popup|Tooltip)\s*\(\s*['"`]/.test(line)) {
+        errors.push(`${relPath}:${ln}: Leaflet bindPopup/bindTooltip must use a DOM element builder, not a raw string`);
+      }
       if (/z-\[/.test(line)) errors.push(`${relPath}:${ln}: arbitrary z-[...] banned (use z-10/z-20/z-30)`);
       if (/!important/.test(line)) errors.push(`${relPath}:${ln}: !important banned`);
       if (/\bpb-20\b/.test(line)) errors.push(`${relPath}:${ln}: pb-20 spacing hack banned (use CSS Grid)`);
@@ -265,7 +271,8 @@ function detectCycles(graph, errors) {
 }
 
 function main() {
-  const files = collectTsFiles(SRC_DIR);
+  const files = collectFiles(SRC_DIR, /\.(ts|tsx)$/);
+  const cssFiles = collectFiles(SRC_DIR, /\.css$/);
   const errors = [];
   const graph = new Map();
 
@@ -296,6 +303,18 @@ function main() {
   }
 
   detectCycles(graph, errors);
+
+  for (const absCssPath of cssFiles) {
+    const relCssPath = toRel(absCssPath);
+    const cssCodeOnly = stripComments(fs.readFileSync(absCssPath, 'utf8'));
+    cssCodeOnly.split('\n').forEach((line, idx) => {
+      const ln = idx + 1;
+      if (/!important/.test(line)) errors.push(`${relCssPath}:${ln}: !important banned in CSS`);
+      if (/\bposition\s*:\s*fixed\b/.test(line)) {
+        errors.push(`${relCssPath}:${ln}: position: fixed banned in CSS`);
+      }
+    });
+  }
 
   if (errors.length > 0) {
     console.error(`arch-eval failed with ${errors.length} violation(s):`);

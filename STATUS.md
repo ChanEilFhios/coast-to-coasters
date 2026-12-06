@@ -1,7 +1,7 @@
 # Project Status Tracker (`STATUS.md`)
 
-**Current Phase**: `Slice 1A Complete — 3-Breakpoint CSS Grid Shell, Navigation, URL Routing & GPS Pill`  
-**Last Updated**: 2026-12-05
+**Current Phase**: `Slice 1B Complete — Bare Interactive Park Map (Explore v1)`  
+**Last Updated**: 2026-12-06
 
 ---
 
@@ -25,9 +25,16 @@
   * Verified `npm run gate`: `tsc --noEmit`, `oxlint` (0 warnings/errors on 42 files), `arch-eval` (28 TS/TSX files), `vitest` (8 files / 29 tests passed), `vite build`.
   * Verified live Chrome DevTools UAT across `1440x900` (2-pane → 3-pane AI toggle), `840x700` (2-column Fold split), and `390x844` (bottom nav pinned, hash routing `#/trips`, `#/log`, `#/ai`, `#/settings`, `#/explore`) with `0` console errors and `0` horizontal overflow.
   * Slice 1A visual & hardening pass (`#1–#4`): added cobalt-blue slide-animated `DockedAiDrawer`, removed redundant canvas buttons, added 4s `AbortSignal.timeout` + immediate spinner clear on GPS, added `useMemo`, fixed mobile map row min-height (`minmax(16rem,55dvh)`), and enabled seamless folded `#/ai` → unfolded `840x700` continuity.
+* **Slice 1B**:
+  * Installed `leaflet` + `@types/leaflet` and created `.agents/skills/leaflet-map-patterns/SKILL.md`.
+  * Built `src/domain/parkColors.ts` (dark-tile high-contrast chain palette, legend builder, operating coaster count) + `tests/unit/parkColors.test.ts`.
+  * Built isolated `<ParkMap />` adapter (`src/ui/map/ParkMap.tsx` + `src/ui/map/mapDom.ts`) wrapped in Tailwind `isolate` with `ResizeObserver`, `L.circleMarker` rendering for Home Base + all 46 parks, safe DOM-built popups/tooltips (`textContent`), offline tile badge fallback, Reset View control, and URL `?park=<slug>` sync in `WorkspaceGrid.tsx`.
+  * Hardened after fresh-context code audit: switched `bindTooltip` to safe DOM spans, split `homeLayer` from `parkLayer` so GPS updates preserve active park selection, closed popups cleanly on unknown `?park=` slugs, and ratcheted `scripts/arch-eval.mjs` to ban raw HTML sinks, string Leaflet overlays, and `.css` `!important` / `position: fixed`.
+  * Verified `npm run gate` (`tsc --noEmit`, `oxlint` 0 warnings/errors on 47 files, `arch-eval` on 32 TS/TSX files + CSS, `vitest` 9 files / 33 tests passed, `vite build`) and live 3-viewport Chrome DevTools UAT (`1440x900`, `840x700`, `390x844`: 46/46 pins, 20/20 CartoDB tiles, `Kings Island` popup + hash sync, AI drawer CSS Grid resize, `0` console errors/warnings).
 
 ## Pending Decisions Noted for Upcoming Slices
 * **Slice 2B Auth / Member Model (Brendan's Choice — Option B)**: Gate credit/trip writes behind real Google sign-in; show strictly signed-in real household members with multi-select user checkboxes/chips (no placeholder members and no "Log Both" button).
+* **Slice 4A Folded-Mobile AI Context UX**: Full-screen `#/ai` hides the active park/trip context on `< 768px`; evaluate adding an explicit context pill at the top of `#/ai` vs a collapsible bottom mini-chat overlay once real AI prompts and Strategy/Trip panes exist.
 
 ## Preserved Existing Assets
 * **Seed Catalog**: `src/data/initialCatalog.json` (46 parks, 328 embedded coasters — **locked read-only**)
@@ -39,4 +46,4 @@
 * **Architecture & Slice Plan**: [docs/ARCHITECTURE_AND_PLAN.md](file:///home/bobrien/projects/coast-to-coasters/docs/ARCHITECTURE_AND_PLAN.md)
 
 ## Next Action
-* Execute **Slice 1B** (install `leaflet`, create `.agents/skills/leaflet-map-patterns/SKILL.md`, build isolated `<ParkMap />` with `isolate` wrapper + `ResizeObserver`, and render all 46 chain-colored park pins centered on Mason, OH).
+* Execute **Slice 1C** (unified park + coaster search, filter pills for `Chain` / `Max Drive` / `Visit Length`, `Color By` switcher, mobile `Map | List` toggle, and sister-park distance highlights).
