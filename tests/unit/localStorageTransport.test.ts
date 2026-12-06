@@ -178,12 +178,16 @@ describe('services/localStorageTransport', () => {
     unsub();
   });
 
-  it('persists and cleanly removes Gemini API key when cleared', async () => {
+  it('persists and cleanly removes Gemini API key in a single key without duplicating inside household JSON', async () => {
     const storage = createMemoryStorage();
     const transport = createLocalStorageTransport(storage);
 
     await transport.updateHouseholdSettings({ gemini_api_key: 'AIzaTestKey123' });
     expect(storage.getItem('c2c_gemini_api_key')).toBe('AIzaTestKey123');
+    const rawBlob = JSON.parse(storage.getItem('c2c_household_doc') ?? '{}') as {
+      gemini_api_key?: string;
+    };
+    expect(rawBlob.gemini_api_key).toBe('');
 
     await transport.updateHouseholdSettings({ gemini_api_key: '' });
     expect(storage.getItem('c2c_gemini_api_key')).toBeNull();

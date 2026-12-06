@@ -3,11 +3,13 @@ import { create } from 'zustand';
 export interface ActionStatusState {
   readonly pendingKeys: Record<string, boolean>;
   readonly lastError: string | null;
+  readonly lastErrorKey: string | null;
 }
 
 const actionStatusStore = create<ActionStatusState>(() => ({
   pendingKeys: {},
   lastError: null,
+  lastErrorKey: null,
 }));
 
 export function useActionStatus<T>(selector: (state: ActionStatusState) => T): T {
@@ -19,14 +21,14 @@ export function getActionStatusSnapshot(): ActionStatusState {
 }
 
 export const actionStatusInternal = {
-  setError(message: string | null): void {
-    actionStatusStore.setState({ lastError: message });
+  setError(message: string | null, key: string | null = null): void {
+    actionStatusStore.setState({ lastError: message, lastErrorKey: message ? key : null });
   },
   clearError(): void {
-    actionStatusStore.setState({ lastError: null });
+    actionStatusStore.setState({ lastError: null, lastErrorKey: null });
   },
   reset(): void {
-    actionStatusStore.setState({ pendingKeys: {}, lastError: null });
+    actionStatusStore.setState({ pendingKeys: {}, lastError: null, lastErrorKey: null });
   },
 };
 
@@ -35,14 +37,15 @@ export function runCommand(key: string, task: () => Promise<void>): void {
   if (current.pendingKeys[key]) return;
 
   actionStatusStore.setState((s) => ({
-    lastError: null,
+    lastError: s.lastErrorKey === key ? null : s.lastError,
+    lastErrorKey: s.lastErrorKey === key ? null : s.lastErrorKey,
     pendingKeys: { ...s.pendingKeys, [key]: true },
   }));
 
   void task()
     .catch((err: unknown) => {
       const message = err instanceof Error ? err.message : 'Unexpected command failure.';
-      actionStatusStore.setState({ lastError: message });
+      actionStatusStore.setState({ lastError: message, lastErrorKey: key });
     })
     .finally(() => {
       actionStatusStore.setState((s) => {

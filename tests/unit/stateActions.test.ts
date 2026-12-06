@@ -203,4 +203,58 @@ describe('state/actions & store isolation', () => {
     expect(getActionStatusSnapshot().lastError).toBeTruthy();
     expect(getHouseholdSnapshot().household.preferences.max_drive_hours_park_day).toBe(4.5);
   });
+
+  it('keeps an action error visible across unrelated commands until retried or dismissed', async () => {
+    const base = createLocalStorageTransport(createMemoryStorage());
+    const flakyTransport: DataTransport = {
+      ...base,
+      async saveTrip() {
+        throw new Error('Trip save timed out');
+      },
+    };
+    stopSync();
+    setDataTransport(flakyTransport);
+    stopSync = startDataSync();
+
+    const { saveTripCommand } = await import('../../src/state/actions/domainActions');
+    saveTripCommand({
+      id: 'trp_err_1',
+      household_id: DEFAULT_HOUSEHOLD.id,
+      title: 'Test Trip',
+      status: 'planning',
+      start_date: '2026-09-01',
+      end_date: '2026-09-02',
+      packing_checklist: [],
+      days: [],
+    });
+    await flushMicrotasks();
+
+    expect(getActionStatusSnapshot().lastError).toBe('Trip save timed out');
+
+    const uid = DEFAULT_HOUSEHOLD.members[0]?.uid ?? 'usr_01hk000001';
+    logCreditCommand({
+      coasterId: 'cst_01hk010005',
+      memberUids: [uid],
+      date: '2026-09-01',
+      timeOfDay: 'day',
+    });
+    await flushMicrotasks();
+    expect(getActionStatusSnapshot().lastError).toBe('Trip save timed out');
+
+    stopSync();
+    setDataTransport(base);
+    stopSync = startDataSync();
+    saveTripCommand({
+      id: 'trp_err_1',
+      household_id: DEFAULT_HOUSEHOLD.id,
+      title: 'Test Trip',
+      status: 'planning',
+      start_date: '2026-09-01',
+      end_date: '2026-09-02',
+      packing_checklist: [],
+      days: [],
+    });
+    await flushMicrotasks();
+    expect(getActionStatusSnapshot().lastError).toBeNull();
+  });
 });

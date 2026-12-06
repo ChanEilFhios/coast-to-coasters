@@ -19,7 +19,8 @@ export function logCreditCommand(input: CreditLogInput): void {
   const parsed = CreditLogInputSchema.safeParse(input);
   if (!parsed.success) {
     actionStatusInternal.setError(
-      parsed.error.issues[0]?.message ?? 'Invalid coaster credit payload.'
+      parsed.error.issues[0]?.message ?? 'Invalid coaster credit payload.',
+      'credit:validate'
     );
     return;
   }
@@ -34,7 +35,8 @@ export function removeCreditRideCommand(input: CreditRemoveInput): void {
   const parsed = CreditRemoveInputSchema.safeParse(input);
   if (!parsed.success) {
     actionStatusInternal.setError(
-      parsed.error.issues[0]?.message ?? 'Invalid coaster undo payload.'
+      parsed.error.issues[0]?.message ?? 'Invalid coaster undo payload.',
+      'credit-remove:validate'
     );
     return;
   }
@@ -48,7 +50,8 @@ export function updateCreditMetaCommand(input: CreditMetaUpdateInput): void {
   const parsed = CreditMetaUpdateInputSchema.safeParse(input);
   if (!parsed.success) {
     actionStatusInternal.setError(
-      parsed.error.issues[0]?.message ?? 'Invalid credit note payload.'
+      parsed.error.issues[0]?.message ?? 'Invalid credit note payload.',
+      'meta:validate'
     );
     return;
   }
@@ -62,7 +65,8 @@ export function updateHouseholdSettingsCommand(partial: HouseholdSettingsPatch):
   const parsed = HouseholdSettingsPatchSchema.safeParse(partial);
   if (!parsed.success) {
     actionStatusInternal.setError(
-      parsed.error.issues[0]?.message ?? 'Invalid household settings payload.'
+      parsed.error.issues[0]?.message ?? 'Invalid household settings payload.',
+      'household:settings'
     );
     return;
   }
@@ -78,7 +82,7 @@ export function updateHouseholdSettingsCommand(partial: HouseholdSettingsPatch):
     }
   }
   if (changedKeys.length === 0) {
-    actionStatusInternal.setError('No household changes supplied.');
+    actionStatusInternal.setError('No household changes supplied.', 'household:settings');
     return;
   }
 
@@ -90,7 +94,10 @@ export function updateHouseholdSettingsCommand(partial: HouseholdSettingsPatch):
 export function saveTripCommand(trip: Trip): void {
   const parsed = TripSchema.safeParse(trip);
   if (!parsed.success) {
-    actionStatusInternal.setError(parsed.error.issues[0]?.message ?? 'Invalid trip document.');
+    actionStatusInternal.setError(
+      parsed.error.issues[0]?.message ?? 'Invalid trip document.',
+      'trip:save'
+    );
     return;
   }
 
@@ -101,7 +108,7 @@ export function saveTripCommand(trip: Trip): void {
 
 export function deleteTripCommand(tripId: string): void {
   if (!tripId.trim()) {
-    actionStatusInternal.setError('Trip ID is required to delete.');
+    actionStatusInternal.setError('Trip ID is required to delete.', 'trip:delete');
     return;
   }
 

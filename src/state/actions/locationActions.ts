@@ -26,7 +26,8 @@ export function refreshLocationCommand(forceFresh: boolean): void {
       if (!reading) {
         if (forceFresh) {
           actionStatusInternal.setError(
-            'Could not determine your GPS location. Check device location services and try again.'
+            'Could not determine your GPS location. Check device location services and try again.',
+            'gps:locate'
           );
         }
         return;

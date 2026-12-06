@@ -178,4 +178,83 @@ describe('services/firestoreTransport', () => {
 
     unsub();
   });
+
+  it('waits for server confirmation before initializing household, replaces trips cleanly, strips undefined, and clears key on signOut', async () => {
+    const storageStore = new Map<string, string>();
+    vi.stubGlobal('window', {
+      localStorage: {
+        getItem: (k: string) => storageStore.get(k) ?? null,
+        setItem: (k: string, v: string) => {
+          storageStore.set(k, v);
+        },
+        removeItem: (k: string) => {
+          storageStore.delete(k);
+        },
+      },
+    });
+
+    try {
+      const transport = createFirestoreTransport();
+      const unsub = transport.subscribe({
+        onAuthChange: () => {},
+        onParksSnapshot: () => {},
+        onHouseholdSnapshot: () => {},
+        onTripsSnapshot: () => {},
+      });
+
+      const signedInUser = {
+        uid: 'uid_google_1',
+        displayName: 'Brendan',
+        email: 'member1@example.com',
+      } as User;
+      firebaseMocks.mockAuth.currentUser = signedInUser;
+      firebaseMocks.authCallback?.(signedInUser);
+
+      const householdSnap = firebaseMocks.snapshotCbs.get(`households/${DEFAULT_HOUSEHOLD.id}`);
+      // Empty cache snapshot must NOT overwrite cloud household
+      householdSnap?.onNext({
+        id: DEFAULT_HOUSEHOLD.id,
+        exists: () => false,
+        metadata: { fromCache: true },
+        data: () => undefined,
+      });
+      expect(firebaseMocks.setDocCalls).toHaveLength(0);
+
+      // Server-confirmed empty snapshot initializes once
+      householdSnap?.onNext({
+        id: DEFAULT_HOUSEHOLD.id,
+        exists: () => false,
+        metadata: { fromCache: false },
+        data: () => undefined,
+      });
+      expect(firebaseMocks.setDocCalls).toHaveLength(1);
+      expect(firebaseMocks.setDocCalls[0]?.path).toBe(`households/${DEFAULT_HOUSEHOLD.id}`);
+
+      // saveTrip replaces whole doc (no merge: true) and strips undefined
+      await transport.saveTrip({
+        ...SAMPLE_TRIP,
+        party_composition: undefined,
+      });
+      const tripCall = firebaseMocks.setDocCalls.at(-1);
+      expect(tripCall?.path).toBe(`trips/${SAMPLE_TRIP.id}`);
+      expect(tripCall?.options).toBeUndefined();
+      expect(Object.hasOwn(tripCall?.data as object, 'party_composition')).toBe(false);
+
+      // updateHouseholdSettings strips undefined and stores gemini_api_key once, cleared on signOut
+      await transport.updateHouseholdSettings({
+        name: undefined,
+        gemini_api_key: 'AIzaSyncedKey',
+      });
+      expect(storageStore.get('c2c_gemini_api_key')).toBe('AIzaSyncedKey');
+      const settingsCall = firebaseMocks.setDocCalls.at(-1);
+      expect(Object.hasOwn(settingsCall?.data as object, 'name')).toBe(false);
+
+      await transport.signOut();
+      expect(storageStore.has('c2c_gemini_api_key')).toBe(false);
+
+      unsub();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

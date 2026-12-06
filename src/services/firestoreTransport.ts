@@ -28,9 +28,13 @@ import type {
   Park,
   Trip,
 } from '../domain/types';
-import type { DataTransport, DataTransportCallbacks } from './dataTransport';
+import { stripUndefinedRecord, type DataTransport, type DataTransportCallbacks } from './dataTransport';
 import { getOrInitFirebase } from './firebaseApp';
-import { createLocalStorageTransport } from './localStorageTransport';
+import {
+  clearStoredGeminiKey,
+  createLocalStorageTransport,
+  writeStoredGeminiKey,
+} from './localStorageTransport';
 
 function requestDurableStorage(): void {
   if (typeof navigator !== 'undefined' && typeof navigator.storage?.persist === 'function') {
@@ -119,19 +123,26 @@ export function createFirestoreTransport(): DataTransport {
         });
 
         const householdRef = doc(activeDb, 'households', householdId);
+        let householdInitAttempted = false;
         const unsubHousehold = onSnapshot(
           householdRef,
           (snapshot) => {
             if (!snapshot.exists()) {
-              void setDoc(householdRef, DEFAULT_HOUSEHOLD, { merge: true }).catch(
-                (err: unknown) => {
-                  callbacks.onError?.(
-                    err instanceof Error
-                      ? err.message
-                      : 'Failed to initialize household document.'
-                  );
-                }
-              );
+              if (snapshot.metadata?.fromCache) {
+                return;
+              }
+              if (!householdInitAttempted) {
+                householdInitAttempted = true;
+                void setDoc(householdRef, DEFAULT_HOUSEHOLD, { merge: true }).catch(
+                  (err: unknown) => {
+                    callbacks.onError?.(
+                      err instanceof Error
+                        ? err.message
+                        : 'Failed to initialize household document.'
+                    );
+                  }
+                );
+              }
               return;
             }
             const parsed = HouseholdSchema.safeParse({ id: snapshot.id, ...snapshot.data() });
@@ -228,9 +239,12 @@ export function createFirestoreTransport(): DataTransport {
     async updateHouseholdSettings(partial: HouseholdSettingsPatch) {
       if (!hasLiveSession() || !db) return localFallback.updateHouseholdSettings(partial);
       if (typeof partial.gemini_api_key === 'string') {
-        await localFallback.updateHouseholdSettings({ gemini_api_key: partial.gemini_api_key });
+        writeStoredGeminiKey(partial.gemini_api_key);
       }
-      await setDoc(doc(db, 'households', householdId), partial, { merge: true });
+      const cleaned = stripUndefinedRecord(partial);
+      if (Object.keys(cleaned).length > 0) {
+        await setDoc(doc(db, 'households', householdId), cleaned, { merge: true });
+      }
     },
 
     async saveTrip(trip: Trip) {
@@ -239,7 +253,7 @@ export function createFirestoreTransport(): DataTransport {
         ...trip,
         household_id: trip.household_id || householdId,
       };
-      await setDoc(doc(db, 'trips', normalized.id), normalized, { merge: true });
+      await setDoc(doc(db, 'trips', normalized.id), stripUndefinedRecord(normalized));
       return normalized;
     },
 
@@ -259,6 +273,7 @@ export function createFirestoreTransport(): DataTransport {
     },
 
     async signOut() {
+      clearStoredGeminiKey();
       if (!isConfigured || !auth) return localFallback.signOut();
       await firebaseSignOut(auth);
     },

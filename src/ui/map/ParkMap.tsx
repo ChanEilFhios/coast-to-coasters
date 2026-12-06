@@ -44,6 +44,7 @@ export default function ParkMap({ parks, homeBase, selectedParkSlug, onSelectPar
   const prevSelectedSlugRef = useRef<string | undefined>(undefined);
   const selectedSlugRef = useRef<string | undefined>(selectedParkSlug);
   const suppressPopupCloseRef = useRef(false);
+  const reopenPopupAfterRebuildRef = useRef(false);
   const hasUserMovedRef = useRef(false);
   const isProgrammaticMoveRef = useRef(false);
   const tileStatsRef = useRef({ loaded: 0, errored: 0 });
@@ -178,6 +179,10 @@ export default function ParkMap({ parks, homeBase, selectedParkSlug, onSelectPar
     const parkLayer = parkLayerRef.current;
     if (!parkLayer) return;
 
+    const currentSlug = selectedSlugRef.current;
+    const prevActive = currentSlug ? markerBySlugRef.current.get(currentSlug) : undefined;
+    reopenPopupAfterRebuildRef.current = Boolean(prevActive?.marker.isPopupOpen());
+
     withFlag(suppressPopupCloseRef, () => parkLayer.clearLayers());
     markerBySlugRef.current.clear();
 
@@ -223,6 +228,8 @@ export default function ParkMap({ parks, homeBase, selectedParkSlug, onSelectPar
 
     const prevSlug = prevSelectedSlugRef.current;
     prevSelectedSlugRef.current = selectedParkSlug;
+    const shouldReopen = reopenPopupAfterRebuildRef.current;
+    reopenPopupAfterRebuildRef.current = false;
 
     for (const entry of markerBySlugRef.current.values()) {
       entry.dot.classList.remove('c2c-pin-dot-selected');
@@ -251,6 +258,8 @@ export default function ParkMap({ parks, homeBase, selectedParkSlug, onSelectPar
       if (!activeEntry.marker.isPopupOpen()) {
         withFlag(isProgrammaticMoveRef, () => activeEntry.marker.openPopup());
       }
+    } else if (shouldReopen && !activeEntry.marker.isPopupOpen()) {
+      withFlag(isProgrammaticMoveRef, () => activeEntry.marker.openPopup());
     }
   }, [selectedParkSlug, parks]);
 

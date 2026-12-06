@@ -36,6 +36,20 @@ function resolveDefaultStorage(): StorageLike {
   return createMemoryStorage();
 }
 
+export function writeStoredGeminiKey(apiKey: string, customStorage?: StorageLike): void {
+  const storage = customStorage ?? resolveDefaultStorage();
+  if (apiKey) {
+    storage.setItem(GEMINI_KEY_STORAGE_KEY, apiKey);
+  } else {
+    storage.removeItem(GEMINI_KEY_STORAGE_KEY);
+  }
+}
+
+export function clearStoredGeminiKey(customStorage?: StorageLike): void {
+  const storage = customStorage ?? resolveDefaultStorage();
+  storage.removeItem(GEMINI_KEY_STORAGE_KEY);
+}
+
 function hydrateHousehold(storage: StorageLike): Household {
   const savedKey = storage.getItem(GEMINI_KEY_STORAGE_KEY) ?? '';
   try {
@@ -49,7 +63,7 @@ function hydrateHousehold(storage: StorageLike): Household {
     }
     return {
       ...parsed.data,
-      gemini_api_key: parsed.data.gemini_api_key || savedKey,
+      gemini_api_key: savedKey || parsed.data.gemini_api_key,
     };
   } catch {
     return { ...DEFAULT_HOUSEHOLD, gemini_api_key: savedKey };
@@ -68,12 +82,11 @@ function hydrateTrips(storage: StorageLike): Trip[] {
 }
 
 function persistHousehold(storage: StorageLike, household: Household): void {
-  storage.setItem(LOCAL_HOUSEHOLD_KEY, JSON.stringify(household));
-  if (household.gemini_api_key) {
-    storage.setItem(GEMINI_KEY_STORAGE_KEY, household.gemini_api_key);
-  } else {
-    storage.removeItem(GEMINI_KEY_STORAGE_KEY);
-  }
+  storage.setItem(
+    LOCAL_HOUSEHOLD_KEY,
+    JSON.stringify({ ...household, gemini_api_key: '' })
+  );
+  writeStoredGeminiKey(household.gemini_api_key, storage);
 }
 
 function buildLocalUser(household: Household): AuthUser {
@@ -142,6 +155,10 @@ export function createLocalStorageTransport(customStorage?: StorageLike): DataTr
     mode: 'local',
 
     subscribe(callbacks) {
+      if (subscribers.size === 0) {
+        currentHousehold = hydrateHousehold(storage);
+        currentTrips = hydrateTrips(storage);
+      }
       subscribers.add(callbacks);
       syncStorageListener();
       callbacks.onAuthChange(buildLocalUser(currentHousehold));
@@ -245,7 +262,10 @@ export function createLocalStorageTransport(customStorage?: StorageLike): DataTr
     },
 
     async signOut() {
-      return;
+      clearStoredGeminiKey(storage);
+      if (currentHousehold.gemini_api_key) {
+        notifyHousehold({ ...currentHousehold, gemini_api_key: '' });
+      }
     },
   };
 }
