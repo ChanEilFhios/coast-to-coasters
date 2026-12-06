@@ -207,7 +207,7 @@ export interface DriveRingSpec {
   label: string;
   straightLineMiles: number;
   radiusMeters: number;
-  tone: 'short' | 'park' | 'travel';
+  tone: 'short' | 'park' | 'travel' | 'max';
 }
 
 export function estimateDriveRadiusMeters(
@@ -222,16 +222,19 @@ export function estimateDriveRadiusMeters(
 
 export function buildDriveRingSpecs(
   parkDayHours: number,
-  travelDayHours: number
+  travelDayHours: number,
+  maxRangeHours = 9
 ): DriveRingSpec[] {
   const candidates: Array<{ hours: number; tone: DriveRingSpec['tone'] }> = [
     { hours: 2, tone: 'short' },
     { hours: parkDayHours, tone: 'park' },
     { hours: travelDayHours, tone: 'travel' },
+    { hours: maxRangeHours, tone: 'max' },
   ];
 
+  const maxLimit = Number.isFinite(maxRangeHours) && maxRangeHours > 0 ? maxRangeHours : Infinity;
   const sorted = candidates
-    .filter((entry) => Number.isFinite(entry.hours) && entry.hours > 0)
+    .filter((entry) => Number.isFinite(entry.hours) && entry.hours > 0 && entry.hours <= maxLimit)
     .sort((a, b) => a.hours - b.hours);
 
   const seenHours = new Set<number>();

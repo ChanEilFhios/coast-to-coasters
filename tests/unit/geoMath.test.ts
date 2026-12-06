@@ -125,15 +125,16 @@ describe('domain/geoMath', () => {
     expect(away.distanceToParkMiles).toBeNull();
   });
 
-  it('computes sorted, deduplicated drive-ring specs from driving hour limits', () => {
+  it('computes sorted, deduplicated drive-ring specs up to 9h max range', () => {
     const defaultRings = buildDriveRingSpecs(4.5, 7.5);
-    expect(defaultRings.map((r) => r.label)).toEqual(['2h', '4.5h', '7.5h']);
+    expect(defaultRings.map((r) => r.label)).toEqual(['2h', '4.5h', '7.5h', '9h']);
     expect(defaultRings[0]?.radiusMeters).toBe(estimateDriveRadiusMeters(2));
     expect(defaultRings[1]?.radiusMeters).toBeGreaterThan(defaultRings[0]?.radiusMeters ?? 0);
     expect(defaultRings[2]?.radiusMeters).toBeGreaterThan(defaultRings[1]?.radiusMeters ?? 0);
+    expect(defaultRings[3]?.radiusMeters).toBe(estimateDriveRadiusMeters(9));
 
-    const deduped = buildDriveRingSpecs(2, 5);
-    expect(deduped.map((r) => r.label)).toEqual(['2h', '5h']);
+    const deduped = buildDriveRingSpecs(2, 11);
+    expect(deduped.map((r) => r.label)).toEqual(['2h', '9h']);
     expect(estimateDriveRadiusMeters(0)).toBe(0);
   });
 });

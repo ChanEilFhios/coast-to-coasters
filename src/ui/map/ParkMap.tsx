@@ -32,7 +32,8 @@ const OVERLAP_RADIUS_PX = 18;
 const ICON_GEOMETRY = { iconSize: [24, 24] as L.PointExpression, iconAnchor: [12, 12] as L.PointExpression, tooltipAnchor: [0, -10] as L.PointExpression };
 const RING_LABEL_GEOMETRY = { iconSize: [44, 18] as L.PointExpression, iconAnchor: [22, 9] as L.PointExpression };
 const RING_COLORS: Record<DriveRingSpec['tone'], { color: string; opacity: number }> = {
-  short: { color: '#38bdf8', opacity: 0.45 }, park: { color: '#fbbf24', opacity: 0.42 }, travel: { color: '#94a3b8', opacity: 0.38 },
+  short: { color: '#38bdf8', opacity: 0.72 }, park: { color: '#fbbf24', opacity: 0.7 },
+  travel: { color: '#cbd5e1', opacity: 0.62 }, max: { color: '#a78bfa', opacity: 0.62 },
 };
 const HOME_Z_INDEX_OFFSET = -50;
 const SELECTED_Z_INDEX_OFFSET = 1000;
@@ -258,7 +259,7 @@ export default function ParkMap({
       const style = RING_COLORS[ring.tone];
       L.circle([ringAnchor.latitude, ringAnchor.longitude], {
         radius: ring.radiusMeters, color: style.color, opacity: style.opacity,
-        weight: 1.5, dashArray: '5 6', fill: false, interactive: false,
+        weight: 2, dashArray: '6 5', fill: false, interactive: false,
       }).addTo(ringLayer);
 
       const labelLat = ringAnchor.latitude + ring.straightLineMiles / 69.0;
