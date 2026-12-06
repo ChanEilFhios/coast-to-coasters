@@ -19,6 +19,8 @@ description: >-
    - Render parks and home base using `L.circleMarker` instead of default `L.marker` image pins so Vite bundling never breaks default Leaflet PNG icon URLs and styles stay crisp on dark basemaps.
 5. **Safe Popup DOM Construction**:
    - Build popup DOM elements via `document.createElement` and `textContent` (never `innerHTML`) to eliminate HTML-injection risk from user-editable or catalog fields.
-6. **Clean Unmount & Offline Canvas Fallback**:
+6. **Clean Unmount & Keyless Dark Basemap Fallback**:
+   - Use keyless OpenStreetMap raster tiles (`https://tile.openstreetmap.org/{z}/{x}/{y}.png`) with dark CSS filtering isolated strictly to `.c2c-map .leaflet-tile-pane` (never use keyless `basemaps.cartocdn.com`, which watermarks HTTP 200 tiles with `"API KEY REQUIRED"`, and never apply the filter to `.leaflet-container` or overlay panes where pins/popups live).
    - Clean up `cancelAnimationFrame`, `observer.disconnect()`, and `map.remove()` in the mount effect destructor.
    - Style `.c2c-map .leaflet-container` with `#0f172a` background and listen for `tileerror` / `tileload` so offline sessions still display clear vector pins cleanly.
+   - During browser UAT, visually inspect the rendered map (not just HTTP 200 tile counts) to verify clean, unwatermarked tiles and strong pin contrast.
