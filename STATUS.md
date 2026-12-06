@@ -1,6 +1,6 @@
 # Project Status Tracker (`STATUS.md`)
 
-**Current Phase**: `Slice 1B Complete — Bare Interactive Park Map (Explore v1)`  
+**Current Phase**: `Slice 1C Complete — Explore Search, Filters, Color Modes & Sister Parks`  
 **Last Updated**: 2026-12-06
 
 ---
@@ -35,6 +35,12 @@
   * Zoom animation fix: replaced `L.circleMarker` (whose SVG renderer scales dots during zoom transitions before snapping back on `zoomend`) with `L.marker` + DOM-constructed `L.divIcon` CSS circle dots (`buildPinDotElement`), verified constant `14px × 14px` mid-zoom pixel size across `.leaflet-zoom-anim` frames, `npm run gate`, and 3-viewport Chrome DevTools UAT.
   * Codebase hardening pass (`#3, #5, #6, #9–#12, #15`): synced map popup `×`/Escape close with selection state, extracted `MapOverlays` + `PaneErrorFallback`, stabilized offline tile detection and synced Home Base recentering, scoped concurrent credit/settings pending keys, counted defunct/SBNO coasters in lifetime credit totals, checked 3+ park transit legs + Fast Lane/`never_again` in `auditTrip`, improved GPS city-level abbreviation/dismissal/timeout feedback, added `locationActions` + `firestoreTransport` unit tests (`11` files / `40` tests), removed unused `public/icons.svg`, and verified `npm run gate` + 3-viewport UAT.
   * Sync & UX hardening follow-up (`#1, #4, #6c, #7`): gated Firestore `DEFAULT_HOUSEHOLD` auto-bootstrap on server-confirmed misses (`!fromCache`), preserved open map popups across park-list rebuilds, scoped error banner clearing to matching command keys, replaced trip saves wholesale with recursive `undefined` stripping and single-spot Gemini key storage cleared on sign-out (`11` files / `42` tests, `npm run gate`, and 3-viewport UAT green).
+* **Slice 1C**:
+  * Built `src/domain/exploreFilters.ts` (closest-first park summary items, unified park/coaster/former-name search, `Chain` / `Max Drive` / `Visit Length` filtering, `getVisitLengthTier`, `getAvailableChains`) and extended `src/domain/urlState.ts` (`visitLength`) + `src/domain/parkColors.ts` (`resolveParkPinColor` & `buildMapLegend` across `chain`, `duration`, `pass`, `visited`).
+  * Built `src/ui/explore/` (`ExploreFilterBar`, `ExploreParkList`, `ExploreParkSummary`, `ExploreWorkspace`) and wired into `WorkspaceGrid.tsx` with mobile `Map | List` toggle and clickable sister-park distance cards.
+  * Extended `ParkMap.tsx` + `MapOverlays.tsx` + `mapDom.ts` with in-place `Color By` updates (preserving open popups), dashed amber sister-park connector lines + pin glow, matched coaster popup notes, and `"0 parks match filters"` overlay.
+  * Hardened after fresh-context code audit and live UAT: preserved spaces in `q`, made URL navigation synchronous (`history.pushState` / `replaceState`) to fix live typing races, unified `formatDriveMinutes` in `geoMath.ts`, guarded empty `Enter` submission, and re-panned selected pins after mobile container resizes.
+  * Verified `npm run gate` (`12` files / `47` tests, `38` TS/TSX files in `arch-eval`, `0` oxlint issues) and live 3-viewport Chrome DevTools UAT (`1440x900`, `840x700`, `390x844`: live `"Cedar Point"` / `"Maverick"` typing, all filters, all 4 color modes, sister-park connectors, mobile `Map | List`, `0` console errors, `0` horizontal overflow).
 
 ## Pending Decisions Noted for Upcoming Slices
 * **Slice 2B Auth / Member Model (Brendan's Choice — Option B)**: Gate credit/trip writes behind real Google sign-in; show strictly signed-in real household members with multi-select user checkboxes/chips (no placeholder members and no "Log Both" button).
@@ -52,4 +58,4 @@
 * **Architecture & Slice Plan**: [docs/ARCHITECTURE_AND_PLAN.md](file:///home/bobrien/projects/coast-to-coasters/docs/ARCHITECTURE_AND_PLAN.md)
 
 ## Next Action
-* Execute **Slice 1C** (unified park + coaster search, filter pills for `Chain` / `Max Drive` / `Visit Length`, `Color By` switcher, mobile `Map | List` toggle, and sister-park distance highlights).
+* Execute **Slice 2A** (read-only Park Strategy Sheet: interactive Time-to-Conquer dial, park intel for vibe/shade/dining, sister-park chips, experience-first coaster cards, and `MarkdownBlock.tsx` port).

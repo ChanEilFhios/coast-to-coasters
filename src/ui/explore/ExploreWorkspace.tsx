@@ -1,0 +1,205 @@
+import { useMemo } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
+import {
+  buildExploreParkItems,
+  filterExploreParkItems,
+  getAvailableChains,
+} from '../../domain/exploreFilters';
+import { findSisterParksWithinRadius } from '../../domain/geoMath';
+import { buildMapLegend, resolveParkPinColor } from '../../domain/parkColors';
+import type { MapColorMode, UrlState } from '../../domain/types';
+import { useCatalogStore, useHouseholdStore } from '../../state/sync/syncStores';
+import { useUiStore } from '../../state/ui/uiStore';
+import ParkMap from '../map/ParkMap';
+import type { MapPinData, SisterParkLink } from '../map/mapDom';
+import { PaneErrorFallback } from '../shared/AppErrorFallback';
+import type { NavigateOptions } from '../shared/useUrlRoute';
+import ExploreFilterBar from './ExploreFilterBar';
+import ExploreParkList from './ExploreParkList';
+import ExploreParkSummary, { type SisterParkItem } from './ExploreParkSummary';
+
+interface ExploreWorkspaceProps {
+  urlState: UrlState;
+  onNavigate: (next: UrlState, options?: NavigateOptions) => void;
+}
+
+export default function ExploreWorkspace({ urlState, onNavigate }: ExploreWorkspaceProps) {
+  const parks = useCatalogStore((s) => s.parks);
+  const parksById = useCatalogStore((s) => s.parksById);
+  const household = useHouseholdStore((s) => s.household);
+  const mobileExploreMode = useUiStore((s) => s.mobileExploreMode);
+  const setMobileExploreMode = useUiStore((s) => s.setMobileExploreMode);
+
+  const colorBy: MapColorMode = urlState.colorBy ?? 'chain';
+
+  const allItems = useMemo(
+    () => buildExploreParkItems(parks, household),
+    [parks, household]
+  );
+
+  const availableChains = useMemo(() => getAvailableChains(parks), [parks]);
+
+  const filteredItems = useMemo(
+    () =>
+      filterExploreParkItems(allItems, {
+        q: urlState.q,
+        chain: urlState.chain,
+        maxDriveHours: urlState.maxDrive,
+        visitLength: urlState.visitLength,
+      }),
+    [allItems, urlState.q, urlState.chain, urlState.maxDrive, urlState.visitLength]
+  );
+
+  const legend = useMemo(
+    () => buildMapLegend(filteredItems, colorBy),
+    [filteredItems, colorBy]
+  );
+
+  const mapPins = useMemo<MapPinData[]>(
+    () =>
+      filteredItems.map((item) => {
+        const spec = resolveParkPinColor(item, colorBy);
+        return {
+          park: item.park,
+          fill: spec.fill,
+          stroke: spec.stroke,
+          matchedCoasterNames:
+            item.matchedCoasters.length > 0
+              ? item.matchedCoasters.map((hit) => hit.coaster.name)
+              : undefined,
+        };
+      }),
+    [filteredItems, colorBy]
+  );
+
+  const selectedItem = useMemo(() => {
+    if (!urlState.park) return undefined;
+    return (
+      filteredItems.find((item) => item.park.slug === urlState.park) ??
+      allItems.find((item) => item.park.slug === urlState.park)
+    );
+  }, [urlState.park, filteredItems, allItems]);
+
+  const sisterRadiusMiles = household.preferences.sister_park_cluster_radius_miles;
+
+  const sisterParks = useMemo<SisterParkItem[]>(() => {
+    if (!selectedItem) return [];
+    return findSisterParksWithinRadius(selectedItem.park, parks, sisterRadiusMiles)
+      .map((summary) => {
+        const targetPark = parksById[summary.id];
+        return targetPark ? { ...summary, slug: targetPark.slug } : null;
+      })
+      .filter((entry): entry is SisterParkItem => entry !== null);
+  }, [selectedItem, parks, parksById, sisterRadiusMiles]);
+
+  const sisterLinks = useMemo<SisterParkLink[]>(() => {
+    if (!selectedItem) return [];
+    const visibleSlugs = new Set(filteredItems.map((item) => item.park.slug));
+    return sisterParks
+      .filter((sister) => visibleSlugs.has(sister.slug))
+      .map((sister) => {
+        const targetPark = parksById[sister.id];
+        return {
+          toParkSlug: sister.slug,
+          from: selectedItem.park.coordinates,
+          to: targetPark?.coordinates ?? selectedItem.park.coordinates,
+        };
+      });
+  }, [selectedItem, sisterParks, filteredItems, parksById]);
+
+  const handleSelectPark = (slug: string | undefined) => {
+    const next: UrlState = { ...urlState, route: 'explore' };
+    if (slug) {
+      next.park = slug;
+    } else {
+      delete next.park;
+    }
+    onNavigate(next);
+  };
+
+  const handleResetFilters = () => {
+    const next: UrlState = { route: 'explore' };
+    if (urlState.park) next.park = urlState.park;
+    if (urlState.colorBy) next.colorBy = urlState.colorBy;
+    onNavigate(next);
+  };
+
+  const handleSubmitSearch = () => {
+    if (!urlState.q?.trim()) return;
+    const topMatch = filteredItems[0];
+    if (topMatch) {
+      handleSelectPark(topMatch.park.slug);
+    }
+  };
+
+  const mobileRowLayout =
+    mobileExploreMode === 'map' && selectedItem
+      ? 'grid-rows-[minmax(14rem,1fr)_minmax(0,15rem)]'
+      : 'grid-rows-[minmax(0,1fr)]';
+
+  return (
+    <div className="grid grid-cols-1 grid-rows-[auto_minmax(0,1fr)] gap-3 h-full min-w-0 min-h-0 overflow-hidden">
+      <ExploreFilterBar
+        urlState={urlState}
+        availableChains={availableChains}
+        filteredCount={filteredItems.length}
+        totalCount={allItems.length}
+        mobileExploreMode={mobileExploreMode}
+        onChangeMobileMode={setMobileExploreMode}
+        onNavigate={onNavigate}
+        onSubmitSearch={handleSubmitSearch}
+      />
+
+      <div
+        className={`grid grid-cols-1 ${mobileRowLayout} md:grid-rows-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-1 lg:grid-cols-[minmax(0,1fr)_22rem] gap-3 min-w-0 min-h-0 h-full overflow-hidden`}
+      >
+        <div
+          className={`min-w-0 min-h-0 h-full ${
+            mobileExploreMode === 'list' ? 'hidden md:block' : 'block'
+          }`}
+        >
+          <ErrorBoundary FallbackComponent={PaneErrorFallback}>
+            <ParkMap
+              pins={mapPins}
+              totalParkCount={allItems.length}
+              legend={legend}
+              sisterLinks={sisterLinks}
+              homeBase={household.home_base}
+              selectedParkSlug={urlState.park}
+              onSelectPark={handleSelectPark}
+            />
+          </ErrorBoundary>
+        </div>
+
+        <div
+          className={`min-w-0 min-h-0 h-full ${
+            mobileExploreMode === 'map' && !selectedItem ? 'hidden md:block' : 'block'
+          }`}
+        >
+          <ErrorBoundary FallbackComponent={PaneErrorFallback}>
+            {selectedItem ? (
+              <ExploreParkSummary
+                item={selectedItem}
+                homeBase={household.home_base}
+                sisterParks={sisterParks}
+                sisterRadiusMiles={sisterRadiusMiles}
+                filteredCount={filteredItems.length}
+                mobileExploreMode={mobileExploreMode}
+                onShowOnMap={() => setMobileExploreMode('map')}
+                onSelectPark={handleSelectPark}
+              />
+            ) : (
+              <ExploreParkList
+                items={filteredItems}
+                colorBy={colorBy}
+                selectedParkSlug={urlState.park}
+                onSelectPark={(slug) => handleSelectPark(slug)}
+                onResetFilters={handleResetFilters}
+              />
+            )}
+          </ErrorBoundary>
+        </div>
+      </div>
+    </div>
+  );
+}

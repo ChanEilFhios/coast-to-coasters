@@ -2,17 +2,17 @@ import { BookOpen, Settings, Sparkles } from 'lucide-react';
 import { useMemo } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { computeCreditStats } from '../../domain/pacingMath';
-import { countOperatingCoasters } from '../../domain/parkColors';
 import type { UrlState } from '../../domain/types';
 import { useCatalogStore, useHouseholdStore, useTripsStore } from '../../state/sync/syncStores';
 import { useUiStore } from '../../state/ui/uiStore';
-import ParkMap from '../map/ParkMap';
+import ExploreWorkspace from '../explore/ExploreWorkspace';
 import { PaneErrorFallback } from '../shared/AppErrorFallback';
+import type { NavigateOptions } from '../shared/useUrlRoute';
 import DockedAiDrawer from './DockedAiDrawer';
 
 interface WorkspaceGridProps {
   urlState: UrlState;
-  onNavigate: (next: UrlState) => void;
+  onNavigate: (next: UrlState, options?: NavigateOptions) => void;
 }
 
 function PanePlaceholder({
@@ -51,21 +51,6 @@ export default function WorkspaceGrid({ urlState, onNavigate }: WorkspaceGridPro
     () => computeCreditStats(parks, household),
     [parks, household]
   );
-
-  const selectedPark = useMemo(
-    () => (urlState.park ? parks.find((park) => park.slug === urlState.park) : undefined),
-    [parks, urlState.park]
-  );
-
-  const handleSelectPark = (slug: string | undefined) => {
-    const next: UrlState = { ...urlState, route: 'explore' };
-    if (slug) {
-      next.park = slug;
-    } else {
-      delete next.park;
-    }
-    onNavigate(next);
-  };
 
   const effectiveAiOpen = aiPanelOpen || urlState.route === 'ai';
   const handleCloseAi = () => {
@@ -147,44 +132,27 @@ export default function WorkspaceGrid({ urlState, onNavigate }: WorkspaceGridPro
         } ${outerDualCols} grid-rows-1 transition-[grid-template-columns] duration-200 ease-out flex-1 min-w-0 min-h-0 overflow-hidden`}
       >
         <div className="p-3 md:p-4 min-w-0 min-h-0 overflow-hidden">
-          <div className="grid grid-cols-1 grid-rows-[minmax(16rem,55dvh)_auto] md:grid-rows-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-1 lg:grid-cols-[minmax(0,1fr)_22rem] gap-3 h-full min-w-0 min-h-0 overflow-y-auto md:overflow-hidden">
-            <ErrorBoundary FallbackComponent={PaneErrorFallback}>
-              {isTrips ? (
+          {isTrips ? (
+            <div className="grid grid-cols-1 grid-rows-[minmax(16rem,55dvh)_auto] md:grid-rows-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-1 lg:grid-cols-[minmax(0,1fr)_22rem] gap-3 h-full min-w-0 min-h-0 overflow-y-auto md:overflow-hidden">
+              <ErrorBoundary FallbackComponent={PaneErrorFallback}>
                 <PanePlaceholder
                   title="Trips — Route Map"
                   subtitle={`${trips.length} saved trip(s) ready for interactive loop polylines in Slice 3A.`}
                   badge="Slice 3A"
                 />
-              ) : (
-                <ParkMap
-                  parks={parks}
-                  homeBase={household.home_base}
-                  selectedParkSlug={urlState.park}
-                  onSelectPark={handleSelectPark}
-                />
-              )}
-            </ErrorBoundary>
+              </ErrorBoundary>
 
-            <ErrorBoundary FallbackComponent={PaneErrorFallback}>
-              {isTrips ? (
+              <ErrorBoundary FallbackComponent={PaneErrorFallback}>
                 <PanePlaceholder
                   title="Day Plans & Feasibility"
                   subtitle="Leg drive times, corridor stepping-stones, and constraint checks land in Slice 3A/3B."
                   badge="Slice 3A"
                 />
-              ) : (
-                <PanePlaceholder
-                  title={selectedPark ? selectedPark.name : 'Park Strategy Sheet'}
-                  badge="Slice 1B"
-                  subtitle={
-                    selectedPark
-                      ? `Selected: ${selectedPark.name} (${selectedPark.city}, ${selectedPark.state}) — ${selectedPark.chain} · ${countOperatingCoasters(selectedPark)} operating coasters. Full Strategy Sheet lands in Slice 2A.`
-                      : `Click any park pin on the map to inspect drive time from ${household.home_base.city}, ${household.home_base.state}. Full Time-to-Conquer Strategy Sheet lands in Slice 2A.`
-                  }
-                />
-              )}
-            </ErrorBoundary>
-          </div>
+              </ErrorBoundary>
+            </div>
+          ) : (
+            <ExploreWorkspace urlState={urlState} onNavigate={onNavigate} />
+          )}
         </div>
 
         <ErrorBoundary FallbackComponent={PaneErrorFallback}>

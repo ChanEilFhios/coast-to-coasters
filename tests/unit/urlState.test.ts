@@ -14,6 +14,7 @@ describe('domain/urlState', () => {
       chain: 'Six Flags',
       q: 'Steel & Vengeance',
       maxDrive: 6,
+      visitLength: 'full_day',
       colorBy: 'duration',
     });
 
@@ -24,14 +25,22 @@ describe('domain/urlState', () => {
       chain: 'Six Flags',
       q: 'Steel & Vengeance',
       maxDrive: 6,
+      visitLength: 'full_day',
       colorBy: 'duration',
     });
   });
 
-  it('omits empty params and rejects invalid maxDrive or colorBy values', () => {
+  it('omits empty params and rejects invalid maxDrive, visitLength, or colorBy values', () => {
     expect(serializeUrlState({ route: 'trips' })).toBe('#/trips');
-    expect(parseUrlState('#/log?maxDrive=-5&colorBy=rainbow&q=')).toEqual({
+    expect(parseUrlState('#/log?maxDrive=-5&visitLength=decade&colorBy=rainbow&q=')).toEqual({
       route: 'log',
+    });
+    expect(parseUrlState('#/explore?q=Cedar+')).toEqual({
+      route: 'explore',
+      q: 'Cedar ',
+    });
+    expect(parseUrlState('#/explore?q=+++')).toEqual({
+      route: 'explore',
     });
   });
 });

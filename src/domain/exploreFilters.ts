@@ -1,0 +1,172 @@
+import { estimateRoadDrive } from './geoMath';
+import type { ParkBaselineResult, PassPrivileges, RoadDriveEstimate } from './mathTypes';
+import { calculateParkBaselineHours, evaluatePassPrivilegesForPark } from './pacingMath';
+import type { Coaster, Household, Park, VisitLengthFilter } from './types';
+
+export interface ExploreFilters {
+  q?: string;
+  chain?: string;
+  maxDriveHours?: number;
+  visitLength?: VisitLengthFilter;
+}
+
+export interface MatchedCoasterHit {
+  coaster: Coaster;
+  matchedFormerName?: string;
+}
+
+export interface ExploreParkItem {
+  park: Park;
+  drive: RoadDriveEstimate;
+  passPrivileges: PassPrivileges;
+  baseline: ParkBaselineResult;
+  visitTier: VisitLengthFilter;
+  operatingCoasterCount: number;
+  bothRiddenCount: number;
+  completionPct: number;
+  hasAnyVisit: boolean;
+  matchedCoasters: MatchedCoasterHit[];
+}
+
+export function getVisitLengthTier(durationHours: number): VisitLengthFilter {
+  if (durationHours <= 4.5) return 'half_day';
+  if (durationHours <= 8.5) return 'single_day';
+  if (durationHours <= 12.0) return 'full_day';
+  return 'multi_day';
+}
+
+export function buildExploreParkItems(parks: Park[], household: Household): ExploreParkItem[] {
+  const memberUids = household.members.map((m) => m.uid);
+  const neverAgainCoasterIds = new Set<string>();
+  if (memberUids.length > 0) {
+    const firstCredits = household.credits[memberUids[0] ?? ''] ?? {};
+    for (const [coasterId, entry] of Object.entries(firstCredits)) {
+      if (
+        entry.never_again &&
+        memberUids.every((uid) => household.credits[uid]?.[coasterId]?.never_again)
+      ) {
+        neverAgainCoasterIds.add(coasterId);
+      }
+    }
+  }
+
+  return parks
+    .map((park): ExploreParkItem => {
+      const drive = estimateRoadDrive(household.home_base.coordinates, park.coordinates);
+      const passPrivileges = evaluatePassPrivilegesForPark(park, household.active_season_passes);
+      const baseline = calculateParkBaselineHours(park, {
+        touringStyle: household.preferences.default_pacing_style,
+        partyPace: household.preferences.party_transit_pace,
+        fastpassStrategy: passPrivileges.includesFastLane ? 'express' : 'standby',
+        neverAgainCoasterIds,
+      });
+
+      const operatingCoasters = park.coasters.filter((c) => c.status === 'operating');
+      let bothRiddenCount = 0;
+      for (const coaster of operatingCoasters) {
+        if (
+          memberUids.length > 0 &&
+          memberUids.every((uid) => (household.credits[uid]?.[coaster.id]?.rides.length ?? 0) > 0)
+        ) {
+          bothRiddenCount += 1;
+        }
+      }
+
+      const hasAnyVisit = park.coasters.some((coaster) =>
+        memberUids.some((uid) => (household.credits[uid]?.[coaster.id]?.rides.length ?? 0) > 0)
+      );
+
+      return {
+        park,
+        drive,
+        passPrivileges,
+        baseline,
+        visitTier: getVisitLengthTier(baseline.durationHours),
+        operatingCoasterCount: operatingCoasters.length,
+        bothRiddenCount,
+        completionPct:
+          operatingCoasters.length > 0
+            ? Math.round((bothRiddenCount / operatingCoasters.length) * 100)
+            : 0,
+        hasAnyVisit,
+        matchedCoasters: [],
+      };
+    })
+    .sort((a, b) => a.drive.driveMinutes - b.drive.driveMinutes || a.park.name.localeCompare(b.park.name));
+}
+
+function matchCoasters(park: Park, query: string): MatchedCoasterHit[] {
+  const hits: MatchedCoasterHit[] = [];
+  for (const coaster of park.coasters) {
+    if (coaster.name.toLowerCase().includes(query)) {
+      hits.push({ coaster });
+      continue;
+    }
+    const formerMatch = coaster.former_names.find((name) => name.toLowerCase().includes(query));
+    if (formerMatch) {
+      hits.push({ coaster, matchedFormerName: formerMatch });
+    }
+  }
+  return hits;
+}
+
+function matchesParkMetadata(park: Park, query: string): boolean {
+  return (
+    park.name.toLowerCase().includes(query) ||
+    park.city.toLowerCase().includes(query) ||
+    park.state.toLowerCase().includes(query) ||
+    park.chain.toLowerCase().includes(query) ||
+    park.former_names.some((name) => name.toLowerCase().includes(query))
+  );
+}
+
+export function filterExploreParkItems(
+  items: ExploreParkItem[],
+  filters: ExploreFilters
+): ExploreParkItem[] {
+  const query = filters.q?.trim().toLowerCase() ?? '';
+  const chainFilter = filters.chain?.trim().toLowerCase() ?? '';
+  const maxDrive =
+    typeof filters.maxDriveHours === 'number' &&
+    Number.isFinite(filters.maxDriveHours) &&
+    filters.maxDriveHours > 0
+      ? filters.maxDriveHours
+      : null;
+
+  const filtered: ExploreParkItem[] = [];
+
+  for (const item of items) {
+    if (chainFilter && item.park.chain.trim().toLowerCase() !== chainFilter) continue;
+    if (maxDrive !== null && item.drive.driveHours > maxDrive) continue;
+    if (filters.visitLength && item.visitTier !== filters.visitLength) continue;
+
+    if (!query) {
+      filtered.push(item.matchedCoasters.length > 0 ? { ...item, matchedCoasters: [] } : item);
+      continue;
+    }
+
+    const coasterHits = matchCoasters(item.park, query);
+    if (matchesParkMetadata(item.park, query) || coasterHits.length > 0) {
+      filtered.push({ ...item, matchedCoasters: coasterHits });
+    }
+  }
+
+  return filtered;
+}
+
+export function getAvailableChains(parks: Park[]): string[] {
+  const counts = new Map<string, { label: string; count: number }>();
+  for (const park of parks) {
+    const label = park.chain.trim() || 'Other';
+    const key = label.toLowerCase();
+    const existing = counts.get(key);
+    if (existing) {
+      existing.count += 1;
+    } else {
+      counts.set(key, { label, count: 1 });
+    }
+  }
+  return Array.from(counts.values())
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+    .map((entry) => entry.label);
+}

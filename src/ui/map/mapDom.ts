@@ -1,6 +1,19 @@
 import { estimateRoadDrive } from '../../domain/geoMath';
 import { countOperatingCoasters, getParkChainColor } from '../../domain/parkColors';
-import type { HomeBase, Park } from '../../domain/types';
+import type { Coordinates, HomeBase, Park } from '../../domain/types';
+
+export interface MapPinData {
+  park: Park;
+  fill: string;
+  stroke: string;
+  matchedCoasterNames?: string[];
+}
+
+export interface SisterParkLink {
+  toParkSlug: string;
+  from: Coordinates;
+  to: Coordinates;
+}
 
 export interface PinDotOptions {
   fill: string;
@@ -22,7 +35,11 @@ export function buildTooltipElement(text: string): HTMLElement {
   return span;
 }
 
-export function buildParkPopupElement(park: Park, homeBase: HomeBase): HTMLElement {
+export function buildParkPopupElement(
+  park: Park,
+  homeBase: HomeBase,
+  matchedCoasterNames?: string[]
+): HTMLElement {
   const spec = getParkChainColor(park.chain);
   const operatingCount = countOperatingCoasters(park);
   const drive = estimateRoadDrive(homeBase.coordinates, park.coordinates);
@@ -64,6 +81,14 @@ export function buildParkPopupElement(park: Park, homeBase: HomeBase): HTMLEleme
 
   metrics.appendChild(coastersLine);
   metrics.appendChild(driveLine);
+  if (matchedCoasterNames && matchedCoasterNames.length > 0) {
+    const shown = matchedCoasterNames.slice(0, 3).join(', ');
+    const extra = matchedCoasterNames.length > 3 ? ` +${matchedCoasterNames.length - 3} more` : '';
+    const matchLine = document.createElement('div');
+    matchLine.className = 'text-sky-300 font-medium';
+    matchLine.textContent = `Matches: ${shown}${extra}`;
+    metrics.appendChild(matchLine);
+  }
   root.appendChild(metrics);
 
   return root;

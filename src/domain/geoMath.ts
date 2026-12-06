@@ -36,6 +36,15 @@ export function calculateHaversineMiles(
   return EARTH_RADIUS_MILES * c;
 }
 
+export function formatDriveMinutes(driveMinutes: number): string {
+  const wholeHours = Math.floor(driveMinutes / 60);
+  const remMins = driveMinutes % 60;
+  const minLabel = remMins === 1 ? '1 min' : `${remMins} mins`;
+  if (wholeHours === 0) return minLabel;
+  if (remMins === 0) return `${wholeHours} hr${wholeHours > 1 ? 's' : ''}`;
+  return `${wholeHours} hr${wholeHours > 1 ? 's' : ''}, ${minLabel}`;
+}
+
 export function estimateRoadDrive(
   coordA: Coordinates | null | undefined,
   coordB: Coordinates | null | undefined,
@@ -47,16 +56,7 @@ export function estimateRoadDrive(
   const rawHours = (straightLineMiles * windingFactor) / avgSpeedMph;
   const driveHours = Number(rawHours.toFixed(2));
   const driveMinutes = Math.round(rawHours * 60);
-
-  const wholeHours = Math.floor(driveMinutes / 60);
-  const remMins = driveMinutes % 60;
-  const minLabel = remMins === 1 ? '1 min' : `${remMins} mins`;
-  const formattedDriveTime =
-    wholeHours === 0
-      ? minLabel
-      : remMins === 0
-        ? `${wholeHours} hr${wholeHours > 1 ? 's' : ''}`
-        : `${wholeHours} hr${wholeHours > 1 ? 's' : ''}, ${minLabel}`;
+  const formattedDriveTime = formatDriveMinutes(driveMinutes);
 
   return {
     straightLineMiles: Number(straightLineMiles.toFixed(1)),

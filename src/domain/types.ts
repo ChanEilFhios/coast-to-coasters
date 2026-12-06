@@ -196,6 +196,7 @@ export interface Trip {
 
 export type AppRoute = 'explore' | 'trips' | 'log' | 'ai' | 'settings';
 export type MapColorMode = 'chain' | 'duration' | 'pass' | 'visited';
+export type VisitLengthFilter = 'half_day' | 'single_day' | 'full_day' | 'multi_day';
 
 export interface UrlState {
   route: AppRoute;
@@ -204,6 +205,7 @@ export interface UrlState {
   chain?: string;
   q?: string;
   maxDrive?: number;
+  visitLength?: VisitLengthFilter;
   colorBy?: MapColorMode;
 }
 

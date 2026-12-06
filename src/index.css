@@ -110,3 +110,8 @@
   opacity: 1;
   box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
 }
+
+.c2c-map .c2c-pin-dot-sister {
+  opacity: 1;
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.55);
+}

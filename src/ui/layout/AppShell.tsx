@@ -1,5 +1,6 @@
 import { BookOpen, Map, Route, Settings, Sparkles } from 'lucide-react';
 import type { AppRoute, UrlState } from '../../domain/types';
+import type { NavigateOptions } from '../shared/useUrlRoute';
 import { clearActionErrorCommand } from '../../state/actions/domainActions';
 import { useActionStatus } from '../../state/actions/actionStatusStore';
 import { useUiStore } from '../../state/ui/uiStore';
@@ -26,7 +27,7 @@ const MOBILE_TABS: NavItem[] = [
 
 interface AppShellProps {
   urlState: UrlState;
-  onNavigate: (next: UrlState) => void;
+  onNavigate: (next: UrlState, options?: NavigateOptions) => void;
 }
 
 export default function AppShell({ urlState, onNavigate }: AppShellProps) {
