@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  HOME_MARKER_ID,
   buildExploreParkItems,
   filterExploreParkItems,
   getAvailableChains,
   getVisitLengthTier,
+  resolveOverlapCycleTarget,
 } from '../../src/domain/exploreFilters';
 import { DEFAULT_HOUSEHOLD } from '../../src/domain/schemas';
 import { loadSeedCatalog } from '../../src/domain/seedCatalog';
@@ -78,5 +80,22 @@ describe('domain/exploreFilters', () => {
     expect(chains).toContain('Six Flags');
     expect(chains).toContain('Herschend');
     expect(chains).toContain('IB Parks');
+  });
+
+  it('cycles deterministically through overlapping pins and Home Base', () => {
+    expect(resolveOverlapCycleTarget(['kings-island'], 'kings-island', undefined)).toBe('kings-island');
+    expect(resolveOverlapCycleTarget([HOME_MARKER_ID], HOME_MARKER_ID, 'cedar-point')).toBe(HOME_MARKER_ID);
+
+    const threeParks = ['dorney-park', 'hersheypark', 'knoebels'];
+    expect(resolveOverlapCycleTarget(threeParks, 'hersheypark', undefined)).toBe('hersheypark');
+    expect(resolveOverlapCycleTarget(threeParks, 'hersheypark', 'hersheypark')).toBe('knoebels');
+    expect(resolveOverlapCycleTarget(threeParks, 'hersheypark', 'knoebels')).toBe('dorney-park');
+    expect(resolveOverlapCycleTarget(threeParks, 'hersheypark', 'dorney-park')).toBe('hersheypark');
+
+    const parkAndHome = ['kings-island', HOME_MARKER_ID];
+    expect(resolveOverlapCycleTarget(parkAndHome, 'kings-island', undefined)).toBe('kings-island');
+    expect(resolveOverlapCycleTarget(parkAndHome, 'kings-island', 'kings-island')).toBe(HOME_MARKER_ID);
+    expect(resolveOverlapCycleTarget(parkAndHome, 'kings-island', HOME_MARKER_ID)).toBe('kings-island');
+    expect(resolveOverlapCycleTarget(parkAndHome, HOME_MARKER_ID, 'cedar-point')).toBe(HOME_MARKER_ID);
   });
 });

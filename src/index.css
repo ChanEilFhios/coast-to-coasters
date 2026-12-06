@@ -87,6 +87,7 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
+  cursor: pointer;
 }
 
 .c2c-map .c2c-ring-label-icon {

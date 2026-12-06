@@ -170,3 +170,22 @@ export function getAvailableChains(parks: Park[]): string[] {
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
     .map((entry) => entry.label);
 }
+
+export const HOME_MARKER_ID = '__home__';
+
+export function resolveOverlapCycleTarget(
+  clusterIds: string[],
+  clickedId: string,
+  currentSelectedId: string | undefined
+): string {
+  if (clusterIds.length <= 1) {
+    return clusterIds[0] ?? clickedId;
+  }
+  if (currentSelectedId !== undefined) {
+    const activeIdx = clusterIds.indexOf(currentSelectedId);
+    if (activeIdx >= 0) {
+      return clusterIds[(activeIdx + 1) % clusterIds.length] ?? clickedId;
+    }
+  }
+  return clusterIds.includes(clickedId) ? clickedId : (clusterIds[0] ?? clickedId);
+}
