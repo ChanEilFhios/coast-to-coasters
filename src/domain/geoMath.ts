@@ -8,8 +8,8 @@ import type { Coordinates, Park } from './types';
 
 const EARTH_RADIUS_MILES = 3958.8;
 const METERS_PER_MILE = 1609.344;
-const DEFAULT_WINDING_FACTOR = 1.28;
-const DEFAULT_HIGHWAY_MPH = 58;
+const DEFAULT_WINDING_FACTOR = 1.16;
+const DEFAULT_HIGHWAY_MPH = 64;
 const MACRO_PARK_RADIUS_MILES = 1.553; // 2.5 km
 const MICRO_COASTER_RADIUS_MILES = 0.0621; // 100 m
 
@@ -223,7 +223,7 @@ export function estimateDriveRadiusMeters(
 export function buildDriveRingSpecs(
   parkDayHours: number,
   travelDayHours: number,
-  maxRangeHours = 9
+  maxRangeHours = 10
 ): DriveRingSpec[] {
   const candidates: Array<{ hours: number; tone: DriveRingSpec['tone'] }> = [
     { hours: 2, tone: 'short' },

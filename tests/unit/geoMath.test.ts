@@ -125,16 +125,30 @@ describe('domain/geoMath', () => {
     expect(away.distanceToParkMiles).toBeNull();
   });
 
-  it('computes sorted, deduplicated drive-ring specs up to 9h max range', () => {
+  it('computes sorted, deduplicated drive-ring specs up to 10h max range and calibrates interstate drives', () => {
     const defaultRings = buildDriveRingSpecs(4.5, 7.5);
-    expect(defaultRings.map((r) => r.label)).toEqual(['2h', '4.5h', '7.5h', '9h']);
+    expect(defaultRings.map((r) => r.label)).toEqual(['2h', '4.5h', '7.5h', '10h']);
     expect(defaultRings[0]?.radiusMeters).toBe(estimateDriveRadiusMeters(2));
     expect(defaultRings[1]?.radiusMeters).toBeGreaterThan(defaultRings[0]?.radiusMeters ?? 0);
     expect(defaultRings[2]?.radiusMeters).toBeGreaterThan(defaultRings[1]?.radiusMeters ?? 0);
-    expect(defaultRings[3]?.radiusMeters).toBe(estimateDriveRadiusMeters(9));
+    expect(defaultRings[3]?.radiusMeters).toBe(estimateDriveRadiusMeters(10));
 
-    const deduped = buildDriveRingSpecs(2, 11);
-    expect(deduped.map((r) => r.label)).toEqual(['2h', '9h']);
+    const deduped = buildDriveRingSpecs(2, 12);
+    expect(deduped.map((r) => r.label)).toEqual(['2h', '10h']);
     expect(estimateDriveRadiusMeters(0)).toBe(0);
+
+    const home = DEFAULT_HOUSEHOLD.home_base.coordinates;
+    const worldsOfFun = PARK_BY_SLUG.get('worlds-of-fun');
+    const greatAdventure = PARK_BY_SLUG.get('sfgadv');
+    expect(worldsOfFun).toBeDefined();
+    expect(greatAdventure).toBeDefined();
+    if (!worldsOfFun || !greatAdventure) return;
+
+    const wofDrive = estimateRoadDrive(home, worldsOfFun.coordinates);
+    const sfgaDrive = estimateRoadDrive(home, greatAdventure.coordinates);
+    expect(wofDrive.driveHours).toBeGreaterThanOrEqual(8.5);
+    expect(wofDrive.driveHours).toBeLessThanOrEqual(10.2);
+    expect(sfgaDrive.driveHours).toBeGreaterThanOrEqual(8.5);
+    expect(sfgaDrive.driveHours).toBeLessThanOrEqual(10.0);
   });
 });
