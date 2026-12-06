@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import initialCatalog from '../../src/data/initialCatalog.json';
 import {
+  buildDriveRingSpecs,
   calculateHaversineMiles,
   detectActiveGeofences,
+  estimateDriveRadiusMeters,
   estimateRoadDrive,
   evaluateCorridorDetour,
   findSisterParksWithinRadius,
@@ -121,5 +123,17 @@ describe('domain/geoMath', () => {
     const away = detectActiveGeofences({ latitude: 0, longitude: 0 }, [parkWithPinnedCoaster], 15);
     expect(away.activeParkGeofenceId).toBeNull();
     expect(away.distanceToParkMiles).toBeNull();
+  });
+
+  it('computes sorted, deduplicated drive-ring specs from driving hour limits', () => {
+    const defaultRings = buildDriveRingSpecs(4.5, 7.5);
+    expect(defaultRings.map((r) => r.label)).toEqual(['2h', '4.5h', '7.5h']);
+    expect(defaultRings[0]?.radiusMeters).toBe(estimateDriveRadiusMeters(2));
+    expect(defaultRings[1]?.radiusMeters).toBeGreaterThan(defaultRings[0]?.radiusMeters ?? 0);
+    expect(defaultRings[2]?.radiusMeters).toBeGreaterThan(defaultRings[1]?.radiusMeters ?? 0);
+
+    const deduped = buildDriveRingSpecs(2, 5);
+    expect(deduped.map((r) => r.label)).toEqual(['2h', '5h']);
+    expect(estimateDriveRadiusMeters(0)).toBe(0);
   });
 });

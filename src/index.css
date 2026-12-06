@@ -22,27 +22,6 @@
   filter: invert(100%) hue-rotate(180deg) brightness(0.88) contrast(0.92) saturate(0.4);
 }
 
-.c2c-map .leaflet-popup-content-wrapper {
-  background: #0f172a;
-  color: #f1f5f9;
-  border: 1px solid #334155;
-  border-radius: 0.875rem;
-  box-shadow: 0 12px 28px rgba(2, 6, 23, 0.7);
-}
-
-.c2c-map .leaflet-popup-tip {
-  background: #0f172a;
-  border: 1px solid #334155;
-}
-
-.c2c-map .leaflet-popup-close-button {
-  color: #94a3b8;
-}
-
-.c2c-map .leaflet-popup-close-button:hover {
-  color: #f8fafc;
-}
-
 .c2c-map .leaflet-control-zoom a {
   background: #0f172a;
   color: #e2e8f0;
@@ -96,11 +75,40 @@
   transition: width 150ms ease, height 150ms ease, border-width 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
 }
 
-.c2c-map .c2c-pin-dot-home {
-  width: 16px;
-  height: 16px;
-  border-width: 2.5px;
-  opacity: 1;
+.c2c-map .c2c-home-badge {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: #f8fafc;
+  color: #0f172a;
+  border: 2px solid #0f172a;
+  box-shadow: 0 0 0 2px rgba(248, 250, 252, 0.55), 0 3px 10px rgba(2, 6, 23, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.c2c-map .c2c-ring-label-icon {
+  background: transparent;
+  border: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.c2c-map .c2c-ring-label {
+  background: rgba(15, 23, 42, 0.86);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .c2c-map .c2c-pin-dot-selected {

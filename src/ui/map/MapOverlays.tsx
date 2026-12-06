@@ -1,4 +1,4 @@
-import { LocateFixed, WifiOff } from 'lucide-react';
+import { CircleDot, Home, LocateFixed, WifiOff } from 'lucide-react';
 import type { MapLegendEntry } from '../../domain/parkColors';
 import type { HomeBase } from '../../domain/types';
 
@@ -8,6 +8,9 @@ export interface MapOverlaysProps {
   legend: MapLegendEntry[];
   visibleCount: number;
   totalCount: number;
+  showDriveRings: boolean;
+  ringAnchorLabel: string;
+  onToggleDriveRings: () => void;
   onResetView: () => void;
 }
 
@@ -17,6 +20,9 @@ export default function MapOverlays({
   legend,
   visibleCount,
   totalCount,
+  showDriveRings,
+  ringAnchorLabel,
+  onToggleDriveRings,
   onResetView,
 }: MapOverlaysProps) {
   return (
@@ -34,23 +40,47 @@ export default function MapOverlays({
         </div>
       )}
 
-      <button
-        type="button"
-        onClick={onResetView}
-        title={`Center on ${homeBase.city}, ${homeBase.state}`}
-        aria-label={`Reset map view to ${homeBase.city}, ${homeBase.state}`}
-        className="absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 rounded-xl bg-slate-950/90 hover:bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-200 shadow-lg transition-colors cursor-pointer"
-      >
-        <LocateFixed className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-        <span className="hidden sm:inline">Reset View</span>
-      </button>
+      <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={onToggleDriveRings}
+          aria-pressed={showDriveRings}
+          title={
+            showDriveRings
+              ? `Hide drive-time rings around ${ringAnchorLabel}`
+              : `Show drive-time rings around ${ringAnchorLabel}`
+          }
+          aria-label={`Toggle drive-time rings (${showDriveRings ? 'on' : 'off'})`}
+          className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold shadow-lg transition-colors cursor-pointer ${
+            showDriveRings
+              ? 'bg-blue-950/90 hover:bg-blue-900 border-blue-500/60 text-blue-100'
+              : 'bg-slate-950/90 hover:bg-slate-800 border-slate-700 text-slate-300'
+          }`}
+        >
+          <CircleDot className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+          <span className="hidden sm:inline">Rings</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onResetView}
+          title={`Center on ${homeBase.city}, ${homeBase.state}`}
+          aria-label={`Reset map view to ${homeBase.city}, ${homeBase.state}`}
+          className="inline-flex items-center gap-1.5 rounded-xl bg-slate-950/90 hover:bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-200 shadow-lg transition-colors cursor-pointer"
+        >
+          <LocateFixed className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+          <span className="hidden sm:inline">Reset View</span>
+        </button>
+      </div>
 
       <div
         aria-label="Park map legend"
         className="absolute bottom-3 left-3 z-10 max-w-[calc(100%-5.5rem)] flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-xl bg-slate-950/85 backdrop-blur border border-slate-800 px-2.5 py-1.5 text-[11px] text-slate-200 shadow-lg"
       >
-        <span className="inline-flex items-center gap-1.5 font-medium text-amber-300">
-          <span className="w-2.5 h-2.5 rounded-full bg-amber-400 border border-white shrink-0" />
+        <span className="inline-flex items-center gap-1.5 font-medium text-slate-100">
+          <span className="w-4 h-4 rounded bg-slate-50 text-slate-950 border border-slate-900 inline-flex items-center justify-center shrink-0">
+            <Home className="w-2.5 h-2.5" strokeWidth={2.75} aria-hidden="true" />
+          </span>
           Home
         </span>
         {legend.map((entry) => (

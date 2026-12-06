@@ -17,9 +17,12 @@ interface ExploreParkSummaryProps {
   sisterRadiusMiles: number;
   filteredCount: number;
   mobileExploreMode: MobileExploreMode;
+  onChangeSisterRadius: (miles: number) => void;
   onShowOnMap: () => void;
   onSelectPark: (slug: string | undefined) => void;
 }
+
+const SISTER_RADIUS_PRESETS = [60, 85, 120, 150];
 
 export default function ExploreParkSummary({
   item,
@@ -28,10 +31,14 @@ export default function ExploreParkSummary({
   sisterRadiusMiles,
   filteredCount,
   mobileExploreMode,
+  onChangeSisterRadius,
   onShowOnMap,
   onSelectPark,
 }: ExploreParkSummaryProps) {
   const chainColor = getParkChainColor(item.park.chain);
+  const radiusOptions = SISTER_RADIUS_PRESETS.includes(sisterRadiusMiles)
+    ? SISTER_RADIUS_PRESETS
+    : [...SISTER_RADIUS_PRESETS, sisterRadiusMiles].sort((a, b) => a - b);
 
   return (
     <section className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 md:p-4 flex flex-col gap-3 h-full min-w-0 min-h-0 overflow-y-auto">
@@ -132,9 +139,23 @@ export default function ExploreParkSummary({
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-200">
             <Compass className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-            Sister Parks Within {sisterRadiusMiles} mi
+            Sister Parks
           </span>
-          <span className="text-[11px] text-slate-400">{sisterParks.length} nearby</span>
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] text-slate-400">{sisterParks.length} nearby</span>
+            <select
+              aria-label="Sister park distance radius"
+              value={String(sisterRadiusMiles)}
+              onChange={(e) => onChangeSisterRadius(Number(e.target.value))}
+              className="bg-slate-950/90 border border-slate-700/80 text-amber-200 text-[11px] font-semibold rounded-lg px-2 py-0.5 cursor-pointer"
+            >
+              {radiusOptions.map((miles) => (
+                <option key={miles} value={miles}>
+                  ≤ {miles} mi
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         {sisterParks.length === 0 ? (

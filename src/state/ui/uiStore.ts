@@ -14,6 +14,8 @@ export interface UiState {
   isLocating: boolean;
   gpsPermissionState: GpsPermissionState;
   gpsBannerDismissed: boolean;
+  showDriveRings: boolean;
+  sisterRadiusMilesOverride: number | null;
   pendingApprovals: PendingApproval[];
   toggleAiPanel: () => void;
   setAiPanelOpen: (open: boolean) => void;
@@ -23,6 +25,8 @@ export interface UiState {
   setLocationStatus: (label: string | null, isLocating: boolean) => void;
   setGpsPermissionState: (state: GpsPermissionState) => void;
   dismissGpsBanner: () => void;
+  toggleDriveRings: () => void;
+  setSisterRadiusMilesOverride: (miles: number | null) => void;
   stagePendingApproval: (
     proposal: Omit<PendingApproval, 'id' | 'createdAt'> & { id?: string; createdAt?: string }
   ) => void;
@@ -40,6 +44,8 @@ const DEFAULT_UI_VALUES = {
   isLocating: false,
   gpsPermissionState: 'prompt' as GpsPermissionState,
   gpsBannerDismissed: false,
+  showDriveRings: true,
+  sisterRadiusMilesOverride: null as number | null,
   pendingApprovals: [] as PendingApproval[],
 };
 
@@ -55,6 +61,8 @@ export const useUiStore = create<UiState>((set) => ({
     set({ currentLocationLabel: label, isLocating }),
   setGpsPermissionState: (gpsPermissionState) => set({ gpsPermissionState }),
   dismissGpsBanner: () => set({ gpsBannerDismissed: true }),
+  toggleDriveRings: () => set((s) => ({ showDriveRings: !s.showDriveRings })),
+  setSisterRadiusMilesOverride: (sisterRadiusMilesOverride) => set({ sisterRadiusMilesOverride }),
   stagePendingApproval: (proposal) =>
     set((s) => ({
       pendingApprovals: [

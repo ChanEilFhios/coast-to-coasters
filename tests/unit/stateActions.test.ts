@@ -169,9 +169,13 @@ describe('state/actions & store isolation', () => {
     const beforeHousehold = getHouseholdSnapshot().household;
     useUiStore.getState().toggleAiPanel();
     useUiStore.getState().setMobileExploreMode('list');
+    useUiStore.getState().toggleDriveRings();
+    useUiStore.getState().setSisterRadiusMilesOverride(120);
 
     expect(useUiStore.getState().aiPanelOpen).toBe(true);
     expect(useUiStore.getState().mobileExploreMode).toBe('list');
+    expect(useUiStore.getState().showDriveRings).toBe(false);
+    expect(useUiStore.getState().sisterRadiusMilesOverride).toBe(120);
     expect(getHouseholdSnapshot().household).toBe(beforeHousehold);
   });
 

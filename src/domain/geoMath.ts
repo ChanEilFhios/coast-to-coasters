@@ -7,6 +7,7 @@ import type {
 import type { Coordinates, Park } from './types';
 
 const EARTH_RADIUS_MILES = 3958.8;
+const METERS_PER_MILE = 1609.344;
 const DEFAULT_WINDING_FACTOR = 1.28;
 const DEFAULT_HIGHWAY_MPH = 58;
 const MACRO_PARK_RADIUS_MILES = 1.553; // 2.5 km
@@ -199,4 +200,58 @@ export function detectActiveGeofences(
     nearbyCoasterId,
     distanceToParkMiles: Number(minParkMiles.toFixed(2)),
   };
+}
+
+export interface DriveRingSpec {
+  hours: number;
+  label: string;
+  straightLineMiles: number;
+  radiusMeters: number;
+  tone: 'short' | 'park' | 'travel';
+}
+
+export function estimateDriveRadiusMeters(
+  driveHours: number,
+  windingFactor = DEFAULT_WINDING_FACTOR,
+  avgSpeedMph = DEFAULT_HIGHWAY_MPH
+): number {
+  if (!Number.isFinite(driveHours) || driveHours <= 0) return 0;
+  const straightLineMiles = (driveHours * avgSpeedMph) / windingFactor;
+  return Math.round(straightLineMiles * METERS_PER_MILE);
+}
+
+export function buildDriveRingSpecs(
+  parkDayHours: number,
+  travelDayHours: number
+): DriveRingSpec[] {
+  const candidates: Array<{ hours: number; tone: DriveRingSpec['tone'] }> = [
+    { hours: 2, tone: 'short' },
+    { hours: parkDayHours, tone: 'park' },
+    { hours: travelDayHours, tone: 'travel' },
+  ];
+
+  const sorted = candidates
+    .filter((entry) => Number.isFinite(entry.hours) && entry.hours > 0)
+    .sort((a, b) => a.hours - b.hours);
+
+  const seenHours = new Set<number>();
+  const specs: DriveRingSpec[] = [];
+
+  for (const entry of sorted) {
+    const roundedHours = Number(entry.hours.toFixed(1));
+    if (seenHours.has(roundedHours)) continue;
+    seenHours.add(roundedHours);
+
+    const straightLineMiles = (roundedHours * DEFAULT_HIGHWAY_MPH) / DEFAULT_WINDING_FACTOR;
+    const label = `${Number.isInteger(roundedHours) ? roundedHours : roundedHours.toFixed(1)}h`;
+    specs.push({
+      hours: roundedHours,
+      label,
+      straightLineMiles,
+      radiusMeters: estimateDriveRadiusMeters(roundedHours),
+      tone: entry.tone,
+    });
+  }
+
+  return specs;
 }

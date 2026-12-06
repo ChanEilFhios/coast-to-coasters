@@ -5,7 +5,7 @@ import {
   filterExploreParkItems,
   getAvailableChains,
 } from '../../domain/exploreFilters';
-import { findSisterParksWithinRadius } from '../../domain/geoMath';
+import { buildDriveRingSpecs, findSisterParksWithinRadius } from '../../domain/geoMath';
 import { buildMapLegend, resolveParkPinColor } from '../../domain/parkColors';
 import type { MapColorMode, UrlState } from '../../domain/types';
 import { useCatalogStore, useHouseholdStore } from '../../state/sync/syncStores';
@@ -29,6 +29,10 @@ export default function ExploreWorkspace({ urlState, onNavigate }: ExploreWorksp
   const household = useHouseholdStore((s) => s.household);
   const mobileExploreMode = useUiStore((s) => s.mobileExploreMode);
   const setMobileExploreMode = useUiStore((s) => s.setMobileExploreMode);
+  const showDriveRings = useUiStore((s) => s.showDriveRings);
+  const toggleDriveRings = useUiStore((s) => s.toggleDriveRings);
+  const sisterRadiusMilesOverride = useUiStore((s) => s.sisterRadiusMilesOverride);
+  const setSisterRadiusMilesOverride = useUiStore((s) => s.setSisterRadiusMilesOverride);
 
   const colorBy: MapColorMode = urlState.colorBy ?? 'chain';
 
@@ -63,10 +67,6 @@ export default function ExploreWorkspace({ urlState, onNavigate }: ExploreWorksp
           park: item.park,
           fill: spec.fill,
           stroke: spec.stroke,
-          matchedCoasterNames:
-            item.matchedCoasters.length > 0
-              ? item.matchedCoasters.map((hit) => hit.coaster.name)
-              : undefined,
         };
       }),
     [filteredItems, colorBy]
@@ -80,7 +80,25 @@ export default function ExploreWorkspace({ urlState, onNavigate }: ExploreWorksp
     );
   }, [urlState.park, filteredItems, allItems]);
 
-  const sisterRadiusMiles = household.preferences.sister_park_cluster_radius_miles;
+  const sisterRadiusMiles =
+    sisterRadiusMilesOverride ?? household.preferences.sister_park_cluster_radius_miles;
+
+  const driveRings = useMemo(
+    () =>
+      buildDriveRingSpecs(
+        household.preferences.max_drive_hours_park_day,
+        household.preferences.max_drive_hours_travel_day
+      ),
+    [
+      household.preferences.max_drive_hours_park_day,
+      household.preferences.max_drive_hours_travel_day,
+    ]
+  );
+
+  const ringAnchor = selectedItem
+    ? selectedItem.park.coordinates
+    : household.home_base.coordinates;
+  const ringAnchorLabel = selectedItem ? selectedItem.park.name : household.home_base.city;
 
   const sisterParks = useMemo<SisterParkItem[]>(() => {
     if (!selectedItem) return [];
@@ -164,6 +182,11 @@ export default function ExploreWorkspace({ urlState, onNavigate }: ExploreWorksp
               totalParkCount={allItems.length}
               legend={legend}
               sisterLinks={sisterLinks}
+              driveRings={driveRings}
+              ringAnchor={ringAnchor}
+              ringAnchorLabel={ringAnchorLabel}
+              showDriveRings={showDriveRings}
+              onToggleDriveRings={toggleDriveRings}
               homeBase={household.home_base}
               selectedParkSlug={urlState.park}
               onSelectPark={handleSelectPark}
@@ -185,6 +208,7 @@ export default function ExploreWorkspace({ urlState, onNavigate }: ExploreWorksp
                 sisterRadiusMiles={sisterRadiusMiles}
                 filteredCount={filteredItems.length}
                 mobileExploreMode={mobileExploreMode}
+                onChangeSisterRadius={(miles) => setSisterRadiusMilesOverride(miles)}
                 onShowOnMap={() => setMobileExploreMode('map')}
                 onSelectPark={handleSelectPark}
               />
