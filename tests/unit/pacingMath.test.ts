@@ -123,5 +123,35 @@ describe('domain/pacingMath', () => {
     expect(stats.wifeCount).toBe(1);
     expect(stats.bothCount).toBe(1);
     expect(stats.parkCompletionById[KINGS_ISLAND.id]?.bothRiddenCount).toBe(1);
+
+    const defunctCoaster = KINGS_ISLAND.coasters.find((c) => c.status === 'defunct');
+    if (defunctCoaster) {
+      const withDefunct: Household = {
+        ...household,
+        credits: {
+          [uid1]: {
+            ...household.credits[uid1],
+            [defunctCoaster.id]: {
+              never_again: false,
+              notes: 'Classic ride',
+              rides: [{ date: '2019-07-01', time_of_day: 'day' }],
+            },
+          },
+          [uid2]: {
+            ...household.credits[uid2],
+            [defunctCoaster.id]: {
+              never_again: false,
+              notes: '',
+              rides: [{ date: '2019-07-01', time_of_day: 'day' }],
+            },
+          },
+        },
+      };
+      const defunctStats = computeCreditStats([KINGS_ISLAND], withDefunct);
+      expect(defunctStats.userCount).toBe(2);
+      expect(defunctStats.wifeCount).toBe(2);
+      expect(defunctStats.bothCount).toBe(2);
+      expect(defunctStats.parkCompletionById[KINGS_ISLAND.id]?.bothRiddenCount).toBe(1);
+    }
   });
 });

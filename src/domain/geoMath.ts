@@ -31,7 +31,8 @@ export function calculateHaversineMiles(
     Math.sin(dLat / 2) * Math.sin(dLat / 2) +
     Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
 
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  const clampedA = Math.min(1, Math.max(0, a));
+  const c = 2 * Math.atan2(Math.sqrt(clampedA), Math.sqrt(1 - clampedA));
   return EARTH_RADIUS_MILES * c;
 }
 
@@ -43,17 +44,19 @@ export function estimateRoadDrive(
 ): RoadDriveEstimate {
   const straightLineMiles = calculateHaversineMiles(coordA, coordB);
   const roadMiles = Math.round(straightLineMiles * windingFactor);
-  const driveHours = Number(((straightLineMiles * windingFactor) / avgSpeedMph).toFixed(2));
-  const driveMinutes = Math.round(driveHours * 60);
+  const rawHours = (straightLineMiles * windingFactor) / avgSpeedMph;
+  const driveHours = Number(rawHours.toFixed(2));
+  const driveMinutes = Math.round(rawHours * 60);
 
   const wholeHours = Math.floor(driveMinutes / 60);
   const remMins = driveMinutes % 60;
+  const minLabel = remMins === 1 ? '1 min' : `${remMins} mins`;
   const formattedDriveTime =
     wholeHours === 0
-      ? `${remMins} mins`
+      ? minLabel
       : remMins === 0
         ? `${wholeHours} hr${wholeHours > 1 ? 's' : ''}`
-        : `${wholeHours} hr${wholeHours > 1 ? 's' : ''}, ${remMins} mins`;
+        : `${wholeHours} hr${wholeHours > 1 ? 's' : ''}, ${minLabel}`;
 
   return {
     straightLineMiles: Number(straightLineMiles.toFixed(1)),

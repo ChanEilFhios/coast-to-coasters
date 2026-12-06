@@ -231,21 +231,26 @@ export function computeCreditStats(parks: Park[], household: Household): CreditS
       parkMemberRidden[m.uid] = 0;
     }
 
-    for (const coaster of operatingCoasters) {
+    for (const coaster of park.coasters) {
       let riddenByAllMembers = household.members.length > 0;
+      const isOperating = coaster.status === 'operating';
       for (const m of household.members) {
         const entry = household.credits[m.uid]?.[coaster.id];
         const hasRidden = (entry?.rides.length ?? 0) > 0;
         if (hasRidden) {
           memberCounts[m.uid] = (memberCounts[m.uid] ?? 0) + 1;
-          parkMemberRidden[m.uid] = (parkMemberRidden[m.uid] ?? 0) + 1;
+          if (isOperating) {
+            parkMemberRidden[m.uid] = (parkMemberRidden[m.uid] ?? 0) + 1;
+          }
         } else {
           riddenByAllMembers = false;
         }
       }
       if (riddenByAllMembers) {
         bothCount += 1;
-        parkBothRidden += 1;
+        if (isOperating) {
+          parkBothRidden += 1;
+        }
       }
     }
 

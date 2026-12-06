@@ -31,6 +31,22 @@ describe('domain/geoMath', () => {
     expect(cpDrive.roadMiles).toBeGreaterThan(180);
     expect(cpDrive.driveHours).toBeGreaterThan(3);
     expect(calculateHaversineMiles(null, home)).toBe(0);
+
+    const antipodalMiles = calculateHaversineMiles(
+      { latitude: 0, longitude: 0 },
+      { latitude: 0, longitude: 180 }
+    );
+    expect(Number.isFinite(antipodalMiles)).toBe(true);
+    expect(antipodalMiles).toBeGreaterThan(12000);
+
+    const oneMinuteDrive = estimateRoadDrive(
+      { latitude: 39.0, longitude: -84.0 },
+      { latitude: 39.01, longitude: -84.0 },
+      1.0,
+      41.5
+    );
+    expect(oneMinuteDrive.driveMinutes).toBe(1);
+    expect(oneMinuteDrive.formattedDriveTime).toBe('1 min');
   });
 
   it('finds sister parks within radius sorted closest-first', () => {

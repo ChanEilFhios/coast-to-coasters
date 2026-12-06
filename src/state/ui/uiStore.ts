@@ -10,17 +10,19 @@ export interface UiState {
   inParkModeOverride: boolean | null;
   activeParkGeofenceId: string | null;
   nearbyCoasterId: string | null;
-  currentLocationLabel: string;
+  currentLocationLabel: string | null;
   isLocating: boolean;
   gpsPermissionState: GpsPermissionState;
+  gpsBannerDismissed: boolean;
   pendingApprovals: PendingApproval[];
   toggleAiPanel: () => void;
   setAiPanelOpen: (open: boolean) => void;
   setMobileExploreMode: (mode: MobileExploreMode) => void;
   setInParkModeOverride: (override: boolean | null) => void;
   setGeofenceState: (parkId: string | null, coasterId?: string | null) => void;
-  setLocationStatus: (label: string, isLocating: boolean) => void;
+  setLocationStatus: (label: string | null, isLocating: boolean) => void;
   setGpsPermissionState: (state: GpsPermissionState) => void;
+  dismissGpsBanner: () => void;
   stagePendingApproval: (
     proposal: Omit<PendingApproval, 'id' | 'createdAt'> & { id?: string; createdAt?: string }
   ) => void;
@@ -34,9 +36,10 @@ const DEFAULT_UI_VALUES = {
   inParkModeOverride: null as boolean | null,
   activeParkGeofenceId: null as string | null,
   nearbyCoasterId: null as string | null,
-  currentLocationLabel: 'Mason, OH',
+  currentLocationLabel: null as string | null,
   isLocating: false,
   gpsPermissionState: 'prompt' as GpsPermissionState,
+  gpsBannerDismissed: false,
   pendingApprovals: [] as PendingApproval[],
 };
 
@@ -51,6 +54,7 @@ export const useUiStore = create<UiState>((set) => ({
   setLocationStatus: (label, isLocating) =>
     set({ currentLocationLabel: label, isLocating }),
   setGpsPermissionState: (gpsPermissionState) => set({ gpsPermissionState }),
+  dismissGpsBanner: () => set({ gpsBannerDismissed: true }),
   stagePendingApproval: (proposal) =>
     set((s) => ({
       pendingApprovals: [

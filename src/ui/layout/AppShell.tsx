@@ -65,13 +65,16 @@ export default function AppShell({ urlState, onNavigate }: AppShellProps) {
           <nav className="flex flex-col items-center gap-2 w-full px-1.5" aria-label="Primary">
             {DESKTOP_PILLARS.map((item) => {
               const Icon = item.icon;
-              const isActive = urlState.route === item.id;
+              const isActive =
+                urlState.route === item.id ||
+                (item.id === 'explore' && urlState.route === 'ai');
               return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => onNavigate({ route: item.id })}
                   title={item.label}
+                  aria-current={isActive ? 'page' : undefined}
                   className={`min-h-12 w-full rounded-xl flex flex-col items-center justify-center py-2 px-1 transition-colors cursor-pointer ${
                     isActive
                       ? 'bg-amber-500 text-slate-950 font-bold shadow'
@@ -113,6 +116,7 @@ export default function AppShell({ urlState, onNavigate }: AppShellProps) {
           onClick={() => onNavigate({ route: 'settings' })}
           title="Household Settings"
           aria-label="Household Settings"
+          aria-current={urlState.route === 'settings' ? 'page' : undefined}
           className={`min-h-12 min-w-12 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${
             urlState.route === 'settings'
               ? 'bg-amber-500 text-slate-950 font-bold shadow'
@@ -157,6 +161,7 @@ export default function AppShell({ urlState, onNavigate }: AppShellProps) {
               key={item.id}
               type="button"
               onClick={() => onNavigate({ route: item.id })}
+              aria-current={isActive ? 'page' : undefined}
               className={`min-h-12 flex-1 rounded-xl flex flex-col items-center justify-center py-1 px-1 transition-colors cursor-pointer ${
                 isActive ? 'text-amber-400 font-bold' : 'text-slate-400 hover:text-slate-200'
               }`}

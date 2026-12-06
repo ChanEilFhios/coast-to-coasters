@@ -76,6 +76,14 @@ function persistHousehold(storage: StorageLike, household: Household): void {
   }
 }
 
+function buildLocalUser(household: Household): AuthUser {
+  return {
+    uid: household.members[0]?.uid ?? 'usr_01hk000001',
+    displayName: household.members[0]?.displayName ?? 'Brendan',
+    isLocalMode: true,
+  };
+}
+
 export function createLocalStorageTransport(customStorage?: StorageLike): DataTransport {
   const storage = customStorage ?? resolveDefaultStorage();
   const subscribers = new Set<DataTransportCallbacks>();
@@ -83,22 +91,51 @@ export function createLocalStorageTransport(customStorage?: StorageLike): DataTr
   let currentTrips = hydrateTrips(storage);
   const seedParks = loadSeedCatalog();
 
-  const localUser: AuthUser = {
-    uid: currentHousehold.members[0]?.uid ?? 'usr_01hk000001',
-    displayName: currentHousehold.members[0]?.displayName ?? 'Brendan',
-    isLocalMode: true,
-  };
+  function notifyHousehold(next: Household, persist = true): void {
+    const prevMember = currentHousehold.members[0];
+    const nextMember = next.members[0];
+    const memberChanged =
+      prevMember?.uid !== nextMember?.uid ||
+      prevMember?.displayName !== nextMember?.displayName;
 
-  function notifyHousehold(next: Household): void {
     currentHousehold = next;
-    persistHousehold(storage, next);
-    for (const sub of subscribers) sub.onHouseholdSnapshot(next);
+    if (persist) {
+      persistHousehold(storage, next);
+    }
+    const localUser = buildLocalUser(next);
+    for (const sub of subscribers) {
+      if (memberChanged) sub.onAuthChange(localUser);
+      sub.onHouseholdSnapshot(next);
+    }
   }
 
-  function notifyTrips(next: Trip[]): void {
+  function notifyTrips(next: Trip[], persist = true): void {
     currentTrips = next;
-    storage.setItem(LOCAL_TRIPS_KEY, JSON.stringify(next));
+    if (persist) {
+      storage.setItem(LOCAL_TRIPS_KEY, JSON.stringify(next));
+    }
     for (const sub of subscribers) sub.onTripsSnapshot(next);
+  }
+
+  let storageListenerAttached = false;
+  const handleStorageEvent = (event: StorageEvent) => {
+    if (event.key === null || event.key === LOCAL_HOUSEHOLD_KEY || event.key === GEMINI_KEY_STORAGE_KEY) {
+      notifyHousehold(hydrateHousehold(storage), false);
+    }
+    if (event.key === null || event.key === LOCAL_TRIPS_KEY) {
+      notifyTrips(hydrateTrips(storage), false);
+    }
+  };
+
+  function syncStorageListener(): void {
+    if (customStorage || typeof window === 'undefined') return;
+    if (subscribers.size > 0 && !storageListenerAttached) {
+      window.addEventListener('storage', handleStorageEvent);
+      storageListenerAttached = true;
+    } else if (subscribers.size === 0 && storageListenerAttached) {
+      window.removeEventListener('storage', handleStorageEvent);
+      storageListenerAttached = false;
+    }
   }
 
   return {
@@ -106,12 +143,14 @@ export function createLocalStorageTransport(customStorage?: StorageLike): DataTr
 
     subscribe(callbacks) {
       subscribers.add(callbacks);
-      callbacks.onAuthChange(localUser);
+      syncStorageListener();
+      callbacks.onAuthChange(buildLocalUser(currentHousehold));
       callbacks.onParksSnapshot(seedParks);
       callbacks.onHouseholdSnapshot(currentHousehold);
       callbacks.onTripsSnapshot(currentTrips);
       return () => {
         subscribers.delete(callbacks);
+        syncStorageListener();
       };
     },
 
@@ -202,7 +241,7 @@ export function createLocalStorageTransport(customStorage?: StorageLike): DataTr
     },
 
     async signInWithGoogle() {
-      return localUser;
+      return buildLocalUser(currentHousehold);
     },
 
     async signOut() {

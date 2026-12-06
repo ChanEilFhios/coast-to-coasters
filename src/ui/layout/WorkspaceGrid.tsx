@@ -7,7 +7,7 @@ import type { UrlState } from '../../domain/types';
 import { useCatalogStore, useHouseholdStore, useTripsStore } from '../../state/sync/syncStores';
 import { useUiStore } from '../../state/ui/uiStore';
 import ParkMap from '../map/ParkMap';
-import AppErrorFallback from '../shared/AppErrorFallback';
+import { PaneErrorFallback } from '../shared/AppErrorFallback';
 import DockedAiDrawer from './DockedAiDrawer';
 
 interface WorkspaceGridProps {
@@ -98,7 +98,7 @@ export default function WorkspaceGrid({ urlState, onNavigate }: WorkspaceGridPro
         className={`grid ${outerSingleCols} grid-rows-1 transition-[grid-template-columns] duration-200 ease-out flex-1 min-w-0 min-h-0 overflow-hidden`}
       >
         <div className="p-3 md:p-4 min-w-0 min-h-0 overflow-hidden">
-          <ErrorBoundary FallbackComponent={AppErrorFallback}>
+          <ErrorBoundary FallbackComponent={PaneErrorFallback}>
             <PanePlaceholder title={viewMeta.title} subtitle={viewMeta.subtitle}>
               <div className="flex items-center gap-2 text-xs text-slate-400">
                 <ViewIcon className="w-4 h-4 text-amber-400 shrink-0" />
@@ -108,7 +108,7 @@ export default function WorkspaceGrid({ urlState, onNavigate }: WorkspaceGridPro
           </ErrorBoundary>
         </div>
 
-        <ErrorBoundary FallbackComponent={AppErrorFallback}>
+        <ErrorBoundary FallbackComponent={PaneErrorFallback}>
           <DockedAiDrawer open={effectiveAiOpen} onClose={handleCloseAi} />
         </ErrorBoundary>
       </main>
@@ -125,7 +125,7 @@ export default function WorkspaceGrid({ urlState, onNavigate }: WorkspaceGridPro
     <>
       {isAiRoute && (
         <main className="md:hidden grid grid-cols-1 grid-rows-1 flex-1 min-w-0 min-h-0 p-3 overflow-hidden">
-          <ErrorBoundary FallbackComponent={AppErrorFallback}>
+          <ErrorBoundary FallbackComponent={PaneErrorFallback}>
             <section className="bg-gradient-to-b from-blue-950/90 via-slate-900 to-slate-950 border border-blue-500/35 rounded-2xl p-4 flex flex-col gap-3 min-w-0 min-h-0 h-full overflow-y-auto">
               <div className="flex items-center gap-2.5">
                 <span className="w-7 h-7 rounded-lg bg-blue-700 text-blue-100 flex items-center justify-center shrink-0">
@@ -148,7 +148,7 @@ export default function WorkspaceGrid({ urlState, onNavigate }: WorkspaceGridPro
       >
         <div className="p-3 md:p-4 min-w-0 min-h-0 overflow-hidden">
           <div className="grid grid-cols-1 grid-rows-[minmax(16rem,55dvh)_auto] md:grid-rows-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-1 lg:grid-cols-[minmax(0,1fr)_22rem] gap-3 h-full min-w-0 min-h-0 overflow-y-auto md:overflow-hidden">
-            <ErrorBoundary FallbackComponent={AppErrorFallback}>
+            <ErrorBoundary FallbackComponent={PaneErrorFallback}>
               {isTrips ? (
                 <PanePlaceholder
                   title="Trips — Route Map"
@@ -165,7 +165,7 @@ export default function WorkspaceGrid({ urlState, onNavigate }: WorkspaceGridPro
               )}
             </ErrorBoundary>
 
-            <ErrorBoundary FallbackComponent={AppErrorFallback}>
+            <ErrorBoundary FallbackComponent={PaneErrorFallback}>
               {isTrips ? (
                 <PanePlaceholder
                   title="Day Plans & Feasibility"
@@ -187,7 +187,7 @@ export default function WorkspaceGrid({ urlState, onNavigate }: WorkspaceGridPro
           </div>
         </div>
 
-        <ErrorBoundary FallbackComponent={AppErrorFallback}>
+        <ErrorBoundary FallbackComponent={PaneErrorFallback}>
           <DockedAiDrawer open={effectiveAiOpen} onClose={handleCloseAi} />
         </ErrorBoundary>
       </main>

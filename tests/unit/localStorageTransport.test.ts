@@ -229,4 +229,31 @@ describe('services/localStorageTransport', () => {
     ]);
     unsub();
   });
+
+  it('re-emits updated local auth user when primary household member is renamed', async () => {
+    const storage = createMemoryStorage();
+    const transport = createLocalStorageTransport(storage);
+    const seenNames: string[] = [];
+
+    const unsub = transport.subscribe({
+      onAuthChange: (user) => {
+        if (user) seenNames.push(user.displayName);
+      },
+      onParksSnapshot: () => {},
+      onHouseholdSnapshot: () => {},
+      onTripsSnapshot: () => {},
+    });
+
+    await transport.updateHouseholdSettings({
+      members: [
+        { uid: 'usr_01hk000001', displayName: 'Alex', email: '' },
+        ...DEFAULT_HOUSEHOLD.members.slice(1),
+      ],
+    });
+
+    expect(seenNames).toEqual(['Brendan', 'Alex']);
+    const signedIn = await transport.signInWithGoogle();
+    expect(signedIn?.displayName).toBe('Alex');
+    unsub();
+  });
 });

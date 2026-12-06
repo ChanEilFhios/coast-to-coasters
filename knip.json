@@ -1,5 +1,4 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
-  "ignore": ["src/data/**", "scripts/**"],
-  "ignoreDependencies": ["tailwindcss", "@tailwindcss/vite"]
+  "ignore": ["scripts/**"]
 }

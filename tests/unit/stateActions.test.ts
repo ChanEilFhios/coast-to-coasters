@@ -114,13 +114,55 @@ describe('state/actions & store isolation', () => {
     logCreditCommand(payload);
 
     expect(calls).toBe(1);
-    expect(getActionStatusSnapshot().pendingKeys['credit:cst_01hk010003']).toBe(true);
+    expect(getActionStatusSnapshot().pendingKeys[`credit:cst_01hk010003:${uid}`]).toBe(true);
 
     rejectPending(new Error('Network write failed'));
     await flushMicrotasks();
 
-    expect(getActionStatusSnapshot().pendingKeys['credit:cst_01hk010003']).toBeUndefined();
+    expect(getActionStatusSnapshot().pendingKeys[`credit:cst_01hk010003:${uid}`]).toBeUndefined();
     expect(getActionStatusSnapshot().lastError).toBe('Network write failed');
+  });
+
+  it('allows concurrent writes for different members on the same coaster and different settings fields', async () => {
+    const loggedMembers: string[] = [];
+    const patchedKeys: string[] = [];
+    const base = createLocalStorageTransport(createMemoryStorage());
+
+    const slowTransport: DataTransport = {
+      ...base,
+      logCredit(input) {
+        loggedMembers.push(...input.memberUids);
+        return new Promise<void>(() => {});
+      },
+      updateHouseholdSettings(partial) {
+        patchedKeys.push(...Object.keys(partial.preferences ?? {}));
+        return new Promise<void>(() => {});
+      },
+    };
+    stopSync();
+    setDataTransport(slowTransport);
+    stopSync = startDataSync();
+
+    const uid1 = DEFAULT_HOUSEHOLD.members[0]?.uid ?? 'usr_01hk000001';
+    const uid2 = DEFAULT_HOUSEHOLD.members[1]?.uid ?? 'usr_01hk000002';
+
+    logCreditCommand({
+      coasterId: 'cst_01hk010003',
+      memberUids: [uid1],
+      date: '2026-08-01',
+      timeOfDay: 'day',
+    });
+    logCreditCommand({
+      coasterId: 'cst_01hk010003',
+      memberUids: [uid2],
+      date: '2026-08-01',
+      timeOfDay: 'day',
+    });
+    expect(loggedMembers).toEqual([uid1, uid2]);
+
+    updateHouseholdSettingsCommand({ preferences: { avoid_tolls: false } });
+    updateHouseholdSettingsCommand({ preferences: { include_water_parks: true } });
+    expect(patchedKeys).toEqual(['avoid_tolls', 'include_water_parks']);
   });
 
   it('keeps ephemeral UI store toggles isolated from domain stores', () => {

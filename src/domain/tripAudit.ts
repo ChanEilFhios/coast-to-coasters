@@ -1,6 +1,10 @@
 import { estimateRoadDrive } from './geoMath';
 import type { TripAuditResult, TripAuditWarning, TripDayMetric } from './mathTypes';
-import { calculateParkBaselineHours, classifyVisitDuration } from './pacingMath';
+import {
+  calculateParkBaselineHours,
+  classifyVisitDuration,
+  evaluatePassPrivilegesForPark,
+} from './pacingMath';
 import type { Household, Park, Trip } from './types';
 
 export function auditTrip(
@@ -11,6 +15,19 @@ export function auditTrip(
   const warnings: TripAuditWarning[] = [];
   const dayMetrics: TripDayMetric[] = [];
   const prefs = household.preferences;
+  const neverAgainCoasterIds = new Set<string>();
+  if (household.members.length > 0) {
+    const firstUid = household.members[0]?.uid;
+    const firstCredits = firstUid ? (household.credits[firstUid] ?? {}) : {};
+    for (const [coasterId, entry] of Object.entries(firstCredits)) {
+      if (
+        entry.never_again &&
+        household.members.every((m) => household.credits[m.uid]?.[coasterId]?.never_again)
+      ) {
+        neverAgainCoasterIds.add(coasterId);
+      }
+    }
+  }
 
   for (const day of tripDoc.days) {
     const dayNum = day.day_number;
@@ -50,11 +67,17 @@ export function auditTrip(
       const catalogPark = parksById[parkStop.park_id];
       let parkHours = parkStop.calculated_duration_hours;
       if (typeof parkHours !== 'number' && catalogPark) {
+        const hasFastLanePass = evaluatePassPrivilegesForPark(
+          catalogPark,
+          household.active_season_passes
+        ).includesFastLane;
         parkHours = calculateParkBaselineHours(catalogPark, {
           touringStyle: tripDoc.pace_settings?.touring_style ?? prefs.default_pacing_style,
           partyPace: tripDoc.pace_settings?.party_pace ?? prefs.party_transit_pace,
-          fastpassStrategy: tripDoc.pace_settings?.fastpass_strategy ?? 'standby',
+          fastpassStrategy:
+            tripDoc.pace_settings?.fastpass_strategy ?? (hasFastLanePass ? 'express' : 'standby'),
           partyComposition: tripDoc.party_composition ?? null,
+          neverAgainCoasterIds,
         }).durationHours;
       }
       const roundedHours = Number((parkHours ?? 0).toFixed(1));
@@ -97,20 +120,22 @@ export function auditTrip(
         });
       }
 
-      const firstStop = day.parks[0];
-      const secondStop = day.parks[1];
-      const firstPark = firstStop ? parksById[firstStop.park_id] : undefined;
-      const secondPark = secondStop ? parksById[secondStop.park_id] : undefined;
+      for (let i = 0; i < day.parks.length - 1; i += 1) {
+        const firstStop = day.parks[i];
+        const secondStop = day.parks[i + 1];
+        const firstPark = firstStop ? parksById[firstStop.park_id] : undefined;
+        const secondPark = secondStop ? parksById[secondStop.park_id] : undefined;
 
-      if (firstPark && secondPark) {
-        const interParkDrive = estimateRoadDrive(firstPark.coordinates, secondPark.coordinates);
-        if (interParkDrive.driveMinutes > 90) {
-          warnings.push({
-            day_number: dayNum,
-            type: 'DOUBLE_HEADER_TRANSIT_EXCEEDED',
-            severity: 'warning',
-            message: `Day ${dayNum} double-header transit between ${firstPark.name} and ${secondPark.name} is ${interParkDrive.driveMinutes} mins (exceeds 90-min limit).`,
-          });
+        if (firstPark && secondPark) {
+          const interParkDrive = estimateRoadDrive(firstPark.coordinates, secondPark.coordinates);
+          if (interParkDrive.driveMinutes > 90) {
+            warnings.push({
+              day_number: dayNum,
+              type: 'DOUBLE_HEADER_TRANSIT_EXCEEDED',
+              severity: 'warning',
+              message: `Day ${dayNum} double-header transit between ${firstPark.name} and ${secondPark.name} is ${interParkDrive.driveMinutes} mins (exceeds 90-min limit).`,
+            });
+          }
         }
       }
     }

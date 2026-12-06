@@ -6,7 +6,7 @@ import {
 } from '../../services/locationService';
 import { getCatalogSnapshot } from '../sync/syncStores';
 import { useUiStore } from '../ui/uiStore';
-import { runCommand } from './actionStatusStore';
+import { actionStatusInternal, runCommand } from './actionStatusStore';
 
 export function refreshLocationCommand(forceFresh: boolean): void {
   runCommand('gps:locate', async () => {
@@ -23,7 +23,14 @@ export function refreshLocationCommand(forceFresh: boolean): void {
         return;
       }
 
-      if (!reading) return;
+      if (!reading) {
+        if (forceFresh) {
+          actionStatusInternal.setError(
+            'Could not determine your GPS location. Check device location services and try again.'
+          );
+        }
+        return;
+      }
 
       ui.setGpsPermissionState('granted');
       const parks = getCatalogSnapshot().parks;

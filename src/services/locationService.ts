@@ -20,6 +20,79 @@ const NominatimResponseSchema = z.object({
     .optional(),
 });
 
+const STATE_ABBREVIATIONS: Record<string, string> = {
+  alabama: 'AL',
+  alaska: 'AK',
+  arizona: 'AZ',
+  arkansas: 'AR',
+  california: 'CA',
+  colorado: 'CO',
+  connecticut: 'CT',
+  delaware: 'DE',
+  'district of columbia': 'DC',
+  florida: 'FL',
+  georgia: 'GA',
+  hawaii: 'HI',
+  idaho: 'ID',
+  illinois: 'IL',
+  indiana: 'IN',
+  iowa: 'IA',
+  kansas: 'KS',
+  kentucky: 'KY',
+  louisiana: 'LA',
+  maine: 'ME',
+  maryland: 'MD',
+  massachusetts: 'MA',
+  michigan: 'MI',
+  minnesota: 'MN',
+  mississippi: 'MS',
+  missouri: 'MO',
+  montana: 'MT',
+  nebraska: 'NE',
+  nevada: 'NV',
+  'new hampshire': 'NH',
+  'new jersey': 'NJ',
+  'new mexico': 'NM',
+  'new york': 'NY',
+  'north carolina': 'NC',
+  'north dakota': 'ND',
+  ohio: 'OH',
+  oklahoma: 'OK',
+  oregon: 'OR',
+  pennsylvania: 'PA',
+  'rhode island': 'RI',
+  'south carolina': 'SC',
+  'south dakota': 'SD',
+  tennessee: 'TN',
+  texas: 'TX',
+  utah: 'UT',
+  vermont: 'VT',
+  virginia: 'VA',
+  washington: 'WA',
+  'west virginia': 'WV',
+  wisconsin: 'WI',
+  wyoming: 'WY',
+  alberta: 'AB',
+  'british columbia': 'BC',
+  manitoba: 'MB',
+  'new brunswick': 'NB',
+  'newfoundland and labrador': 'NL',
+  'northwest territories': 'NT',
+  'nova scotia': 'NS',
+  nunavut: 'NU',
+  ontario: 'ON',
+  'prince edward island': 'PE',
+  quebec: 'QC',
+  québec: 'QC',
+  saskatchewan: 'SK',
+  yukon: 'YT',
+};
+
+function abbreviateRegion(region: string): string {
+  const trimmed = region.trim();
+  return STATE_ABBREVIATIONS[trimmed.toLowerCase()] ?? trimmed;
+}
+
 export function parseNominatimCityState(raw: unknown): string | null {
   const parsed = NominatimResponseSchema.safeParse(raw);
   if (!parsed.success || !parsed.data.address) return null;
@@ -28,7 +101,7 @@ export function parseNominatimCityState(raw: unknown): string | null {
   const locality = addr.city || addr.town || addr.village || addr.county;
   const state = addr.state;
   if (!locality || !state) return null;
-  return `${locality}, ${state}`;
+  return `${locality}, ${abbreviateRegion(state)}`;
 }
 
 export async function queryGpsPermission(): Promise<GpsPermissionStatus> {
@@ -85,7 +158,7 @@ export function getCurrentCoordinates(
 export async function reverseGeocodeCityState(coords: Coordinates): Promise<string | null> {
   try {
     const res = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${coords.latitude}&lon=${coords.longitude}&zoom=10`,
+      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${coords.latitude}&lon=${coords.longitude}&zoom=12`,
       { signal: AbortSignal.timeout(4000) }
     );
     if (!res.ok) return null;

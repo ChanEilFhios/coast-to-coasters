@@ -24,7 +24,8 @@ export function logCreditCommand(input: CreditLogInput): void {
     return;
   }
 
-  runCommand(`credit:${parsed.data.coasterId}`, () =>
+  const memberKey = [...parsed.data.memberUids].sort().join(',');
+  runCommand(`credit:${parsed.data.coasterId}:${memberKey}`, () =>
     getDataTransport().logCredit(parsed.data)
   );
 }
@@ -65,13 +66,23 @@ export function updateHouseholdSettingsCommand(partial: HouseholdSettingsPatch):
     );
     return;
   }
-  const hasChange = Object.values(parsed.data).some((v) => v !== undefined);
-  if (!hasChange) {
+  const changedKeys: string[] = [];
+  for (const [key, value] of Object.entries(parsed.data)) {
+    if (value === undefined) continue;
+    if (key === 'preferences' && typeof value === 'object' && value !== null) {
+      for (const [prefKey, prefVal] of Object.entries(value)) {
+        if (prefVal !== undefined) changedKeys.push(`preferences.${prefKey}`);
+      }
+    } else {
+      changedKeys.push(key);
+    }
+  }
+  if (changedKeys.length === 0) {
     actionStatusInternal.setError('No household changes supplied.');
     return;
   }
 
-  runCommand('household:settings', () =>
+  runCommand(`household:settings:${changedKeys.sort().join(',')}`, () =>
     getDataTransport().updateHouseholdSettings(parsed.data)
   );
 }

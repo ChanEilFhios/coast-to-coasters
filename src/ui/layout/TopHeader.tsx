@@ -24,6 +24,7 @@ export default function TopHeader({ urlState, onNavigate }: TopHeaderProps) {
   const setAiPanelOpen = useUiStore((s) => s.setAiPanelOpen);
 
   const activePark = activeParkGeofenceId ? parksById[activeParkGeofenceId] : undefined;
+  const homeLabel = `${household.home_base.city}, ${household.home_base.state}`;
   const currentMember =
     household.members.find((m) => m.uid === authUser?.uid) ?? household.members[0];
   const displayName = currentMember?.displayName ?? authUser?.displayName ?? 'Guest';
@@ -59,7 +60,7 @@ export default function TopHeader({ urlState, onNavigate }: TopHeaderProps) {
           }`}
         />
         <span className="truncate">
-          {isLocating ? 'Locating...' : activePark ? activePark.name : currentLocationLabel}
+          {isLocating ? 'Locating...' : activePark ? activePark.name : (currentLocationLabel ?? homeLabel)}
         </span>
       </button>
 
@@ -103,6 +104,7 @@ export default function TopHeader({ urlState, onNavigate }: TopHeaderProps) {
           onClick={() => onNavigate({ route: 'settings' })}
           title="Household Settings"
           aria-label="Household Settings"
+          aria-current={urlState.route === 'settings' ? 'page' : undefined}
           className={`md:hidden min-h-10 min-w-10 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
             urlState.route === 'settings'
               ? 'bg-amber-500 text-slate-950 font-bold shadow'

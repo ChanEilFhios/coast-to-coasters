@@ -99,4 +99,51 @@ describe('domain/tripAudit', () => {
     expect(types.has('DOUBLE_HEADER_TRANSIT_EXCEEDED')).toBe(true);
     expect(types.has('BLACKLISTED_BRAND_DETECTED')).toBe(true);
   });
+
+  it('checks 3-park transit pairs beyond the first two and honors Fast Lane passes and never_again', () => {
+    const strickersGrove = PARKS.find((p) => p.slug === 'strickers-grove');
+    expect(KINGS_ISLAND).toBeDefined();
+    expect(strickersGrove).toBeDefined();
+    expect(HERSHEYPARK).toBeDefined();
+    if (!KINGS_ISLAND || !strickersGrove || !HERSHEYPARK) return;
+
+    const uid1 = DEFAULT_HOUSEHOLD.members[0]?.uid ?? 'usr_01hk000001';
+    const uid2 = DEFAULT_HOUSEHOLD.members[1]?.uid ?? 'usr_01hk000002';
+    const anchorId = KINGS_ISLAND.coasters[0]?.id ?? '';
+
+    const householdWithSkip: typeof DEFAULT_HOUSEHOLD = {
+      ...DEFAULT_HOUSEHOLD,
+      credits: {
+        [uid1]: { [anchorId]: { never_again: true, notes: '', rides: [] } },
+        [uid2]: { [anchorId]: { never_again: true, notes: '', rides: [] } },
+      },
+    };
+
+    const threeParkTrip: Trip = {
+      id: 'trp_three_parks',
+      household_id: DEFAULT_HOUSEHOLD.id,
+      title: 'Three Park Check',
+      status: 'planning',
+      start_date: '2026-08-01',
+      end_date: '2026-08-01',
+      packing_checklist: [],
+      days: [
+        {
+          day_number: 1,
+          date: '2026-08-01',
+          drive_legs: [],
+          parks: [
+            { park_id: KINGS_ISLAND.id, target_coaster_ids: [] },
+            { park_id: strickersGrove.id, target_coaster_ids: [] },
+            { park_id: HERSHEYPARK.id, target_coaster_ids: [] },
+          ],
+        },
+      ],
+    };
+
+    const result = auditTrip(threeParkTrip, householdWithSkip, PARKS_BY_ID);
+    expect(result.warnings.some((w) => w.type === 'DOUBLE_HEADER_TRANSIT_EXCEEDED')).toBe(true);
+    const kiMetric = result.dayMetrics[0]?.parkClassifications[0];
+    expect(kiMetric?.durationHours).toBeLessThan(7);
+  });
 });
