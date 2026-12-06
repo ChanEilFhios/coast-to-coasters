@@ -2,6 +2,20 @@ import { estimateRoadDrive } from '../../domain/geoMath';
 import { countOperatingCoasters, getParkChainColor } from '../../domain/parkColors';
 import type { HomeBase, Park } from '../../domain/types';
 
+export interface PinDotOptions {
+  fill: string;
+  stroke: string;
+  isHome?: boolean;
+}
+
+export function buildPinDotElement(options: PinDotOptions): HTMLSpanElement {
+  const dot = document.createElement('span');
+  dot.className = options.isHome ? 'c2c-pin-dot c2c-pin-dot-home' : 'c2c-pin-dot';
+  dot.style.backgroundColor = options.fill;
+  dot.style.borderColor = options.stroke;
+  return dot;
+}
+
 export function buildTooltipElement(text: string): HTMLElement {
   const span = document.createElement('span');
   span.textContent = text;

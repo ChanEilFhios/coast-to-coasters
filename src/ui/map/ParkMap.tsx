@@ -4,7 +4,7 @@ import { LocateFixed, WifiOff } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { buildChainLegend, getParkChainColor } from '../../domain/parkColors';
 import type { HomeBase, Park } from '../../domain/types';
-import { buildParkPopupElement, buildTooltipElement } from './mapDom';
+import { buildParkPopupElement, buildPinDotElement, buildTooltipElement } from './mapDom';
 
 export interface ParkMapProps {
   parks: Park[];
@@ -13,9 +13,17 @@ export interface ParkMapProps {
   onSelectPark: (slug: string | undefined) => void;
 }
 
+interface ParkMarkerEntry {
+  marker: L.Marker;
+  dot: HTMLSpanElement;
+}
+
 const DEFAULT_ZOOM = 5;
-const PIN_RADIUS_DEFAULT = 7;
-const PIN_RADIUS_SELECTED = 10;
+const PIN_HIT_SIZE = 24;
+const PIN_ANCHOR = 12;
+const PIN_POPUP_OFFSET = -10;
+const HOME_Z_INDEX_OFFSET = -50;
+const SELECTED_Z_INDEX_OFFSET = 1000;
 
 export default function ParkMap({
   parks,
@@ -27,7 +35,7 @@ export default function ParkMap({
   const mapRef = useRef<L.Map | null>(null);
   const parkLayerRef = useRef<L.LayerGroup | null>(null);
   const homeLayerRef = useRef<L.LayerGroup | null>(null);
-  const markerBySlugRef = useRef<Map<string, L.CircleMarker>>(new Map());
+  const markerBySlugRef = useRef<Map<string, ParkMarkerEntry>>(new Map());
   const prevSelectedSlugRef = useRef<string | undefined>(undefined);
   const onSelectParkRef = useRef(onSelectPark);
   const homeBaseRef = useRef(homeBase);
@@ -111,20 +119,29 @@ export default function ParkMap({
     if (!homeLayer) return;
 
     homeLayer.clearLayers();
-    const homeMarker = L.circleMarker(
+    const dot = buildPinDotElement({
+      fill: '#fbbf24',
+      stroke: '#ffffff',
+      isHome: true,
+    });
+    const icon = L.divIcon({
+      className: 'c2c-pin-icon c2c-home-pin',
+      html: dot,
+      iconSize: [PIN_HIT_SIZE, PIN_HIT_SIZE],
+      iconAnchor: [PIN_ANCHOR, PIN_ANCHOR],
+      tooltipAnchor: [0, PIN_POPUP_OFFSET],
+    });
+    const homeMarker = L.marker(
       [homeBase.coordinates.latitude, homeBase.coordinates.longitude],
       {
-        radius: 8,
-        fillColor: '#fbbf24',
-        color: '#ffffff',
-        weight: 2.5,
-        fillOpacity: 1,
-        className: 'c2c-home-pin',
+        icon,
+        zIndexOffset: HOME_Z_INDEX_OFFSET,
+        keyboard: false,
       }
     );
     homeMarker.bindTooltip(
       buildTooltipElement(`Home Base: ${homeBase.city}, ${homeBase.state}`),
-      { direction: 'top', offset: [0, -8] }
+      { direction: 'top' }
     );
     homeMarker.addTo(homeLayer);
   }, [homeBase]);
@@ -138,21 +155,25 @@ export default function ParkMap({
 
     for (const park of parks) {
       const spec = getParkChainColor(park.chain);
-      const marker = L.circleMarker(
-        [park.coordinates.latitude, park.coordinates.longitude],
-        {
-          radius: PIN_RADIUS_DEFAULT,
-          fillColor: spec.fill,
-          color: spec.stroke,
-          weight: 1.5,
-          fillOpacity: 0.92,
-          className: 'c2c-park-pin',
-        }
-      );
+      const dot = buildPinDotElement({
+        fill: spec.fill,
+        stroke: spec.stroke,
+      });
+      const icon = L.divIcon({
+        className: 'c2c-pin-icon c2c-park-pin',
+        html: dot,
+        iconSize: [PIN_HIT_SIZE, PIN_HIT_SIZE],
+        iconAnchor: [PIN_ANCHOR, PIN_ANCHOR],
+        popupAnchor: [0, PIN_POPUP_OFFSET],
+        tooltipAnchor: [0, PIN_POPUP_OFFSET],
+      });
+      const marker = L.marker([park.coordinates.latitude, park.coordinates.longitude], {
+        icon,
+        alt: park.name,
+      });
 
       marker.bindTooltip(buildTooltipElement(park.name), {
         direction: 'top',
-        offset: [0, -8],
       });
       marker.bindPopup(() => buildParkPopupElement(park, homeBaseRef.current), {
         maxWidth: 260,
@@ -165,7 +186,7 @@ export default function ParkMap({
       });
 
       marker.addTo(parkLayer);
-      markerBySlugRef.current.set(park.slug, marker);
+      markerBySlugRef.current.set(park.slug, { marker, dot });
     }
   }, [parks]);
 
@@ -176,9 +197,9 @@ export default function ParkMap({
     const prevSlug = prevSelectedSlugRef.current;
     prevSelectedSlugRef.current = selectedParkSlug;
 
-    for (const marker of markerBySlugRef.current.values()) {
-      marker.setRadius(PIN_RADIUS_DEFAULT);
-      marker.setStyle({ weight: 1.5 });
+    for (const entry of markerBySlugRef.current.values()) {
+      entry.dot.classList.remove('c2c-pin-dot-selected');
+      entry.marker.setZIndexOffset(0);
     }
 
     if (!selectedParkSlug) {
@@ -186,23 +207,22 @@ export default function ParkMap({
       return;
     }
 
-    const activeMarker = markerBySlugRef.current.get(selectedParkSlug);
-    if (!activeMarker) {
+    const activeEntry = markerBySlugRef.current.get(selectedParkSlug);
+    if (!activeEntry) {
       map.closePopup();
       return;
     }
 
-    activeMarker.setRadius(PIN_RADIUS_SELECTED);
-    activeMarker.setStyle({ weight: 2.5 });
-    activeMarker.bringToFront();
+    activeEntry.dot.classList.add('c2c-pin-dot-selected');
+    activeEntry.marker.setZIndexOffset(SELECTED_Z_INDEX_OFFSET);
 
     if (prevSlug !== selectedParkSlug) {
-      const latLng = activeMarker.getLatLng();
+      const latLng = activeEntry.marker.getLatLng();
       if (!map.getBounds().contains(latLng)) {
         map.panTo(latLng, { animate: true });
       }
-      if (!activeMarker.isPopupOpen()) {
-        activeMarker.openPopup();
+      if (!activeEntry.marker.isPopupOpen()) {
+        activeEntry.marker.openPopup();
       }
     }
   }, [selectedParkSlug, parks]);

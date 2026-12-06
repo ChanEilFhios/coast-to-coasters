@@ -15,8 +15,8 @@ description: >-
    - Keep floating controls inside the map cell on the `z-10` tier.
 3. **CSS Grid Resize Safety (`ResizeObserver`)**:
    - Bind a `ResizeObserver` on the map container that invokes `map.invalidateSize({ animate: false })` whenever CSS Grid columns resize (such as toggling `DockedAiDrawer` or switching viewport breakpoints), plus one `requestAnimationFrame` settle on initial mount.
-4. **Vector Markers Over Default PNG Pins**:
-   - Render parks and home base using `L.circleMarker` instead of default `L.marker` image pins so Vite bundling never breaks default Leaflet PNG icon URLs and styles stay crisp on dark basemaps.
+4. **DOM DivIcon Circle Markers Over PNG Pins and CircleMarker**:
+   - Render parks and home base using `L.marker` with a DOM-constructed `L.divIcon` CSS circle (built via `document.createElement` in `mapDom.ts`) instead of default `L.marker` PNG pins (which break under Vite bundling) or `L.circleMarker` (Leaflet's SVG/Canvas renderer scales the entire vector pane during zoom animations, causing dots to balloon/shrink and visually snap back on `zoomend`, whereas `L.marker` animates via `translate3d` at a constant pixel size).
 5. **Safe Popup DOM Construction**:
    - Build popup DOM elements via `document.createElement` and `textContent` (never `innerHTML`) to eliminate HTML-injection risk from user-editable or catalog fields.
 6. **Clean Unmount & Keyless Dark Basemap Fallback**:
