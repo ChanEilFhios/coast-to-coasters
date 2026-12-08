@@ -62,7 +62,7 @@ export default function CoasterRosterSection({
   return (
     <section
       aria-label="Coaster Lineup"
-      className="space-y-2.5 pt-1 border-t border-slate-800 min-w-0"
+      className="space-y-2.5 pt-2.5 border-t border-slate-800 min-w-0"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">
