@@ -152,10 +152,4 @@ export function buildMapLegend(items: ExploreParkItem[], colorBy: MapColorMode):
     .filter((entry) => entry.count > 0);
 }
 
-export function countOperatingCoasters(park: Park): number {
-  let count = 0;
-  for (const coaster of park.coasters) {
-    if (coaster.status === 'operating') count += 1;
-  }
-  return count;
-}
+export { countOperatingCoasters } from './pacingMath';

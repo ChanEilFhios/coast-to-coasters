@@ -133,7 +133,7 @@ describe('domain/geoMath', () => {
     expect(defaultRings[2]?.radiusMeters).toBeGreaterThan(defaultRings[1]?.radiusMeters ?? 0);
     expect(defaultRings[3]?.radiusMeters).toBe(estimateDriveRadiusMeters(10));
 
-    const deduped = buildDriveRingSpecs(2, 12);
+    const deduped = buildDriveRingSpecs(2, 10);
     expect(deduped.map((r) => r.label)).toEqual(['2h', '10h']);
     expect(estimateDriveRadiusMeters(0)).toBe(0);
 
@@ -150,5 +150,15 @@ describe('domain/geoMath', () => {
     expect(wofDrive.driveHours).toBeLessThanOrEqual(10.2);
     expect(sfgaDrive.driveHours).toBeGreaterThanOrEqual(8.5);
     expect(sfgaDrive.driveHours).toBeLessThanOrEqual(10.0);
+
+    const customOver10 = buildDriveRingSpecs(4.5, 11);
+    expect(customOver10.map((r) => r.label)).toEqual(['2h', '4.5h', '11h']);
+
+    const onLineDetour = evaluateCorridorDetour(
+      { latitude: 39.0, longitude: -84.0 },
+      { latitude: 41.0, longitude: -84.0 },
+      { latitude: 40.0, longitude: -84.0 }
+    );
+    expect(onLineDetour.addedDetourMinutes).toBeGreaterThanOrEqual(0);
   });
 });

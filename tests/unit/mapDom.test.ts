@@ -1,0 +1,63 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  buildPinDotElement,
+  buildRingLabelElement,
+  buildTooltipElement,
+  setMarkerAccessibleLabel,
+} from '../../src/ui/map/mapDom';
+
+interface FakeElement {
+  tagName: string;
+  className: string;
+  textContent: string | null;
+  style: { backgroundColor: string; borderColor: string };
+  attributes: Record<string, string>;
+  setAttribute(name: string, value: string): void;
+}
+
+function makeFakeDocument() {
+  return {
+    createElement(tag: string): FakeElement {
+      const attrs: Record<string, string> = {};
+      return {
+        tagName: tag.toUpperCase(),
+        className: '',
+        textContent: null,
+        style: { backgroundColor: '', borderColor: '' },
+        attributes: attrs,
+        setAttribute(name: string, value: string) {
+          attrs[name] = value;
+        },
+      };
+    },
+  };
+}
+
+describe('ui/map/mapDom', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('builds safe DOM elements without HTML injection and applies accessible marker labels', () => {
+    vi.stubGlobal('document', makeFakeDocument());
+
+    const dot = buildPinDotElement({ fill: '#2563eb', stroke: '#93c5fd' });
+    expect(dot.className).toBe('c2c-pin-dot');
+    expect(dot.style.backgroundColor).toBe('#2563eb');
+    expect(dot.style.borderColor).toBe('#93c5fd');
+
+    const tooltip = buildTooltipElement('<script>alert(1)</script>');
+    expect(tooltip.textContent).toBe('<script>alert(1)</script>');
+
+    const ringLabel = buildRingLabelElement('10h');
+    expect(ringLabel.className).toBe('c2c-ring-label');
+    expect(ringLabel.textContent).toBe('10h');
+
+    const fakeMarkerEl = makeFakeDocument().createElement('div');
+    setMarkerAccessibleLabel(fakeMarkerEl as unknown as HTMLElement, 'Kings Island');
+    expect(fakeMarkerEl.attributes.role).toBe('button');
+    expect(fakeMarkerEl.attributes['aria-label']).toBe('Kings Island');
+
+    expect(() => setMarkerAccessibleLabel(undefined, 'Ignored')).not.toThrow();
+  });
+});

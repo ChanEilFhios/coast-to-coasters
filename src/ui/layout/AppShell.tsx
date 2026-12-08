@@ -134,7 +134,10 @@ export default function AppShell({ urlState, onNavigate }: AppShellProps) {
         <GpsPermissionBanner />
 
         {lastError && (
-          <div className="shrink-0 bg-rose-950/70 border-b border-rose-500/40 px-4 py-2 text-xs text-rose-200 flex items-center justify-between gap-2">
+          <div
+            role="alert"
+            className="shrink-0 bg-rose-950/70 border-b border-rose-500/40 px-4 py-2 text-xs text-rose-200 flex items-center justify-between gap-2"
+          >
             <span className="truncate">{lastError}</span>
             <button
               type="button"

@@ -36,7 +36,8 @@ export function useUrlState(): UrlState {
 
 export function navigateUrlState(next: UrlState, options?: NavigateOptions): void {
   const nextHash = serializeUrlState(next);
-  if (window.location.hash !== nextHash) {
+  const currentNormalized = window.location.hash || '#/explore';
+  if (currentNormalized !== nextHash) {
     if (options?.replace) {
       window.history.replaceState(null, '', nextHash);
     } else {

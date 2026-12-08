@@ -141,8 +141,10 @@ export function evaluateCorridorDetour(
   const directDrive = estimateRoadDrive(originCoords, destCoords);
   const leg1Drive = estimateRoadDrive(originCoords, waypointCoords);
   const leg2Drive = estimateRoadDrive(waypointCoords, destCoords);
-  const addedDetourMinutes =
-    leg1Drive.driveMinutes + leg2Drive.driveMinutes - directDrive.driveMinutes;
+  const addedDetourMinutes = Math.max(
+    0,
+    leg1Drive.driveMinutes + leg2Drive.driveMinutes - directDrive.driveMinutes
+  );
 
   const isValidCorridorStop =
     isForwardProgress &&
@@ -229,12 +231,18 @@ export function buildDriveRingSpecs(
     { hours: 2, tone: 'short' },
     { hours: parkDayHours, tone: 'park' },
     { hours: travelDayHours, tone: 'travel' },
-    { hours: maxRangeHours, tone: 'max' },
   ];
+  const includeMax =
+    Number.isFinite(maxRangeHours) &&
+    maxRangeHours > 0 &&
+    parkDayHours <= maxRangeHours &&
+    travelDayHours <= maxRangeHours;
+  if (includeMax) {
+    candidates.push({ hours: maxRangeHours, tone: 'max' });
+  }
 
-  const maxLimit = Number.isFinite(maxRangeHours) && maxRangeHours > 0 ? maxRangeHours : Infinity;
   const sorted = candidates
-    .filter((entry) => Number.isFinite(entry.hours) && entry.hours > 0 && entry.hours <= maxLimit)
+    .filter((entry) => Number.isFinite(entry.hours) && entry.hours > 0)
     .sort((a, b) => a.hours - b.hours);
 
   const seenHours = new Set<number>();

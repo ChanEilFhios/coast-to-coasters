@@ -1,6 +1,11 @@
 import { estimateRoadDrive } from './geoMath';
 import type { ParkBaselineResult, PassPrivileges, RoadDriveEstimate } from './mathTypes';
-import { calculateParkBaselineHours, evaluatePassPrivilegesForPark } from './pacingMath';
+import {
+  calculateParkBaselineHours,
+  countOperatingCoasters,
+  evaluatePassPrivilegesForPark,
+  getHouseholdNeverAgainIds,
+} from './pacingMath';
 import type { Coaster, Household, Park, VisitLengthFilter } from './types';
 
 export interface ExploreFilters {
@@ -37,18 +42,7 @@ export function getVisitLengthTier(durationHours: number): VisitLengthFilter {
 
 export function buildExploreParkItems(parks: Park[], household: Household): ExploreParkItem[] {
   const memberUids = household.members.map((m) => m.uid);
-  const neverAgainCoasterIds = new Set<string>();
-  if (memberUids.length > 0) {
-    const firstCredits = household.credits[memberUids[0] ?? ''] ?? {};
-    for (const [coasterId, entry] of Object.entries(firstCredits)) {
-      if (
-        entry.never_again &&
-        memberUids.every((uid) => household.credits[uid]?.[coasterId]?.never_again)
-      ) {
-        neverAgainCoasterIds.add(coasterId);
-      }
-    }
-  }
+  const neverAgainCoasterIds = getHouseholdNeverAgainIds(household);
 
   return parks
     .map((park): ExploreParkItem => {
@@ -61,6 +55,7 @@ export function buildExploreParkItems(parks: Park[], household: Household): Expl
         neverAgainCoasterIds,
       });
 
+      const operatingCount = countOperatingCoasters(park);
       const operatingCoasters = park.coasters.filter((c) => c.status === 'operating');
       let bothRiddenCount = 0;
       for (const coaster of operatingCoasters) {
@@ -82,11 +77,11 @@ export function buildExploreParkItems(parks: Park[], household: Household): Expl
         passPrivileges,
         baseline,
         visitTier: getVisitLengthTier(baseline.durationHours),
-        operatingCoasterCount: operatingCoasters.length,
+        operatingCoasterCount: operatingCount,
         bothRiddenCount,
         completionPct:
-          operatingCoasters.length > 0
-            ? Math.round((bothRiddenCount / operatingCoasters.length) * 100)
+          operatingCount > 0
+            ? Math.round((bothRiddenCount / operatingCount) * 100)
             : 0,
         hasAnyVisit,
         matchedCoasters: [],

@@ -163,7 +163,12 @@ export default function ExploreWorkspace({ urlState, onNavigate }: ExploreWorksp
         filteredCount={filteredItems.length}
         totalCount={allItems.length}
         mobileExploreMode={mobileExploreMode}
-        onChangeMobileMode={setMobileExploreMode}
+        onChangeMobileMode={(mode) => {
+          if (mode === 'list' && mobileExploreMode === 'list' && selectedItem) {
+            handleSelectPark(undefined);
+          }
+          setMobileExploreMode(mode);
+        }}
         onNavigate={onNavigate}
         onSubmitSearch={handleSubmitSearch}
       />
@@ -203,6 +208,7 @@ export default function ExploreWorkspace({ urlState, onNavigate }: ExploreWorksp
             {selectedItem ? (
               <ExploreParkSummary
                 item={selectedItem}
+                colorBy={colorBy}
                 homeBase={household.home_base}
                 sisterParks={sisterParks}
                 sisterRadiusMiles={sisterRadiusMiles}

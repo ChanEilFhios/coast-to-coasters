@@ -6,6 +6,7 @@ import {
   classifyVisitDuration,
   computeCreditStats,
   evaluatePassPrivilegesForPark,
+  getHouseholdNeverAgainIds,
 } from '../../src/domain/pacingMath';
 import { DEFAULT_HOUSEHOLD, ParkSchema } from '../../src/domain/schemas';
 import type { Household, Park } from '../../src/domain/types';
@@ -78,6 +79,19 @@ describe('domain/pacingMath', () => {
     ]);
     expect(excluded.diningExcluded).toBe(true);
     expect(excluded.includesDining).toBe(false);
+
+    const paddedMultiPass = evaluatePassPrivilegesForPark(KINGS_ISLAND, [
+      {
+        ...basePass,
+        chain: '  six flags ',
+        valid_year: 2025,
+        includes_all_park_fastlane: false,
+        includes_all_park_dining: false,
+      },
+      { ...basePass, chain: 'Six Flags', valid_year: 2026 },
+    ]);
+    expect(paddedMultiPass.includesFastLane).toBe(true);
+    expect(paddedMultiPass.includesDining).toBe(true);
   });
 
   it('tracks unridden yield and household credit stats accurately', () => {
@@ -152,6 +166,22 @@ describe('domain/pacingMath', () => {
       expect(defunctStats.wifeCount).toBe(2);
       expect(defunctStats.bothCount).toBe(2);
       expect(defunctStats.parkCompletionById[KINGS_ISLAND.id]?.bothRiddenCount).toBe(1);
+
+      const skipSet = getHouseholdNeverAgainIds({
+        ...withDefunct,
+        credits: {
+          [uid1]: {
+            [defunctCoaster.id]: { never_again: true, notes: '', rides: [] },
+            [anchorCoaster.id]: { never_again: true, notes: '', rides: [] },
+          },
+          [uid2]: {
+            [defunctCoaster.id]: { never_again: true, notes: '', rides: [] },
+            [anchorCoaster.id]: { never_again: false, notes: '', rides: [] },
+          },
+        },
+      });
+      expect(skipSet.has(defunctCoaster.id)).toBe(true);
+      expect(skipSet.has(anchorCoaster.id)).toBe(false);
     }
   });
 });

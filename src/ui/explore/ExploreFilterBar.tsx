@@ -14,6 +14,8 @@ interface ExploreFilterBarProps {
   onSubmitSearch: () => void;
 }
 
+const DRIVE_PRESETS = [3, 5, 8, 12];
+
 export default function ExploreFilterBar({
   urlState,
   availableChains,
@@ -27,8 +29,17 @@ export default function ExploreFilterBar({
   const colorBy: MapColorMode = urlState.colorBy ?? 'chain';
   const normalizedChain =
     availableChains.find((c) => c.toLowerCase() === urlState.chain?.trim().toLowerCase()) ?? '';
+  const chainValue = normalizedChain || urlState.chain?.trim() || '';
+  const chainOptions =
+    chainValue && !availableChains.includes(chainValue)
+      ? [chainValue, ...availableChains]
+      : availableChains;
+  const driveOptions =
+    urlState.maxDrive && !DRIVE_PRESETS.includes(urlState.maxDrive)
+      ? [...DRIVE_PRESETS, urlState.maxDrive].sort((a, b) => a - b)
+      : DRIVE_PRESETS;
   const hasActiveFilters = Boolean(
-    urlState.q || normalizedChain || urlState.maxDrive || urlState.visitLength
+    urlState.q || chainValue || urlState.maxDrive || urlState.visitLength
   );
 
   const updateFilter = (patch: Partial<UrlState>, options?: NavigateOptions) => {
@@ -128,16 +139,16 @@ export default function ExploreFilterBar({
 
         <select
           aria-label="Filter by chain"
-          value={normalizedChain}
+          value={chainValue}
           onChange={(e) => updateFilter({ chain: e.target.value || undefined })}
           className={`border text-xs font-medium rounded-lg px-2 py-1.5 min-h-8 shrink-0 cursor-pointer ${
-            normalizedChain
+            chainValue
               ? 'bg-amber-950/40 border-amber-500/60 text-amber-200'
               : 'bg-slate-950/90 border-slate-700/80 text-slate-200'
           }`}
         >
           <option value="">Chain: All</option>
-          {availableChains.map((chain) => (
+          {chainOptions.map((chain) => (
             <option key={chain} value={chain}>
               {chain}
             </option>
@@ -157,10 +168,11 @@ export default function ExploreFilterBar({
           }`}
         >
           <option value="">Drive: Any</option>
-          <option value="3">≤ 3 hrs</option>
-          <option value="5">≤ 5 hrs</option>
-          <option value="8">≤ 8 hrs</option>
-          <option value="12">≤ 12 hrs</option>
+          {driveOptions.map((hrs) => (
+            <option key={hrs} value={hrs}>
+              ≤ {hrs} hrs
+            </option>
+          ))}
         </select>
 
         <select

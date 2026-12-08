@@ -4,39 +4,11 @@ import { Home } from 'lucide-react';
 import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HOME_MARKER_ID, resolveOverlapCycleTarget } from '../../domain/exploreFilters';
-import type { DriveRingSpec } from '../../domain/geoMath';
-import type { MapLegendEntry } from '../../domain/parkColors';
-import type { Coordinates, HomeBase } from '../../domain/types';
 import MapOverlays from './MapOverlays';
-import { buildPinDotElement, buildRingLabelElement, buildTooltipElement, type MapPinData, type SisterParkLink } from './mapDom';
-
-export interface ParkMapProps {
-  pins: MapPinData[];
-  totalParkCount: number;
-  legend: MapLegendEntry[];
-  sisterLinks: SisterParkLink[];
-  driveRings: DriveRingSpec[];
-  ringAnchor: Coordinates;
-  ringAnchorLabel: string;
-  showDriveRings: boolean;
-  onToggleDriveRings: () => void;
-  homeBase: HomeBase;
-  selectedParkSlug?: string;
-  onSelectPark: (slug: string | undefined) => void;
-}
+import * as dom from './mapDom';
 
 interface ParkMarkerEntry { marker: L.Marker; dot: HTMLSpanElement; }
-
-const DEFAULT_ZOOM = 5;
-const OVERLAP_RADIUS_PX = 18;
-const ICON_GEOMETRY = { iconSize: [24, 24] as L.PointExpression, iconAnchor: [12, 12] as L.PointExpression, tooltipAnchor: [0, -10] as L.PointExpression };
-const RING_LABEL_GEOMETRY = { iconSize: [44, 18] as L.PointExpression, iconAnchor: [22, 9] as L.PointExpression };
-const RING_COLORS: Record<DriveRingSpec['tone'], { color: string; opacity: number }> = {
-  short: { color: '#38bdf8', opacity: 0.72 }, park: { color: '#fbbf24', opacity: 0.7 },
-  travel: { color: '#cbd5e1', opacity: 0.62 }, max: { color: '#a78bfa', opacity: 0.62 },
-};
-const HOME_Z_INDEX_OFFSET = -50;
-const SELECTED_Z_INDEX_OFFSET = 1000;
+const ICON_GEOMETRY = { iconSize: dom.PIN_ICON_BOX, iconAnchor: dom.PIN_ICON_ANCHOR, tooltipAnchor: dom.PIN_TOOLTIP_ANCHOR };
 
 function withFlag(ref: MutableRefObject<boolean>, fn: () => void): void {
   ref.current = true;
@@ -46,8 +18,7 @@ function withFlag(ref: MutableRefObject<boolean>, fn: () => void): void {
 export default function ParkMap({
   pins, totalParkCount, legend, sisterLinks, driveRings, ringAnchor,
   ringAnchorLabel, showDriveRings, onToggleDriveRings, homeBase, selectedParkSlug, onSelectPark,
-}: ParkMapProps) {
-
+}: dom.ParkMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const ringLayerRef = useRef<L.LayerGroup | null>(null);
@@ -82,12 +53,14 @@ export default function ParkMap({
     const clickPt = map.latLngToContainerPoint(latLng);
     const cluster: string[] = [];
     for (const [slug, entry] of markerBySlugRef.current.entries()) {
-      if (map.latLngToContainerPoint(entry.marker.getLatLng()).distanceTo(clickPt) <= OVERLAP_RADIUS_PX) cluster.push(slug);
+      if (map.latLngToContainerPoint(entry.marker.getLatLng()).distanceTo(clickPt) <= dom.MAP_DEFAULTS.overlapRadiusPx) {
+        cluster.push(slug);
+      }
     }
     cluster.sort();
 
     const homeMarker = homeMarkerRef.current;
-    if (homeMarker && map.latLngToContainerPoint(homeMarker.getLatLng()).distanceTo(clickPt) <= OVERLAP_RADIUS_PX) {
+    if (homeMarker && map.latLngToContainerPoint(homeMarker.getLatLng()).distanceTo(clickPt) <= dom.MAP_DEFAULTS.overlapRadiusPx) {
       cluster.push(HOME_MARKER_ID);
     }
 
@@ -102,11 +75,11 @@ export default function ParkMap({
     if (!container) return;
 
     const markersBySlug = markerBySlugRef.current;
-    const map = L.map(container, { center: initialCenterRef.current, zoom: DEFAULT_ZOOM, minZoom: 3, maxZoom: 16, zoomControl: true });
-    const tileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
+    const map = L.map(container, {
+      center: initialCenterRef.current, zoom: dom.MAP_DEFAULTS.zoom,
+      minZoom: dom.MAP_DEFAULTS.minZoom, maxZoom: dom.MAP_DEFAULTS.maxZoom, zoomControl: true,
     });
+    const tileLayer = L.tileLayer(dom.OSM_TILE_URL, { maxZoom: 19, attribution: dom.OSM_ATTRIBUTION });
     tileLayer.on('loading', () => { tileStatsRef.current = { loaded: 0, errored: 0 }; });
     tileLayer.on('tileload', () => { tileStatsRef.current.loaded += 1; setTileOffline(false); });
     tileLayer.on('tileerror', () => {
@@ -126,7 +99,19 @@ export default function ParkMap({
     homeBadgeElRef.current = homeBadgeEl;
 
     map.on('movestart', () => { if (!isProgrammaticMoveRef.current) hasUserMovedRef.current = true; });
-    map.on('click', () => { selectedSlugRef.current = undefined; onSelectParkRef.current(undefined); });
+    map.on('click', () => {
+      if (!selectedSlugRef.current) return;
+      selectedSlugRef.current = undefined;
+      onSelectParkRef.current(undefined);
+    });
+
+    const onWindowKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && selectedSlugRef.current) {
+        selectedSlugRef.current = undefined;
+        onSelectParkRef.current(undefined);
+      }
+    };
+    window.addEventListener('keydown', onWindowKeyDown);
 
     const rafId = requestAnimationFrame(() => withFlag(isProgrammaticMoveRef, () => map.invalidateSize({ animate: false })));
     const observer = new ResizeObserver(() => {
@@ -144,6 +129,7 @@ export default function ParkMap({
 
     return () => {
       cancelAnimationFrame(rafId);
+      window.removeEventListener('keydown', onWindowKeyDown);
       observer.disconnect();
       map.remove();
       queueMicrotask(() => homeIconRoot.unmount());
@@ -155,27 +141,26 @@ export default function ParkMap({
   }, []);
 
   useEffect(() => {
-    const homeLayer = homeLayerRef.current;
-    const homeBadgeEl = homeBadgeElRef.current;
-    const map = mapRef.current;
+    const homeLayer = homeLayerRef.current; const homeBadgeEl = homeBadgeElRef.current; const map = mapRef.current;
     if (!homeLayer || !homeBadgeEl) return;
 
     homeLayer.clearLayers();
+    const homeLabel = `Home Base: ${homeBase.city}, ${homeBase.state}`;
     const icon = L.divIcon({ className: 'c2c-pin-icon c2c-home-pin', html: homeBadgeEl, ...ICON_GEOMETRY });
     const homeMarker = L.marker([homeBase.coordinates.latitude, homeBase.coordinates.longitude], {
-      icon, zIndexOffset: HOME_Z_INDEX_OFFSET, alt: `Home Base: ${homeBase.city}, ${homeBase.state}`,
+      icon, zIndexOffset: dom.MAP_DEFAULTS.homeZIndexOffset, alt: homeLabel,
     })
-      .bindTooltip(buildTooltipElement(`Home Base: ${homeBase.city}, ${homeBase.state}`), { direction: 'top' })
+      .bindTooltip(dom.buildTooltipElement(homeLabel), { direction: 'top' })
       .on('click', (event) => handleMarkerClickRef.current(HOME_MARKER_ID, homeMarker.getLatLng(), event))
       .addTo(homeLayer);
+    dom.setMarkerAccessibleLabel(homeMarker.getElement(), homeLabel);
     homeMarkerRef.current = homeMarker;
 
     const [prevLat, prevLng] = lastHomeCoordsRef.current;
-    const nextLat = homeBase.coordinates.latitude;
-    const nextLng = homeBase.coordinates.longitude;
+    const nextLat = homeBase.coordinates.latitude; const nextLng = homeBase.coordinates.longitude;
     if (map && (prevLat !== nextLat || prevLng !== nextLng)) {
       lastHomeCoordsRef.current = [nextLat, nextLng];
-      if (!hasUserMovedRef.current) {
+      if (!hasUserMovedRef.current && !selectedSlugRef.current) {
         withFlag(isProgrammaticMoveRef, () => map.setView([nextLat, nextLng], map.getZoom(), { animate: false }));
       }
     }
@@ -190,8 +175,10 @@ export default function ParkMap({
       for (const pin of pins) {
         const entry = markerBySlugRef.current.get(pin.park.slug);
         if (!entry) continue;
-        entry.dot.style.backgroundColor = pin.fill;
-        entry.dot.style.borderColor = pin.stroke;
+        entry.dot.style.backgroundColor = pin.fill; entry.dot.style.borderColor = pin.stroke;
+        entry.marker.setLatLng([pin.park.coordinates.latitude, pin.park.coordinates.longitude]);
+        entry.marker.setTooltipContent(dom.buildTooltipElement(pin.park.name));
+        dom.setMarkerAccessibleLabel(entry.marker.getElement(), pin.park.name);
       }
       return;
     }
@@ -201,12 +188,13 @@ export default function ParkMap({
     markerBySlugRef.current.clear();
 
     for (const pin of pins) {
-      const dot = buildPinDotElement({ fill: pin.fill, stroke: pin.stroke });
+      const dot = dom.buildPinDotElement({ fill: pin.fill, stroke: pin.stroke });
       const icon = L.divIcon({ className: 'c2c-pin-icon c2c-park-pin', html: dot, ...ICON_GEOMETRY });
       const marker = L.marker([pin.park.coordinates.latitude, pin.park.coordinates.longitude], { icon, alt: pin.park.name })
-        .bindTooltip(buildTooltipElement(pin.park.name), { direction: 'top' })
+        .bindTooltip(dom.buildTooltipElement(pin.park.name), { direction: 'top' })
         .on('click', (event) => handleMarkerClickRef.current(pin.park.slug, marker.getLatLng(), event))
         .addTo(parkLayer);
+      dom.setMarkerAccessibleLabel(marker.getElement(), pin.park.name);
       markerBySlugRef.current.set(pin.park.slug, { marker, dot });
     }
   }, [pins]);
@@ -226,7 +214,7 @@ export default function ParkMap({
     if (!activeEntry) return;
 
     activeEntry.dot.classList.add('c2c-pin-dot-selected');
-    activeEntry.marker.setZIndexOffset(SELECTED_Z_INDEX_OFFSET);
+    activeEntry.marker.setZIndexOffset(dom.MAP_DEFAULTS.selectedZIndexOffset);
     if (prevSlug !== selectedParkSlug && !map.getBounds().contains(activeEntry.marker.getLatLng())) {
       withFlag(isProgrammaticMoveRef, () => map.panTo(activeEntry.marker.getLatLng(), { animate: true }));
     }
@@ -256,15 +244,20 @@ export default function ParkMap({
     if (!showDriveRings) return;
 
     for (const ring of driveRings) {
-      const style = RING_COLORS[ring.tone];
-      L.circle([ringAnchor.latitude, ringAnchor.longitude], {
+      const style = dom.RING_TONE_STYLES[ring.tone];
+      const circle = L.circle([ringAnchor.latitude, ringAnchor.longitude], {
         radius: ring.radiusMeters, color: style.color, opacity: style.opacity,
         weight: 2, dashArray: '6 5', fill: false, interactive: false,
       }).addTo(ringLayer);
 
-      const labelLat = ringAnchor.latitude + ring.straightLineMiles / 69.0;
-      const labelIcon = L.divIcon({ className: 'c2c-ring-label-icon', html: buildRingLabelElement(ring.label), ...RING_LABEL_GEOMETRY });
-      L.marker([labelLat, ringAnchor.longitude], { icon: labelIcon, interactive: false, keyboard: false }).addTo(ringLayer);
+      const labelLat = circle.getBounds().getNorth();
+      const labelIcon = L.divIcon({
+        className: 'c2c-ring-label-icon', html: dom.buildRingLabelElement(ring.label),
+        iconSize: dom.RING_LABEL_SIZE, iconAnchor: dom.RING_LABEL_ANCHOR,
+      });
+      L.marker([labelLat, ringAnchor.longitude], {
+        icon: labelIcon, interactive: false, keyboard: false,
+      }).addTo(ringLayer);
     }
   }, [showDriveRings, driveRings, ringAnchor]);
 
@@ -272,21 +265,13 @@ export default function ParkMap({
     const map = mapRef.current;
     if (map) {
       withFlag(isProgrammaticMoveRef, () =>
-        map.setView([homeBase.coordinates.latitude, homeBase.coordinates.longitude], DEFAULT_ZOOM, { animate: true })
+        map.setView([homeBase.coordinates.latitude, homeBase.coordinates.longitude], dom.MAP_DEFAULTS.zoom, { animate: true })
       );
     }
   };
 
   return (
-    <div
-      className="c2c-map relative isolate h-full w-full min-h-0 min-w-0 rounded-2xl overflow-hidden border border-slate-800 bg-slate-900"
-      onKeyDown={(e) => {
-        if (e.key === 'Escape' && selectedSlugRef.current) {
-          selectedSlugRef.current = undefined;
-          onSelectParkRef.current(undefined);
-        }
-      }}
-    >
+    <div className="c2c-map relative isolate h-full w-full min-h-0 min-w-0 rounded-2xl overflow-hidden border border-slate-800 bg-slate-900">
       <div ref={containerRef} className="h-full w-full min-h-0 min-w-0 isolate z-0" role="region" aria-label="Interactive Park Map" />
       <MapOverlays
         tileOffline={tileOffline} homeBase={homeBase} legend={legend} visibleCount={pins.length}

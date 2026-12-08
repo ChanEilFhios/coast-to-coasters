@@ -145,5 +145,26 @@ describe('domain/tripAudit', () => {
     expect(result.warnings.some((w) => w.type === 'DOUBLE_HEADER_TRANSIT_EXCEEDED')).toBe(true);
     const kiMetric = result.dayMetrics[0]?.parkClassifications[0];
     expect(kiMetric?.durationHours).toBeLessThan(7);
+
+    const overloadedThreePark: Trip = {
+      ...threeParkTrip,
+      id: 'trp_three_overload',
+      days: [
+        {
+          day_number: 1,
+          date: '2026-08-01',
+          drive_legs: [{ from_name: 'Mason, OH', to_name: "Buc-ee's Express", duration_hours: 0.5 }],
+          parks: [
+            { park_id: KINGS_ISLAND.id, calculated_duration_hours: 5.0, target_coaster_ids: [] },
+            { park_id: HERSHEYPARK.id, calculated_duration_hours: 5.0, target_coaster_ids: [] },
+            { park_id: strickersGrove.id, calculated_duration_hours: 2.0, target_coaster_ids: [] },
+          ],
+        },
+      ],
+    };
+    const overloadedAudit = auditTrip(overloadedThreePark, DEFAULT_HOUSEHOLD, PARKS_BY_ID);
+    const overloadedTypes = new Set(overloadedAudit.warnings.map((w) => w.type));
+    expect(overloadedTypes.has('DOUBLE_HEADER_OVERLOAD')).toBe(true);
+    expect(overloadedTypes.has('BLACKLISTED_BRAND_DETECTED')).toBe(true);
   });
 });

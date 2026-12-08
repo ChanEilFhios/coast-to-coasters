@@ -4,6 +4,7 @@ import {
   calculateParkBaselineHours,
   classifyVisitDuration,
   evaluatePassPrivilegesForPark,
+  getHouseholdNeverAgainIds,
 } from './pacingMath';
 import type { Household, Park, Trip } from './types';
 
@@ -15,19 +16,7 @@ export function auditTrip(
   const warnings: TripAuditWarning[] = [];
   const dayMetrics: TripDayMetric[] = [];
   const prefs = household.preferences;
-  const neverAgainCoasterIds = new Set<string>();
-  if (household.members.length > 0) {
-    const firstUid = household.members[0]?.uid;
-    const firstCredits = firstUid ? (household.credits[firstUid] ?? {}) : {};
-    for (const [coasterId, entry] of Object.entries(firstCredits)) {
-      if (
-        entry.never_again &&
-        household.members.every((m) => household.credits[m.uid]?.[coasterId]?.never_again)
-      ) {
-        neverAgainCoasterIds.add(coasterId);
-      }
-    }
-  }
+  const neverAgainCoasterIds = getHouseholdNeverAgainIds(household);
 
   for (const day of tripDoc.days) {
     const dayNum = day.day_number;
@@ -110,13 +99,13 @@ export function auditTrip(
     }
 
     if (day.parks.length >= 2) {
-      const hasHalfDaySqueeze = parkClassifications.some((p) => p.durationHours <= 4.5);
-      if (!hasHalfDaySqueeze) {
+      const nonHalfDayCount = parkClassifications.filter((p) => p.durationHours > 4.5).length;
+      if (nonHalfDayCount > 1) {
         warnings.push({
           day_number: dayNum,
           type: 'DOUBLE_HEADER_OVERLOAD',
           severity: 'warning',
-          message: `Day ${dayNum} schedules ${day.parks.length} parks without a Half-Day Squeeze (≤ 4.5h) park.`,
+          message: `Day ${dayNum} schedules ${day.parks.length} parks without limiting to at most one non-Half-Day Squeeze (> 4.5h) park.`,
         });
       }
 
@@ -141,7 +130,7 @@ export function auditTrip(
     }
 
     const combinedMarkdown = [
-      ...day.drive_legs.map((l) => l.road_strip_markdown ?? ''),
+      ...day.drive_legs.map((l) => `${l.from_name} ${l.to_name} ${l.road_strip_markdown ?? ''}`),
       ...day.parks.map((p) => p.park_strip_markdown ?? ''),
       day.evening_strip_markdown ?? '',
     ].join('\n');

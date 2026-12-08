@@ -2,8 +2,8 @@ import { ArrowLeft, Compass, Map as MapIcon, Ticket } from 'lucide-react';
 import type { ExploreParkItem } from '../../domain/exploreFilters';
 import { formatDriveMinutes } from '../../domain/geoMath';
 import type { SisterParkSummary } from '../../domain/mathTypes';
-import { getParkChainColor } from '../../domain/parkColors';
-import type { HomeBase } from '../../domain/types';
+import { getParkChainColor, resolveParkPinColor } from '../../domain/parkColors';
+import type { HomeBase, MapColorMode } from '../../domain/types';
 import type { MobileExploreMode } from '../../state/ui/uiStore';
 
 export interface SisterParkItem extends SisterParkSummary {
@@ -12,6 +12,7 @@ export interface SisterParkItem extends SisterParkSummary {
 
 interface ExploreParkSummaryProps {
   item: ExploreParkItem;
+  colorBy: MapColorMode;
   homeBase: HomeBase;
   sisterParks: SisterParkItem[];
   sisterRadiusMiles: number;
@@ -26,6 +27,7 @@ const SISTER_RADIUS_PRESETS = [60, 85, 120, 150];
 
 export default function ExploreParkSummary({
   item,
+  colorBy,
   homeBase,
   sisterParks,
   sisterRadiusMiles,
@@ -35,7 +37,7 @@ export default function ExploreParkSummary({
   onShowOnMap,
   onSelectPark,
 }: ExploreParkSummaryProps) {
-  const chainColor = getParkChainColor(item.park.chain);
+  const headerDotColor = resolveParkPinColor(item, colorBy);
   const radiusOptions = SISTER_RADIUS_PRESETS.includes(sisterRadiusMiles)
     ? SISTER_RADIUS_PRESETS
     : [...SISTER_RADIUS_PRESETS, sisterRadiusMiles].sort((a, b) => a - b);
@@ -48,8 +50,8 @@ export default function ExploreParkSummary({
             <span
               className="w-3 h-3 rounded-full shrink-0"
               style={{
-                backgroundColor: chainColor.fill,
-                border: `1.5px solid ${chainColor.stroke}`,
+                backgroundColor: headerDotColor.fill,
+                border: `1.5px solid ${headerDotColor.stroke}`,
               }}
             />
             <h2 className="text-base md:text-lg font-bold text-white truncate">

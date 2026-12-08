@@ -57,37 +57,60 @@ export function classifyVisitDuration(durationHours: number): VisitClassificatio
   return 'Mandatory Multi-Day Anchor (12h+)';
 }
 
+const EMPTY_PASS_PRIVILEGES: PassPrivileges = {
+  hasPassAdmission: false, includesParking: false, includesDining: false,
+  includesFastLane: false, diningExcluded: false, fastLaneExcluded: false,
+};
+
+export function countOperatingCoasters(park: Park): number {
+  return park.coasters.reduce((n, c) => (c.status === 'operating' ? n + 1 : n), 0);
+}
+
+export function getHouseholdNeverAgainIds(household: Household): Set<string> {
+  const ids = new Set<string>();
+  const firstUid = household.members[0]?.uid;
+  if (!firstUid) return ids;
+  for (const [coasterId, entry] of Object.entries(household.credits[firstUid] ?? {})) {
+    if (entry.never_again && household.members.every((m) => household.credits[m.uid]?.[coasterId]?.never_again)) {
+      ids.add(coasterId);
+    }
+  }
+  return ids;
+}
+
 export function evaluatePassPrivilegesForPark(
   park: Park | null | undefined,
   activeSeasonPasses: SeasonPass[] = []
 ): PassPrivileges {
-  const empty: PassPrivileges = {
-    hasPassAdmission: false,
-    includesParking: false,
-    includesDining: false,
-    includesFastLane: false,
-    diningExcluded: false,
-    fastLaneExcluded: false,
-  };
-  if (!park) return empty;
+  if (!park) return EMPTY_PASS_PRIVILEGES;
+  const parkChain = park.chain.trim().toLowerCase();
+  let best: PassPrivileges | null = null;
+  let bestScore = -1;
 
-  const matchingPass = activeSeasonPasses.find(
-    (pass) => pass.chain.toLowerCase() === park.chain.toLowerCase()
-  );
-  if (!matchingPass) return empty;
-
-  const diningExcluded = matchingPass.dining_excluded_park_ids.includes(park.id);
-  const fastLaneExcluded = matchingPass.fastlane_excluded_park_ids.includes(park.id);
-
-  return {
-    hasPassAdmission: true,
-    passTier: matchingPass.pass_tier,
-    includesParking: matchingPass.includes_parking,
-    includesDining: matchingPass.includes_all_park_dining && !diningExcluded,
-    includesFastLane: matchingPass.includes_all_park_fastlane && !fastLaneExcluded,
-    diningExcluded,
-    fastLaneExcluded,
-  };
+  for (const pass of activeSeasonPasses) {
+    if (pass.chain.trim().toLowerCase() !== parkChain) continue;
+    const diningExcluded = pass.dining_excluded_park_ids.includes(park.id);
+    const fastLaneExcluded = pass.fastlane_excluded_park_ids.includes(park.id);
+    const priv: PassPrivileges = {
+      hasPassAdmission: true,
+      passTier: pass.pass_tier,
+      includesParking: pass.includes_parking,
+      includesDining: pass.includes_all_park_dining && !diningExcluded,
+      includesFastLane: pass.includes_all_park_fastlane && !fastLaneExcluded,
+      diningExcluded,
+      fastLaneExcluded,
+    };
+    const score =
+      (priv.includesFastLane ? 4 : 0) +
+      (priv.includesDining ? 2 : 0) +
+      (priv.includesParking ? 1 : 0) +
+      pass.valid_year / 10000;
+    if (score > bestScore) {
+      best = priv;
+      bestScore = score;
+    }
+  }
+  return best ?? EMPTY_PASS_PRIVILEGES;
 }
 
 export function calculateParkBaselineHours(
@@ -95,73 +118,43 @@ export function calculateParkBaselineHours(
   options: BaselineCalculationOptions = {}
 ): ParkBaselineResult {
   const {
-    touringStyle = 'balanced',
-    partyPace = 'agile_adults',
-    fastpassStrategy = 'standby',
-    partyComposition = null,
-    neverAgainCoasterIds = new Set<string>(),
+    touringStyle = 'balanced', partyPace = 'agile_adults',
+    fastpassStrategy = 'standby', partyComposition = null, neverAgainCoasterIds = new Set<string>(),
   } = options;
 
-  const activeCoasters = park.coasters.filter(
-    (c) => c.status === 'operating' && !neverAgainCoasterIds.has(c.id)
-  );
-
+  const activeCoasters = park.coasters.filter((c) => c.status === 'operating' && !neverAgainCoasterIds.has(c.id));
   if (activeCoasters.length === 0) {
     return {
-      durationHours: 0,
-      durationMinutes: 0,
-      visitClassification: 'Half-Day Squeeze (≤ 4.5h)',
-      activeCoasterCount: 0,
-      eligibleChildCoasterCount: 0,
-      riderSwapCoasterCount: 0,
+      durationHours: 0, durationMinutes: 0, visitClassification: 'Half-Day Squeeze (≤ 4.5h)',
+      activeCoasterCount: 0, eligibleChildCoasterCount: 0, riderSwapCoasterCount: 0,
     };
   }
 
-  const childHeight =
-    partyComposition && partyComposition.children > 0
-      ? partyComposition.min_child_height_inches
-      : null;
+  const childHeight = partyComposition && partyComposition.children > 0 ? partyComposition.min_child_height_inches : null;
   const riderSwapEnabled = Boolean(childHeight !== null && partyComposition?.rider_swap_enabled);
-
   let eligibleChildCoasterCount = 0;
   let riderSwapCoasterCount = 0;
 
   const rawRideMinutes = activeCoasters.reduce((sum, coaster) => {
     const tierMinutes = PRESTIGE_TIER_MINUTES[coaster.prestige_tier];
     const capacityPenalty = coaster.capacity_tier === 'Low' ? 20 : 0;
-
     let riderSwapPenalty = 0;
     if (childHeight !== null) {
-      const minHeight = coaster.min_height_inches ?? 48;
-      if (childHeight >= minHeight) {
-        eligibleChildCoasterCount += 1;
-      } else if (riderSwapEnabled && coaster.prestige_tier !== 'kiddie') {
-        riderSwapPenalty = 25;
-        riderSwapCoasterCount += 1;
-      }
+      if (childHeight >= (coaster.min_height_inches ?? 48)) eligibleChildCoasterCount += 1;
+      else if (riderSwapEnabled && coaster.prestige_tier !== 'kiddie') { riderSwapPenalty = 25; riderSwapCoasterCount += 1; }
     } else {
       eligibleChildCoasterCount += 1;
     }
-
     return sum + tierMinutes + capacityPenalty + riderSwapPenalty;
   }, 0);
 
-  const baseBufferMinutes = 90;
   const totalMinutes = Math.round(
-    (rawRideMinutes + baseBufferMinutes) *
-      STYLE_MULTIPLIERS[touringStyle] *
-      PACE_MULTIPLIERS[partyPace] *
-      FASTPASS_MULTIPLIERS[fastpassStrategy]
+    (rawRideMinutes + 90) * STYLE_MULTIPLIERS[touringStyle] * PACE_MULTIPLIERS[partyPace] * FASTPASS_MULTIPLIERS[fastpassStrategy]
   );
   const durationHours = Number((totalMinutes / 60).toFixed(1));
-
   return {
-    durationHours,
-    durationMinutes: totalMinutes,
-    visitClassification: classifyVisitDuration(durationHours),
-    activeCoasterCount: activeCoasters.length,
-    eligibleChildCoasterCount,
-    riderSwapCoasterCount,
+    durationHours, durationMinutes: totalMinutes, visitClassification: classifyVisitDuration(durationHours),
+    activeCoasterCount: activeCoasters.length, eligibleChildCoasterCount, riderSwapCoasterCount,
   };
 }
 

@@ -8,8 +8,22 @@ import { getCatalogSnapshot } from '../sync/syncStores';
 import { useUiStore } from '../ui/uiStore';
 import { actionStatusInternal, runCommand } from './actionStatusStore';
 
+let latestLocateSeq = 0;
+
+async function syncCityStateLabel(seq: number, coords: { latitude: number; longitude: number }): Promise<void> {
+  try {
+    const cityState = await reverseGeocodeCityState(coords);
+    if (seq !== latestLocateSeq || !cityState) return;
+    const latestUi = useUiStore.getState();
+    latestUi.setLocationStatus(cityState, latestUi.isLocating);
+  } catch {
+    // Ignore transient reverse-geocode failure; GPS coordinates remain active
+  }
+}
+
 export function refreshLocationCommand(forceFresh: boolean): void {
   runCommand('gps:locate', async () => {
+    const seq = ++latestLocateSeq;
     const initialUi = useUiStore.getState();
     initialUi.setLocationStatus(initialUi.currentLocationLabel, true);
 
@@ -37,14 +51,9 @@ export function refreshLocationCommand(forceFresh: boolean): void {
       const parks = getCatalogSnapshot().parks;
       const geo = detectActiveGeofences(reading.coords, parks, reading.accuracyMeters);
       ui.setGeofenceState(geo.activeParkGeofenceId, geo.nearbyCoasterId);
-      // Clear spinner immediately once GPS fix lands so slow Nominatim HTTP never stalls the pill
+      // Clear spinner and release command lock immediately once GPS fix lands so repeat taps never stall
       ui.setLocationStatus(ui.currentLocationLabel, false);
-
-      const cityState = await reverseGeocodeCityState(reading.coords);
-      if (cityState) {
-        const latestUi = useUiStore.getState();
-        latestUi.setLocationStatus(cityState, latestUi.isLocating);
-      }
+      void syncCityStateLabel(seq, reading.coords);
     } finally {
       const ui = useUiStore.getState();
       if (ui.isLocating) {
