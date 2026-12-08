@@ -3,7 +3,9 @@ import {
   buildChainLegend,
   buildMapLegend,
   countOperatingCoasters,
+  deriveChainMonogram,
   getParkChainColor,
+  getParkChainMonogram,
   resolveParkPinColor,
 } from '../../src/domain/parkColors';
 import { buildExploreParkItems } from '../../src/domain/exploreFilters';
@@ -11,40 +13,63 @@ import { DEFAULT_HOUSEHOLD } from '../../src/domain/schemas';
 import { loadSeedCatalog } from '../../src/domain/seedCatalog';
 
 describe('parkColors', () => {
-  it('maps known chains with case/whitespace normalization and no emerald tones', () => {
+  it('maps known North American chains with monograms and high-contrast text colors', () => {
     const sf = getParkChainColor('  six flags ');
+    const ep = getParkChainColor('Enchanted Parks');
     const herschend = getParkChainColor('HERSCHEND');
     const ib = getParkChainColor('IB Parks');
+    const up = getParkChainColor('SeaWorld Parks');
+    const disney = getParkChainColor('Disney');
+    const universal = getParkChainColor('Universal');
+    const legoland = getParkChainColor('LEGOLAND');
     const ind = getParkChainColor('independent');
 
     expect(sf).toEqual({
       chain: 'Six Flags',
       label: 'Six Flags',
+      monogram: 'SF',
       fill: '#2563eb',
       stroke: '#93c5fd',
+      textColor: '#ffffff',
     });
+    expect(ep.monogram).toBe('EP');
+    expect(ep.textColor).toBe('#ffffff');
+    expect(herschend.monogram).toBe('H');
     expect(herschend.fill).toBe('#f59e0b');
+    expect(herschend.textColor).toBe('#0f172a');
+    expect(ib.monogram).toBe('IB');
     expect(ib.fill).toBe('#a855f7');
+    expect(up).toMatchObject({ chain: 'United Parks', monogram: 'UP' });
+    expect(disney.monogram).toBe('D');
+    expect(universal.monogram).toBe('U');
+    expect(legoland.monogram).toBe('LL');
+    expect(ind.monogram).toBe('');
     expect(ind.fill).toBe('#f43f5e');
 
-    const fills = new Set([sf.fill, herschend.fill, ib.fill, ind.fill]);
-    expect(fills.size).toBe(4);
+    const fills = new Set([sf.fill, ep.fill, herschend.fill, ib.fill, ind.fill]);
+    expect(fills.size).toBe(5);
+    expect(getParkChainMonogram('Enchanted Parks')).toBe('EP');
+    expect(getParkChainMonogram('Independent')).toBe('');
   });
 
-  it('falls back cleanly for unknown or empty chains', () => {
-    expect(getParkChainColor('SeaWorld Parks')).toEqual({
-      chain: 'SeaWorld Parks',
-      label: 'SeaWorld Parks',
-      fill: '#38bdf8',
-      stroke: '#bae6fd',
-    });
+  it('derives deterministic monograms and colors for unknown or empty chains', () => {
+    expect(deriveChainMonogram('Grupo Ventura')).toBe('GV');
+    expect(deriveChainMonogram('Palace')).toBe('PA');
+    expect(deriveChainMonogram('Independent')).toBe('');
+    expect(deriveChainMonogram('   ')).toBe('');
 
-    expect(getParkChainColor('   ')).toEqual({
-      chain: 'Other',
-      label: 'Other',
-      fill: '#38bdf8',
-      stroke: '#bae6fd',
-    });
+    const grupo1 = getParkChainColor('Grupo Ventura');
+    const grupo2 = getParkChainColor('grupo ventura');
+    expect(grupo1).toEqual({ ...grupo2, chain: 'Grupo Ventura', label: 'Grupo Ventura' });
+    expect(grupo1.monogram).toBe('GV');
+    expect(grupo1.textColor).toBe('#ffffff');
+
+    const parques = getParkChainColor('Parques Reunidos');
+    expect(parques.monogram).toBe('PR');
+
+    const empty = getParkChainColor('   ');
+    expect(empty.chain).toBe('Other');
+    expect(empty.monogram).toBe('');
   });
 
   it('builds sorted chain legend across all 46 seed catalog parks', () => {
@@ -128,15 +153,33 @@ describe('parkColors', () => {
     expect(strickersItem).toBeDefined();
     if (!kiItem || !strickersItem) return;
 
-    expect(resolveParkPinColor(kiItem, 'pass').label).toBe('Pass + Fast Lane');
-    expect(resolveParkPinColor(strickersItem, 'pass').label).toBe('Separate Ticket');
-    expect(resolveParkPinColor(strickersItem, 'visited').label).toBe('100% Coasters');
-    expect(resolveParkPinColor(kiItem, 'visited').label).toBe('Visited');
+    expect(resolveParkPinColor(kiItem, 'pass')).toMatchObject({
+      label: 'Pass + Fast Lane',
+      textColor: '#0f172a',
+    });
+    expect(resolveParkPinColor(strickersItem, 'pass')).toMatchObject({
+      label: 'Separate Ticket',
+      textColor: '#ffffff',
+    });
+    expect(resolveParkPinColor(strickersItem, 'visited')).toMatchObject({
+      label: '100% Coasters',
+      textColor: '#0f172a',
+    });
+    expect(resolveParkPinColor(kiItem, 'visited')).toMatchObject({
+      label: 'Visited',
+      textColor: '#ffffff',
+    });
+    expect(resolveParkPinColor(kiItem, 'duration').textColor).toBe('#0f172a');
 
     for (const mode of ['chain', 'duration', 'pass', 'visited'] as const) {
       const legend = buildMapLegend(items, mode);
       expect(legend.length).toBeGreaterThan(0);
       expect(legend.reduce((sum, e) => sum + e.count, 0)).toBe(46);
+      if (mode === 'chain') {
+        expect(legend.some((e) => e.monogram === 'SF')).toBe(true);
+      } else {
+        expect(legend.every((e) => e.monogram === undefined)).toBe(true);
+      }
     }
   });
 });

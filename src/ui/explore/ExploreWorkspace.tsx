@@ -7,7 +7,7 @@ import {
   resolveSelectedParkItem,
 } from '../../domain/exploreFilters';
 import { buildDriveRingSpecs, findSisterParksWithinRadius } from '../../domain/geoMath';
-import { buildMapLegend, resolveParkPinColor } from '../../domain/parkColors';
+import { buildMapLegend, getParkChainColor, resolveParkPinColor } from '../../domain/parkColors';
 import type { MapColorMode, UrlState } from '../../domain/types';
 import { useCatalogStore, useHouseholdStore } from '../../state/sync/syncStores';
 import { useUiStore } from '../../state/ui/uiStore';
@@ -74,18 +74,24 @@ export default function ExploreWorkspace({ urlState, onNavigate }: ExploreWorksp
   const mapPins = useMemo<MapPinData[]>(() => {
     const basePins: MapPinData[] = filteredItems.map((item) => {
       const spec = resolveParkPinColor(item, colorBy);
+      const monogram = getParkChainColor(item.park.chain).monogram;
       return {
         park: item.park,
         fill: spec.fill,
         stroke: spec.stroke,
+        textColor: spec.textColor,
+        monogram,
       };
     });
     if (selectedItem && isSelectedOutsideFilter) {
       const spec = resolveParkPinColor(selectedItem, colorBy);
+      const monogram = getParkChainColor(selectedItem.park.chain).monogram;
       basePins.push({
         park: selectedItem.park,
         fill: spec.fill,
         stroke: spec.stroke,
+        textColor: spec.textColor,
+        monogram,
         outsideFilter: true,
       });
     }

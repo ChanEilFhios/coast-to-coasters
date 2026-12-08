@@ -174,6 +174,9 @@ export default function ParkMap({
         if (!entry) continue;
         const pinLabel = dom.buildPinLabel(pin.park.name, pin.outsideFilter);
         entry.dot.style.backgroundColor = pin.fill; entry.dot.style.borderColor = pin.stroke;
+        entry.dot.style.color = pin.textColor ?? '#ffffff';
+        entry.dot.textContent = pin.monogram ?? '';
+        entry.dot.classList.toggle('c2c-pin-dot-monogram', Boolean(pin.monogram));
         entry.dot.classList.toggle('c2c-pin-dot-outside-filter', Boolean(pin.outsideFilter));
         entry.marker.setLatLng([pin.park.coordinates.latitude, pin.park.coordinates.longitude]);
         entry.marker.options.alt = pinLabel;
@@ -189,7 +192,10 @@ export default function ParkMap({
 
     for (const pin of pins) {
       const pinLabel = dom.buildPinLabel(pin.park.name, pin.outsideFilter);
-      const dot = dom.buildPinDotElement({ fill: pin.fill, stroke: pin.stroke, outsideFilter: pin.outsideFilter });
+      const dot = dom.buildPinDotElement({
+        fill: pin.fill, stroke: pin.stroke, textColor: pin.textColor,
+        monogram: pin.monogram, outsideFilter: pin.outsideFilter,
+      });
       const icon = L.divIcon({ className: 'c2c-pin-icon c2c-park-pin', html: dot, ...ICON_GEOMETRY });
       const marker = L.marker([pin.park.coordinates.latitude, pin.park.coordinates.longitude], { icon, alt: pinLabel })
         .bindTooltip(dom.buildTooltipElement(pinLabel), { direction: 'top' })

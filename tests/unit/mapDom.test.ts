@@ -11,7 +11,7 @@ interface FakeElement {
   tagName: string;
   className: string;
   textContent: string | null;
-  style: { backgroundColor: string; borderColor: string };
+  style: { backgroundColor: string; borderColor: string; color: string };
   attributes: Record<string, string>;
   setAttribute(name: string, value: string): void;
 }
@@ -24,7 +24,7 @@ function makeFakeDocument() {
         tagName: tag.toUpperCase(),
         className: '',
         textContent: null,
-        style: { backgroundColor: '', borderColor: '' },
+        style: { backgroundColor: '', borderColor: '', color: '' },
         attributes: attrs,
         setAttribute(name: string, value: string) {
           attrs[name] = value;
@@ -46,6 +46,17 @@ describe('ui/map/mapDom', () => {
     expect(dot.className).toBe('c2c-pin-dot');
     expect(dot.style.backgroundColor).toBe('#2563eb');
     expect(dot.style.borderColor).toBe('#93c5fd');
+    expect(dot.textContent).toBeNull();
+
+    const monogramDot = buildPinDotElement({
+      fill: '#0d9488',
+      stroke: '#99f6e4',
+      textColor: '#ffffff',
+      monogram: 'EP',
+    });
+    expect(monogramDot.className).toBe('c2c-pin-dot c2c-pin-dot-monogram');
+    expect(monogramDot.textContent).toBe('EP');
+    expect(monogramDot.style.color).toBe('#ffffff');
 
     const tooltip = buildTooltipElement('<script>alert(1)</script>');
     expect(tooltip.textContent).toBe('<script>alert(1)</script>');

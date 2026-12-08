@@ -101,10 +101,23 @@ export default function MapOverlays({
         )}
         {legend.map((entry) => (
           <span key={entry.label} className="inline-flex items-center gap-1.5 text-slate-300">
-            <span
-              className="w-2.5 h-2.5 rounded-full shrink-0"
-              style={{ backgroundColor: entry.fill, border: `1px solid ${entry.stroke}` }}
-            />
+            {entry.monogram ? (
+              <span
+                className="w-4 h-4 rounded-full inline-flex items-center justify-center text-[8px] font-extrabold leading-none shrink-0"
+                style={{
+                  backgroundColor: entry.fill,
+                  border: `1px solid ${entry.stroke}`,
+                  color: entry.textColor,
+                }}
+              >
+                {entry.monogram}
+              </span>
+            ) : (
+              <span
+                className="w-2.5 h-2.5 rounded-full shrink-0"
+                style={{ backgroundColor: entry.fill, border: `1px solid ${entry.stroke}` }}
+              />
+            )}
             <span>{entry.label}</span>
           </span>
         ))}

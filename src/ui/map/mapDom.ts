@@ -6,6 +6,8 @@ export interface MapPinData {
   park: Park;
   fill: string;
   stroke: string;
+  textColor?: string;
+  monogram?: string;
   outsideFilter?: boolean;
 }
 
@@ -33,6 +35,8 @@ export interface ParkMapProps {
 export interface PinDotOptions {
   fill: string;
   stroke: string;
+  textColor?: string;
+  monogram?: string;
   outsideFilter?: boolean;
 }
 
@@ -45,8 +49,8 @@ export const MAP_DEFAULTS = {
   selectedZIndexOffset: 1000,
 } as const;
 
-export const PIN_ICON_BOX: [number, number] = [24, 24];
-export const PIN_ICON_ANCHOR: [number, number] = [12, 12];
+export const PIN_ICON_BOX: [number, number] = [26, 26];
+export const PIN_ICON_ANCHOR: [number, number] = [13, 13];
 export const PIN_TOOLTIP_ANCHOR: [number, number] = [0, -10];
 export const RING_LABEL_SIZE: [number, number] = [44, 18];
 export const RING_LABEL_ANCHOR: [number, number] = [22, 9];
@@ -68,9 +72,16 @@ export function buildPinLabel(parkName: string, outsideFilter?: boolean): string
 
 export function buildPinDotElement(options: PinDotOptions): HTMLSpanElement {
   const dot = document.createElement('span');
-  dot.className = options.outsideFilter ? 'c2c-pin-dot c2c-pin-dot-outside-filter' : 'c2c-pin-dot';
+  const classes = ['c2c-pin-dot'];
+  if (options.monogram) classes.push('c2c-pin-dot-monogram');
+  if (options.outsideFilter) classes.push('c2c-pin-dot-outside-filter');
+  dot.className = classes.join(' ');
   dot.style.backgroundColor = options.fill;
   dot.style.borderColor = options.stroke;
+  if (options.monogram) {
+    dot.textContent = options.monogram;
+    dot.style.color = options.textColor ?? '#ffffff';
+  }
   return dot;
 }
 

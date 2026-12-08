@@ -1,7 +1,7 @@
 import { ArrowLeft, Droplets, FilterX, Map as MapIcon, Maximize2 } from 'lucide-react';
 import { useMemo } from 'react';
 import type { ExploreParkItem } from '../../domain/exploreFilters';
-import { resolveParkPinColor } from '../../domain/parkColors';
+import { getParkChainMonogram, resolveParkPinColor } from '../../domain/parkColors';
 import type { SisterParkItem } from '../../domain/parkStrategy';
 import { getHouseholdNeverAgainIds } from '../../domain/pacingMath';
 import type { Household, MapColorMode } from '../../domain/types';
@@ -43,6 +43,7 @@ export default function ParkStrategySheet({
   onSelectPark,
 }: ParkStrategySheetProps) {
   const headerDotColor = resolveParkPinColor(item, colorBy);
+  const headerMonogram = getParkChainMonogram(item.park.chain);
   const neverAgainIds = useMemo(() => getHouseholdNeverAgainIds(household), [household]);
   const isMobileFullSheet = mobileExploreMode === 'list';
 
@@ -67,13 +68,26 @@ export default function ParkStrategySheet({
         <div className="flex items-start justify-between gap-2 min-w-0">
           <div className="min-w-0 space-y-1">
             <div className="flex items-center gap-2 min-w-0">
-              <span
-                className="w-3 h-3 rounded-full shrink-0"
-                style={{
-                  backgroundColor: headerDotColor.fill,
-                  border: `1.5px solid ${headerDotColor.stroke}`,
-                }}
-              />
+              {headerMonogram ? (
+                <span
+                  className="w-5 h-5 rounded-full inline-flex items-center justify-center text-[9px] font-extrabold leading-none shrink-0"
+                  style={{
+                    backgroundColor: headerDotColor.fill,
+                    border: `1.5px solid ${headerDotColor.stroke}`,
+                    color: headerDotColor.textColor,
+                  }}
+                >
+                  {headerMonogram}
+                </span>
+              ) : (
+                <span
+                  className="w-3 h-3 rounded-full shrink-0"
+                  style={{
+                    backgroundColor: headerDotColor.fill,
+                    border: `1.5px solid ${headerDotColor.stroke}`,
+                  }}
+                />
+              )}
               <h2 className="text-base md:text-lg font-bold text-white truncate">
                 {item.park.name}
               </h2>
