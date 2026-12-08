@@ -1,7 +1,7 @@
 # Project Status Tracker (`STATUS.md`)
 
-**Current Phase**: `Slice 1C Complete — Explore Search, Filters, Color Modes & Sister Parks`  
-**Last Updated**: 2026-12-06
+**Current Phase**: `Slice 2A Complete — Read-Only Park Strategy Sheet & MarkdownBlock Port`  
+**Last Updated**: 2026-12-07
 
 ---
 
@@ -48,6 +48,13 @@
   * Audit polish & refactor pass (`#6–#12`): aligned drive-ring labels to `circle.getBounds().getNorth()` across zoom levels (`<= 0.78px`), made `Escape` deselection global + added accessible labels on all map markers and `role="alert"` on error banner, handled custom deep-linked `chain`/`maxDrive` filter values, synced summary color-mode dots and mobile `List` tab re-tap, prevented empty-hash `pushState` and Nominatim lock stalls on GPS refresh, extracted `mapDom.ts` constants (`ParkMap.tsx` 276 lines), tightened domain math/deduplicated `getHouseholdNeverAgainIds`, and verified `npm run gate` (`14` files / `51` tests) + Chrome zoom 5/6 & mobile UAT (`0` console errors/overflow).
   * Hardening & Home Base UX follow-up (`#1b`, `#3`, `#5`): stripped `undefined` keys during partial `updateHouseholdSettings` merges and guarded `window.localStorage` reads/writes against `SecurityError`/`QuotaExceededError`, matched error clearing by command family (`actionStatusStore` + `domainActions`) so fixing a failed validation clears the banner cleanly while unrelated commands never wipe it, removed Home Base from overlapping-pin cycling so clicking Home Base always clears park selection like empty map space (`npm run gate` 14 files / 54 tests + Chrome zoom-5/zoom-in UAT green).
   * Out-of-filter selected park UX (`#4`, Option 4): temporarily renders any selected park outside active Explore filters (including clicked out-of-filter sister parks) on the map with a dashed amber halo + legend entry, `aria-label="<Park> (selected, outside active filters)"`, `role="status"` 0-match indicator when needed, `"Outside filter"` cues on sister park buttons, and a summary `role="status"` notice with a quick `"Clear filters"` action; verified via `npm run gate` (`14` files / `55` tests) and live Chrome UAT across `1440x900` and `390x844` (`0` console errors/overflow).
+* **Slice 2A**:
+  * Extended `src/domain/types.ts` (`CrowdLevel`, `CreditScope`) and `src/domain/pacingMath.ts` (`calculateParkBaselineHours` crowd multipliers & `unridden_only` scope).
+  * Built `src/domain/markdownParser.ts` (left-to-right AST parser supporting headings, lists, paragraphs, mixed bold/italic/code) and `src/domain/parkStrategy.ts` (`parseParkIntel` with `Excellent`/`Good`/`Moderate`/`Poor`/`Indoor` shade detection & static `Visit Classification` deduplication, `parseCoasterProfile`, `sortParkCoasters`, `getHouseholdRiddenByAllIds`, `getCoasterHouseholdSummary`).
+  * Ported `src/components/MarkdownBlock.jsx` → `src/ui/shared/MarkdownBlock.tsx` (`size="sm" | "base"`) and retired legacy `src/components/`.
+  * Replaced `ExploreParkSummary.tsx` with `ParkStrategySheet.tsx` composed of `TimeToConquerDial.tsx` (touring style, party pace, day & crowds, standby/Fast Lane, all/unridden scope, 4-tier bar, reset), `ParkIntelSection.tsx` (Vibe, Shade & Heat badge/strategy, Curated Dining), `CoasterRosterSection.tsx` + `CoasterCard.tsx` (experience-first cards, tier filters, search-match auto-expand, secondary specs, read-only household credit summary, collapsible `Defunct & Retired`), and Sister Parks chips wired into `ExploreWorkspace.tsx`.
+  * Hardened after fresh-context audit & live UAT: disambiguated sibling React keys (`dial-${park.id}` / `roster-${park.id}`), stacked segmented controls full-width in narrow strategy panes to eliminate button truncation, fixed mobile split row track to `minmax(0,1fr)`, scoped the `Unridden Only` hint per park, and added `anyNeverAgain` visibility.
+  * Verified `npm run gate` (`tsc --noEmit`, `oxlint` 0 issues on 66 files, `arch-eval` on 45 TS/TSX files, `vitest` 16 files / 64 tests passed, `vite build`) and live 3-viewport Chrome DevTools UAT (`1440x900`, `840x700`, `390x844`: `0` console errors, `0` truncated buttons, `0` horizontal overflow with & without AI drawer, `Full Sheet` / `Map` / `All` transitions, sister-park reset, `"Maverick"` search-match auto-expand).
 
 ## Pending Decisions Noted for Upcoming Slices
 * **Slice 2B Auth / Member Model (Brendan's Choice — Option B)**: Gate credit/trip writes behind real Google sign-in; show strictly signed-in real household members with multi-select user checkboxes/chips (no placeholder members and no "Log Both" button).
@@ -58,11 +65,10 @@
 ## Preserved Existing Assets
 * **Seed Catalog**: `src/data/initialCatalog.json` (46 parks, 328 embedded coasters — **locked read-only**)
 * **Firebase Backend**: Project `coast-to-coaster`, Google Auth enabled, 2-member household security rules deployed in `firestore.rules`, credentials in local `.env.local`
-* **Deferred Port**: `src/components/MarkdownBlock.jsx` preserved until **Slice 2A** (`src/ui/shared/MarkdownBlock.tsx`).
 
 ## Active Planning Documents
 * **Product Spec**: [docs/SPEC.md](file:///home/bobrien/projects/coast-to-coasters/docs/SPEC.md)
 * **Architecture & Slice Plan**: [docs/ARCHITECTURE_AND_PLAN.md](file:///home/bobrien/projects/coast-to-coasters/docs/ARCHITECTURE_AND_PLAN.md)
 
 ## Next Action
-* Execute **Slice 2A** (read-only Park Strategy Sheet: interactive Time-to-Conquer dial, park intel for vibe/shade/dining, sister-park chips, experience-first coaster cards, and `MarkdownBlock.tsx` port).
+* Execute **Slice 2B** (Google Sign-In, Minimal Settings for home base/season passes/defaults, one-time `/parks` Firestore seeding, separated per-member `/members/{memberUid}` credit records, and live His-and-Hers credit/Night Ride/Never Again/notes logging via `DataTransport`).

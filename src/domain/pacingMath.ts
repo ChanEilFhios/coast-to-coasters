@@ -7,6 +7,8 @@ import type {
   VisitClassification,
 } from './mathTypes';
 import type {
+  CrowdLevel,
+  CreditScope,
   FastpassStrategy,
   Household,
   HouseholdCreditsMap,
@@ -42,12 +44,21 @@ const FASTPASS_MULTIPLIERS: Record<FastpassStrategy, number> = {
   standby: 1.0,
 };
 
+const CROWD_MULTIPLIERS: Record<CrowdLevel, number> = {
+  weekday_offpeak: 0.8,
+  typical_weekend: 1.0,
+  peak_saturday: 1.25,
+};
+
 export interface BaselineCalculationOptions {
   touringStyle?: TouringStyle;
   partyPace?: PartyPace;
   fastpassStrategy?: FastpassStrategy;
+  crowdLevel?: CrowdLevel;
+  creditScope?: CreditScope;
   partyComposition?: PartyComposition | null;
   neverAgainCoasterIds?: Set<string>;
+  riddenCoasterIds?: Set<string>;
 }
 
 export function classifyVisitDuration(durationHours: number): VisitClassification {
@@ -119,10 +130,16 @@ export function calculateParkBaselineHours(
 ): ParkBaselineResult {
   const {
     touringStyle = 'balanced', partyPace = 'agile_adults',
-    fastpassStrategy = 'standby', partyComposition = null, neverAgainCoasterIds = new Set<string>(),
+    fastpassStrategy = 'standby', crowdLevel = 'typical_weekend', creditScope = 'all_operating',
+    partyComposition = null, neverAgainCoasterIds = new Set<string>(), riddenCoasterIds = new Set<string>(),
   } = options;
 
-  const activeCoasters = park.coasters.filter((c) => c.status === 'operating' && !neverAgainCoasterIds.has(c.id));
+  const activeCoasters = park.coasters.filter((c) => {
+    if (c.status !== 'operating') return false;
+    if (neverAgainCoasterIds.has(c.id)) return false;
+    if (creditScope === 'unridden_only' && riddenCoasterIds.has(c.id)) return false;
+    return true;
+  });
   if (activeCoasters.length === 0) {
     return {
       durationHours: 0, durationMinutes: 0, visitClassification: 'Half-Day Squeeze (≤ 4.5h)',
@@ -149,7 +166,11 @@ export function calculateParkBaselineHours(
   }, 0);
 
   const totalMinutes = Math.round(
-    (rawRideMinutes + 90) * STYLE_MULTIPLIERS[touringStyle] * PACE_MULTIPLIERS[partyPace] * FASTPASS_MULTIPLIERS[fastpassStrategy]
+    (rawRideMinutes + 90) *
+      STYLE_MULTIPLIERS[touringStyle] *
+      PACE_MULTIPLIERS[partyPace] *
+      FASTPASS_MULTIPLIERS[fastpassStrategy] *
+      CROWD_MULTIPLIERS[crowdLevel]
   );
   const durationHours = Number((totalMinutes / 60).toFixed(1));
   return {

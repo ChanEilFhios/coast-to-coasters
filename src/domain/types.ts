@@ -99,6 +99,8 @@ export interface SeasonPass {
 export type TouringStyle = 'credit_run' | 'balanced' | 'completionist';
 export type PartyPace = 'agile_adults' | 'relaxed_cruisers' | 'stroller_family';
 export type FastpassStrategy = 'standby' | 'express';
+export type CrowdLevel = 'weekday_offpeak' | 'typical_weekend' | 'peak_saturday';
+export type CreditScope = 'all_operating' | 'unridden_only';
 
 export interface HouseholdPreferences {
   max_drive_hours_park_day: number;

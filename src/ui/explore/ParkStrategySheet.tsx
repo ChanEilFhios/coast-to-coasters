@@ -1,20 +1,28 @@
-import { ArrowLeft, Compass, FilterX, Map as MapIcon, Ticket } from 'lucide-react';
+import {
+  ArrowLeft,
+  Compass,
+  Droplets,
+  FilterX,
+  Map as MapIcon,
+  Maximize2,
+  Ticket,
+} from 'lucide-react';
+import { useMemo } from 'react';
 import type { ExploreParkItem } from '../../domain/exploreFilters';
 import { formatDriveMinutes } from '../../domain/geoMath';
-import type { SisterParkSummary } from '../../domain/mathTypes';
 import { getParkChainColor, resolveParkPinColor } from '../../domain/parkColors';
-import type { HomeBase, MapColorMode } from '../../domain/types';
+import { getHouseholdRiddenByAllIds, type SisterParkItem } from '../../domain/parkStrategy';
+import { getHouseholdNeverAgainIds } from '../../domain/pacingMath';
+import type { Household, MapColorMode } from '../../domain/types';
 import type { MobileExploreMode } from '../../state/ui/uiStore';
+import CoasterRosterSection from './CoasterRosterSection';
+import ParkIntelSection from './ParkIntelSection';
+import TimeToConquerDial from './TimeToConquerDial';
 
-export interface SisterParkItem extends SisterParkSummary {
-  slug: string;
-  isOutsideFilter: boolean;
-}
-
-interface ExploreParkSummaryProps {
+interface ParkStrategySheetProps {
   item: ExploreParkItem;
   colorBy: MapColorMode;
-  homeBase: HomeBase;
+  household: Household;
   sisterParks: SisterParkItem[];
   sisterRadiusMiles: number;
   filteredCount: number;
@@ -22,16 +30,17 @@ interface ExploreParkSummaryProps {
   mobileExploreMode: MobileExploreMode;
   onChangeSisterRadius: (miles: number) => void;
   onShowOnMap: () => void;
+  onExpandMobileSheet: () => void;
   onResetFilters: () => void;
   onSelectPark: (slug: string | undefined) => void;
 }
 
 const SISTER_RADIUS_PRESETS = [60, 85, 120, 150];
 
-export default function ExploreParkSummary({
+export default function ParkStrategySheet({
   item,
   colorBy,
-  homeBase,
+  household,
   sisterParks,
   sisterRadiusMiles,
   filteredCount,
@@ -39,16 +48,23 @@ export default function ExploreParkSummary({
   mobileExploreMode,
   onChangeSisterRadius,
   onShowOnMap,
+  onExpandMobileSheet,
   onResetFilters,
   onSelectPark,
-}: ExploreParkSummaryProps) {
+}: ParkStrategySheetProps) {
   const headerDotColor = resolveParkPinColor(item, colorBy);
   const radiusOptions = SISTER_RADIUS_PRESETS.includes(sisterRadiusMiles)
     ? SISTER_RADIUS_PRESETS
     : [...SISTER_RADIUS_PRESETS, sisterRadiusMiles].sort((a, b) => a - b);
 
+  const neverAgainIds = useMemo(() => getHouseholdNeverAgainIds(household), [household]);
+  const riddenByAllIds = useMemo(() => getHouseholdRiddenByAllIds(household), [household]);
+
   return (
-    <section className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 md:p-4 flex flex-col gap-3 h-full min-w-0 min-h-0 overflow-y-auto">
+    <section
+      aria-label={`${item.park.name} Strategy Sheet`}
+      className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 md:p-4 flex flex-col gap-3.5 h-full min-w-0 min-h-0 overflow-y-auto"
+    >
       <div className="flex items-start justify-between gap-2 min-w-0">
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-2 min-w-0">
@@ -63,19 +79,36 @@ export default function ExploreParkSummary({
               {item.park.name}
             </h2>
           </div>
-          <p className="text-xs text-slate-400">
-            {item.park.chain} · {item.park.city}, {item.park.state}
-          </p>
+          <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
+            <span>
+              {item.park.chain} · {item.park.city}, {item.park.state}
+            </span>
+            {item.park.has_water_park && (
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30 text-[10px] font-medium text-cyan-300">
+                <Droplets className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
+                <span>Water Park</span>
+              </span>
+            )}
+          </div>
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          {mobileExploreMode === 'list' && (
+          {mobileExploreMode === 'map' ? (
+            <button
+              type="button"
+              onClick={onExpandMobileSheet}
+              className="md:hidden inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-500/20 border border-sky-400/50 text-sky-200 text-xs font-semibold cursor-pointer"
+            >
+              <Maximize2 className="w-3 h-3 shrink-0" aria-hidden="true" />
+              <span>Full Sheet</span>
+            </button>
+          ) : (
             <button
               type="button"
               onClick={onShowOnMap}
               className="md:hidden inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold cursor-pointer"
             >
-              <MapIcon className="w-3.5 h-3.5 shrink-0" />
+              <MapIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Map</span>
             </button>
           )}
@@ -84,7 +117,7 @@ export default function ExploreParkSummary({
             onClick={() => onSelectPark(undefined)}
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition-colors cursor-pointer"
           >
-            <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+            <ArrowLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>All ({filteredCount})</span>
           </button>
         </div>
@@ -111,61 +144,74 @@ export default function ExploreParkSummary({
 
       <div className="grid grid-cols-2 gap-2 text-xs">
         <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-2.5">
-          <div className="text-[11px] text-slate-400">Drive from {homeBase.city}</div>
-          <div className="font-bold text-amber-300 mt-0.5">{item.drive.formattedDriveTime}</div>
-          <div className="text-[11px] text-slate-400">{item.drive.roadMiles} road mi</div>
+          <div className="text-[11px] text-slate-400">Drive from {household.home_base.city}</div>
+          <div className="font-bold text-amber-300 mt-0.5 tabular-nums">
+            {item.drive.formattedDriveTime}
+          </div>
+          <div className="text-[11px] text-slate-400 tabular-nums">
+            {item.drive.roadMiles} road mi
+          </div>
         </div>
 
-        <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-2.5">
-          <div className="text-[11px] text-slate-400">Est. Visit</div>
-          <div className="font-bold text-sky-300 mt-0.5">{item.baseline.durationHours} hrs</div>
-          <div className="text-[11px] text-slate-400 truncate">
-            {item.operatingCoasterCount} operating coasters
-          </div>
+        <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-2.5 space-y-1">
+          <div className="text-[11px] text-slate-400">Pass & Perks</div>
+          {item.passPrivileges.hasPassAdmission ? (
+            <>
+              <div className="inline-flex items-center gap-1 font-bold text-amber-300">
+                <Ticket className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Pass Covered</span>
+              </div>
+              <div className="flex flex-wrap gap-1 text-[10px]">
+                {item.passPrivileges.includesFastLane && (
+                  <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200">
+                    Fast Lane
+                  </span>
+                )}
+                {item.passPrivileges.fastLaneExcluded && (
+                  <span className="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-200">
+                    No Fast Lane
+                  </span>
+                )}
+                {item.passPrivileges.includesDining && (
+                  <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-200">
+                    Dining
+                  </span>
+                )}
+                {item.passPrivileges.diningExcluded && (
+                  <span className="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-200">
+                    No Dining
+                  </span>
+                )}
+                {item.passPrivileges.includesParking && (
+                  <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200">
+                    Parking
+                  </span>
+                )}
+              </div>
+            </>
+          ) : (
+            <div className="text-xs font-semibold text-slate-300 pt-0.5">Separate Ticket</div>
+          )}
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-        <span className="px-2 py-0.5 rounded-full bg-slate-800 text-slate-200 font-medium">
-          {item.baseline.visitClassification}
-        </span>
-        {item.passPrivileges.hasPassAdmission ? (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 font-semibold">
-            <Ticket className="w-3 h-3 shrink-0" />
-            Pass Covered{item.passPrivileges.includesFastLane ? ' + Fast Lane' : ''}
-          </span>
-        ) : (
-          <span className="px-2 py-0.5 rounded-full bg-slate-800/80 text-slate-400">
-            Separate Ticket
-          </span>
-        )}
-      </div>
+      <TimeToConquerDial
+        key={`dial-${item.park.id}`}
+        park={item.park}
+        household={household}
+        passPrivileges={item.passPrivileges}
+        defaultBaseline={item.baseline}
+        neverAgainIds={neverAgainIds}
+        riddenByAllIds={riddenByAllIds}
+      />
 
-      {item.matchedCoasters.length > 0 && (
-        <div className="rounded-xl bg-sky-950/35 border border-sky-500/35 p-2.5 space-y-1.5">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-sky-300">
-            Matched Coasters
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {item.matchedCoasters.map((hit) => (
-              <span
-                key={hit.coaster.id}
-                className="text-xs px-2 py-0.5 rounded-full bg-sky-950/80 border border-sky-500/40 text-sky-100 font-medium"
-              >
-                {hit.coaster.name}
-                {hit.matchedFormerName ? ` (fka ${hit.matchedFormerName})` : ''}
-                <span className="text-sky-300/80 ml-1">· {hit.coaster.prestige_tier}</span>
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
+      <ParkIntelSection park={item.park} />
 
       <div className="space-y-1.5 pt-1 border-t border-slate-800">
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-200">
-            <Compass className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-            Sister Parks
+            <Compass className="w-3.5 h-3.5 text-amber-400 shrink-0" aria-hidden="true" />
+            <span>Sister Parks</span>
           </span>
           <div className="flex items-center gap-2">
             <span className="text-[11px] text-slate-400">{sisterParks.length} nearby</span>
@@ -228,9 +274,12 @@ export default function ExploreParkSummary({
         )}
       </div>
 
-      <p className="text-[11px] text-slate-500 pt-1">
-        Full Time-to-Conquer dial, park intel, and ride cards land in Slice 2A.
-      </p>
+      <CoasterRosterSection
+        key={`roster-${item.park.id}`}
+        park={item.park}
+        household={household}
+        matchedCoasters={item.matchedCoasters}
+      />
     </section>
   );
 }

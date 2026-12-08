@@ -184,4 +184,42 @@ describe('domain/pacingMath', () => {
       expect(skipSet.has(anchorCoaster.id)).toBe(false);
     }
   });
+
+  it('models crowdLevel multipliers and unridden_only credit scope', () => {
+    expect(KINGS_ISLAND).toBeDefined();
+    if (!KINGS_ISLAND) return;
+
+    const weekday = calculateParkBaselineHours(KINGS_ISLAND, {
+      crowdLevel: 'weekday_offpeak',
+    });
+    const weekend = calculateParkBaselineHours(KINGS_ISLAND, {
+      crowdLevel: 'typical_weekend',
+    });
+    const peak = calculateParkBaselineHours(KINGS_ISLAND, {
+      crowdLevel: 'peak_saturday',
+    });
+
+    expect(weekday.durationMinutes).toBeLessThan(weekend.durationMinutes);
+    expect(weekend.durationMinutes).toBeLessThan(peak.durationMinutes);
+    expect(weekday.visitClassification).not.toBe(peak.visitClassification);
+
+    const operatingIds = KINGS_ISLAND.coasters
+      .filter((c) => c.status === 'operating')
+      .map((c) => c.id);
+    const partialRidden = new Set(operatingIds.slice(0, 5));
+
+    const unriddenOnly = calculateParkBaselineHours(KINGS_ISLAND, {
+      creditScope: 'unridden_only',
+      riddenCoasterIds: partialRidden,
+    });
+    expect(unriddenOnly.activeCoasterCount).toBe(operatingIds.length - 5);
+    expect(unriddenOnly.durationMinutes).toBeLessThan(weekend.durationMinutes);
+
+    const allRidden = calculateParkBaselineHours(KINGS_ISLAND, {
+      creditScope: 'unridden_only',
+      riddenCoasterIds: new Set(operatingIds),
+    });
+    expect(allRidden.activeCoasterCount).toBe(0);
+    expect(allRidden.durationHours).toBe(0);
+  });
 });

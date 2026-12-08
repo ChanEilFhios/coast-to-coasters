@@ -13,11 +13,12 @@ import { useCatalogStore, useHouseholdStore } from '../../state/sync/syncStores'
 import { useUiStore } from '../../state/ui/uiStore';
 import ParkMap from '../map/ParkMap';
 import type { MapPinData, SisterParkLink } from '../map/mapDom';
+import type { SisterParkItem } from '../../domain/parkStrategy';
 import { PaneErrorFallback } from '../shared/AppErrorFallback';
 import type { NavigateOptions } from '../shared/useUrlRoute';
 import ExploreFilterBar from './ExploreFilterBar';
 import ExploreParkList from './ExploreParkList';
-import ExploreParkSummary, { type SisterParkItem } from './ExploreParkSummary';
+import ParkStrategySheet from './ParkStrategySheet';
 
 interface ExploreWorkspaceProps {
   urlState: UrlState;
@@ -164,7 +165,7 @@ export default function ExploreWorkspace({ urlState, onNavigate }: ExploreWorksp
 
   const mobileRowLayout =
     mobileExploreMode === 'map' && selectedItem
-      ? 'grid-rows-[minmax(14rem,1fr)_minmax(0,15rem)]'
+      ? 'grid-rows-[minmax(10rem,38%)_minmax(0,1fr)]'
       : 'grid-rows-[minmax(0,1fr)]';
 
   return (
@@ -186,7 +187,7 @@ export default function ExploreWorkspace({ urlState, onNavigate }: ExploreWorksp
       />
 
       <div
-        className={`grid grid-cols-1 ${mobileRowLayout} md:grid-rows-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-1 lg:grid-cols-[minmax(0,1fr)_22rem] gap-3 min-w-0 min-h-0 h-full overflow-hidden`}
+        className={`grid grid-cols-1 ${mobileRowLayout} md:grid-rows-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-1 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_26rem] gap-3 min-w-0 min-h-0 h-full overflow-hidden`}
       >
         <div
           className={`min-w-0 min-h-0 h-full ${
@@ -218,10 +219,10 @@ export default function ExploreWorkspace({ urlState, onNavigate }: ExploreWorksp
         >
           <ErrorBoundary FallbackComponent={PaneErrorFallback}>
             {selectedItem ? (
-              <ExploreParkSummary
+              <ParkStrategySheet
                 item={selectedItem}
                 colorBy={colorBy}
-                homeBase={household.home_base}
+                household={household}
                 sisterParks={sisterParks}
                 sisterRadiusMiles={sisterRadiusMiles}
                 filteredCount={filteredItems.length}
@@ -229,6 +230,7 @@ export default function ExploreWorkspace({ urlState, onNavigate }: ExploreWorksp
                 mobileExploreMode={mobileExploreMode}
                 onChangeSisterRadius={(miles) => setSisterRadiusMilesOverride(miles)}
                 onShowOnMap={() => setMobileExploreMode('map')}
+                onExpandMobileSheet={() => setMobileExploreMode('list')}
                 onResetFilters={handleResetFilters}
                 onSelectPark={handleSelectPark}
               />
