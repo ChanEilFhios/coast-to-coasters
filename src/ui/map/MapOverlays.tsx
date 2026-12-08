@@ -7,6 +7,7 @@ export interface MapOverlaysProps {
   homeBase: HomeBase;
   legend: MapLegendEntry[];
   visibleCount: number;
+  hasOutsideFilterPin: boolean;
   totalCount: number;
   showDriveRings: boolean;
   ringAnchorLabel: string;
@@ -19,6 +20,7 @@ export default function MapOverlays({
   homeBase,
   legend,
   visibleCount,
+  hasOutsideFilterPin,
   totalCount,
   showDriveRings,
   ringAnchorLabel,
@@ -35,8 +37,13 @@ export default function MapOverlays({
       )}
 
       {visibleCount === 0 && totalCount > 0 && (
-        <div className="absolute top-3 left-1/2 -translate-x-1/2 z-10 rounded-full bg-slate-950/90 border border-slate-700 px-3 py-1 text-xs font-semibold text-slate-200 shadow-lg whitespace-nowrap">
-          0 parks match filters
+        <div
+          role="status"
+          className="absolute top-3 left-1/2 -translate-x-1/2 z-10 rounded-full bg-slate-950/90 border border-slate-700 px-3 py-1 text-xs font-semibold text-slate-200 shadow-lg whitespace-nowrap"
+        >
+          {hasOutsideFilterPin
+            ? '0 parks match filters · showing selected park'
+            : '0 parks match filters'}
         </div>
       )}
 
@@ -83,6 +90,15 @@ export default function MapOverlays({
           </span>
           Home
         </span>
+        {hasOutsideFilterPin && (
+          <span className="inline-flex items-center gap-1.5 font-medium text-amber-200">
+            <span
+              aria-hidden="true"
+              className="w-3 h-3 rounded-full border border-dashed border-amber-400 bg-slate-800/80 shrink-0"
+            />
+            <span>Outside filter</span>
+          </span>
+        )}
         {legend.map((entry) => (
           <span key={entry.label} className="inline-flex items-center gap-1.5 text-slate-300">
             <span

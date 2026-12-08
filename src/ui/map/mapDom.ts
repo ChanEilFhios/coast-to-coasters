@@ -6,6 +6,7 @@ export interface MapPinData {
   park: Park;
   fill: string;
   stroke: string;
+  outsideFilter?: boolean;
 }
 
 export interface SisterParkLink {
@@ -32,6 +33,7 @@ export interface ParkMapProps {
 export interface PinDotOptions {
   fill: string;
   stroke: string;
+  outsideFilter?: boolean;
 }
 
 export const MAP_DEFAULTS = {
@@ -60,9 +62,13 @@ export const RING_TONE_STYLES: Record<DriveRingSpec['tone'], { color: string; op
   max: { color: '#a78bfa', opacity: 0.62 },
 };
 
+export function buildPinLabel(parkName: string, outsideFilter?: boolean): string {
+  return outsideFilter ? `${parkName} (selected, outside active filters)` : parkName;
+}
+
 export function buildPinDotElement(options: PinDotOptions): HTMLSpanElement {
   const dot = document.createElement('span');
-  dot.className = 'c2c-pin-dot';
+  dot.className = options.outsideFilter ? 'c2c-pin-dot c2c-pin-dot-outside-filter' : 'c2c-pin-dot';
   dot.style.backgroundColor = options.fill;
   dot.style.borderColor = options.stroke;
   return dot;

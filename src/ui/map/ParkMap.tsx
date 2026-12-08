@@ -172,10 +172,13 @@ export default function ParkMap({
       for (const pin of pins) {
         const entry = markerBySlugRef.current.get(pin.park.slug);
         if (!entry) continue;
+        const pinLabel = dom.buildPinLabel(pin.park.name, pin.outsideFilter);
         entry.dot.style.backgroundColor = pin.fill; entry.dot.style.borderColor = pin.stroke;
+        entry.dot.classList.toggle('c2c-pin-dot-outside-filter', Boolean(pin.outsideFilter));
         entry.marker.setLatLng([pin.park.coordinates.latitude, pin.park.coordinates.longitude]);
-        entry.marker.setTooltipContent(dom.buildTooltipElement(pin.park.name));
-        dom.setMarkerAccessibleLabel(entry.marker.getElement(), pin.park.name);
+        entry.marker.options.alt = pinLabel;
+        entry.marker.setTooltipContent(dom.buildTooltipElement(pinLabel));
+        dom.setMarkerAccessibleLabel(entry.marker.getElement(), pinLabel);
       }
       return;
     }
@@ -185,13 +188,14 @@ export default function ParkMap({
     markerBySlugRef.current.clear();
 
     for (const pin of pins) {
-      const dot = dom.buildPinDotElement({ fill: pin.fill, stroke: pin.stroke });
+      const pinLabel = dom.buildPinLabel(pin.park.name, pin.outsideFilter);
+      const dot = dom.buildPinDotElement({ fill: pin.fill, stroke: pin.stroke, outsideFilter: pin.outsideFilter });
       const icon = L.divIcon({ className: 'c2c-pin-icon c2c-park-pin', html: dot, ...ICON_GEOMETRY });
-      const marker = L.marker([pin.park.coordinates.latitude, pin.park.coordinates.longitude], { icon, alt: pin.park.name })
-        .bindTooltip(dom.buildTooltipElement(pin.park.name), { direction: 'top' })
+      const marker = L.marker([pin.park.coordinates.latitude, pin.park.coordinates.longitude], { icon, alt: pinLabel })
+        .bindTooltip(dom.buildTooltipElement(pinLabel), { direction: 'top' })
         .on('click', (event) => handleMarkerClickRef.current(pin.park.slug, marker.getLatLng(), event))
         .addTo(parkLayer);
-      dom.setMarkerAccessibleLabel(marker.getElement(), pin.park.name);
+      dom.setMarkerAccessibleLabel(marker.getElement(), pinLabel);
       markerBySlugRef.current.set(pin.park.slug, { marker, dot });
     }
   }, [pins]);
@@ -267,13 +271,16 @@ export default function ParkMap({
     }
   };
 
+  const matchedCount = pins.filter((p) => !p.outsideFilter).length;
+  const hasOutsideFilterPin = matchedCount < pins.length;
+
   return (
     <div className="c2c-map relative isolate h-full w-full min-h-0 min-w-0 rounded-2xl overflow-hidden border border-slate-800 bg-slate-900">
       <div ref={containerRef} className="h-full w-full min-h-0 min-w-0 isolate z-0" role="region" aria-label="Interactive Park Map" />
       <MapOverlays
-        tileOffline={tileOffline} homeBase={homeBase} legend={legend} visibleCount={pins.length}
-        totalCount={totalParkCount} showDriveRings={showDriveRings} ringAnchorLabel={ringAnchorLabel}
-        onToggleDriveRings={onToggleDriveRings} onResetView={handleResetView}
+        tileOffline={tileOffline} homeBase={homeBase} legend={legend} visibleCount={matchedCount}
+        hasOutsideFilterPin={hasOutsideFilterPin} totalCount={totalParkCount} showDriveRings={showDriveRings}
+        ringAnchorLabel={ringAnchorLabel} onToggleDriveRings={onToggleDriveRings} onResetView={handleResetView}
       />
     </div>
   );

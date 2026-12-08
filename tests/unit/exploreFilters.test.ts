@@ -5,6 +5,7 @@ import {
   getAvailableChains,
   getVisitLengthTier,
   resolveOverlapCycleTarget,
+  resolveSelectedParkItem,
 } from '../../src/domain/exploreFilters';
 import { DEFAULT_HOUSEHOLD } from '../../src/domain/schemas';
 import { loadSeedCatalog } from '../../src/domain/seedCatalog';
@@ -94,5 +95,27 @@ describe('domain/exploreFilters', () => {
     expect(resolveOverlapCycleTarget(threeParks, 'hersheypark', 'hersheypark')).toBe('knoebels');
     expect(resolveOverlapCycleTarget(threeParks, 'hersheypark', 'knoebels')).toBe('dorney-park');
     expect(resolveOverlapCycleTarget(threeParks, 'hersheypark', 'dorney-park')).toBe('hersheypark');
+  });
+
+  it('resolves selected parks across active filter matches, outside-filter fallbacks, and unknown slugs', () => {
+    const sixFlagsOnly = filterExploreParkItems(items, { chain: 'Six Flags' });
+
+    expect(resolveSelectedParkItem(sixFlagsOnly, items, undefined)).toEqual({
+      item: undefined,
+      isOutsideFilter: false,
+    });
+
+    const inFilter = resolveSelectedParkItem(sixFlagsOnly, items, 'kings-island');
+    expect(inFilter.item?.park.slug).toBe('kings-island');
+    expect(inFilter.isOutsideFilter).toBe(false);
+
+    const outsideFilter = resolveSelectedParkItem(sixFlagsOnly, items, 'strickers-grove');
+    expect(outsideFilter.item?.park.slug).toBe('strickers-grove');
+    expect(outsideFilter.isOutsideFilter).toBe(true);
+
+    expect(resolveSelectedParkItem(sixFlagsOnly, items, 'does-not-exist')).toEqual({
+      item: undefined,
+      isOutsideFilter: false,
+    });
   });
 });

@@ -124,3 +124,10 @@
   opacity: 1;
   box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.55);
 }
+
+.c2c-map .c2c-pin-dot-outside-filter {
+  border-style: dashed;
+  outline: 2px dashed #fbbf24;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.9);
+}

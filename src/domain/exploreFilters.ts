@@ -166,6 +166,27 @@ export function getAvailableChains(parks: Park[]): string[] {
     .map((entry) => entry.label);
 }
 
+export interface SelectedExploreResult {
+  item: ExploreParkItem | undefined;
+  isOutsideFilter: boolean;
+}
+
+export function resolveSelectedParkItem(
+  filteredItems: ExploreParkItem[],
+  allItems: ExploreParkItem[],
+  selectedSlug: string | undefined
+): SelectedExploreResult {
+  if (!selectedSlug) {
+    return { item: undefined, isOutsideFilter: false };
+  }
+  const matched = filteredItems.find((entry) => entry.park.slug === selectedSlug);
+  if (matched) {
+    return { item: matched, isOutsideFilter: false };
+  }
+  const fallback = allItems.find((entry) => entry.park.slug === selectedSlug);
+  return { item: fallback, isOutsideFilter: Boolean(fallback) };
+}
+
 export function resolveOverlapCycleTarget(
   clusterIds: string[],
   clickedId: string,

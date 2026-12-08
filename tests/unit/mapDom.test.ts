@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   buildPinDotElement,
+  buildPinLabel,
   buildRingLabelElement,
   buildTooltipElement,
   setMarkerAccessibleLabel,
@@ -59,5 +60,18 @@ describe('ui/map/mapDom', () => {
     expect(fakeMarkerEl.attributes['aria-label']).toBe('Kings Island');
 
     expect(() => setMarkerAccessibleLabel(undefined, 'Ignored')).not.toThrow();
+
+    expect(buildPinLabel("Stricker's Grove")).toBe("Stricker's Grove");
+    expect(buildPinLabel("Stricker's Grove", false)).toBe("Stricker's Grove");
+    expect(buildPinLabel("Stricker's Grove", true)).toBe(
+      "Stricker's Grove (selected, outside active filters)"
+    );
+
+    const outsideDot = buildPinDotElement({
+      fill: '#f59e0b',
+      stroke: '#fde68a',
+      outsideFilter: true,
+    });
+    expect(outsideDot.className).toBe('c2c-pin-dot c2c-pin-dot-outside-filter');
   });
 });

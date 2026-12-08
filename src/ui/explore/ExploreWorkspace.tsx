@@ -4,6 +4,7 @@ import {
   buildExploreParkItems,
   filterExploreParkItems,
   getAvailableChains,
+  resolveSelectedParkItem,
 } from '../../domain/exploreFilters';
 import { buildDriveRingSpecs, findSisterParksWithinRadius } from '../../domain/geoMath';
 import { buildMapLegend, resolveParkPinColor } from '../../domain/parkColors';
@@ -59,26 +60,36 @@ export default function ExploreWorkspace({ urlState, onNavigate }: ExploreWorksp
     [filteredItems, colorBy]
   );
 
-  const mapPins = useMemo<MapPinData[]>(
-    () =>
-      filteredItems.map((item) => {
-        const spec = resolveParkPinColor(item, colorBy);
-        return {
-          park: item.park,
-          fill: spec.fill,
-          stroke: spec.stroke,
-        };
-      }),
-    [filteredItems, colorBy]
+  const filteredSlugSet = useMemo(
+    () => new Set(filteredItems.map((item) => item.park.slug)),
+    [filteredItems]
   );
 
-  const selectedItem = useMemo(() => {
-    if (!urlState.park) return undefined;
-    return (
-      filteredItems.find((item) => item.park.slug === urlState.park) ??
-      allItems.find((item) => item.park.slug === urlState.park)
-    );
-  }, [urlState.park, filteredItems, allItems]);
+  const { item: selectedItem, isOutsideFilter: isSelectedOutsideFilter } = useMemo(
+    () => resolveSelectedParkItem(filteredItems, allItems, urlState.park),
+    [filteredItems, allItems, urlState.park]
+  );
+
+  const mapPins = useMemo<MapPinData[]>(() => {
+    const basePins: MapPinData[] = filteredItems.map((item) => {
+      const spec = resolveParkPinColor(item, colorBy);
+      return {
+        park: item.park,
+        fill: spec.fill,
+        stroke: spec.stroke,
+      };
+    });
+    if (selectedItem && isSelectedOutsideFilter) {
+      const spec = resolveParkPinColor(selectedItem, colorBy);
+      basePins.push({
+        park: selectedItem.park,
+        fill: spec.fill,
+        stroke: spec.stroke,
+        outsideFilter: true,
+      });
+    }
+    return basePins;
+  }, [filteredItems, selectedItem, isSelectedOutsideFilter, colorBy]);
 
   const sisterRadiusMiles =
     sisterRadiusMilesOverride ?? household.preferences.sister_park_cluster_radius_miles;
@@ -105,16 +116,17 @@ export default function ExploreWorkspace({ urlState, onNavigate }: ExploreWorksp
     return findSisterParksWithinRadius(selectedItem.park, parks, sisterRadiusMiles)
       .map((summary) => {
         const targetPark = parksById[summary.id];
-        return targetPark ? { ...summary, slug: targetPark.slug } : null;
+        return targetPark
+          ? { ...summary, slug: targetPark.slug, isOutsideFilter: !filteredSlugSet.has(targetPark.slug) }
+          : null;
       })
       .filter((entry): entry is SisterParkItem => entry !== null);
-  }, [selectedItem, parks, parksById, sisterRadiusMiles]);
+  }, [selectedItem, parks, parksById, sisterRadiusMiles, filteredSlugSet]);
 
   const sisterLinks = useMemo<SisterParkLink[]>(() => {
     if (!selectedItem) return [];
-    const visibleSlugs = new Set(filteredItems.map((item) => item.park.slug));
     return sisterParks
-      .filter((sister) => visibleSlugs.has(sister.slug))
+      .filter((sister) => filteredSlugSet.has(sister.slug))
       .map((sister) => {
         const targetPark = parksById[sister.id];
         return {
@@ -123,7 +135,7 @@ export default function ExploreWorkspace({ urlState, onNavigate }: ExploreWorksp
           to: targetPark?.coordinates ?? selectedItem.park.coordinates,
         };
       });
-  }, [selectedItem, sisterParks, filteredItems, parksById]);
+  }, [selectedItem, sisterParks, filteredSlugSet, parksById]);
 
   const handleSelectPark = (slug: string | undefined) => {
     const next: UrlState = { ...urlState, route: 'explore' };
@@ -213,9 +225,11 @@ export default function ExploreWorkspace({ urlState, onNavigate }: ExploreWorksp
                 sisterParks={sisterParks}
                 sisterRadiusMiles={sisterRadiusMiles}
                 filteredCount={filteredItems.length}
+                isOutsideFilter={isSelectedOutsideFilter}
                 mobileExploreMode={mobileExploreMode}
                 onChangeSisterRadius={(miles) => setSisterRadiusMilesOverride(miles)}
                 onShowOnMap={() => setMobileExploreMode('map')}
+                onResetFilters={handleResetFilters}
                 onSelectPark={handleSelectPark}
               />
             ) : (
