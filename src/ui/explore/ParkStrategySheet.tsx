@@ -11,13 +11,13 @@ import { useMemo } from 'react';
 import type { ExploreParkItem } from '../../domain/exploreFilters';
 import { formatDriveMinutes } from '../../domain/geoMath';
 import { getParkChainColor, resolveParkPinColor } from '../../domain/parkColors';
-import { getHouseholdRiddenByAllIds, type SisterParkItem } from '../../domain/parkStrategy';
+import type { SisterParkItem } from '../../domain/parkStrategy';
 import { getHouseholdNeverAgainIds } from '../../domain/pacingMath';
 import type { Household, MapColorMode } from '../../domain/types';
 import type { MobileExploreMode } from '../../state/ui/uiStore';
 import CoasterRosterSection from './CoasterRosterSection';
 import ParkIntelSection from './ParkIntelSection';
-import TimeToConquerDial from './TimeToConquerDial';
+import VisitEstimateCard from './VisitEstimateCard';
 
 interface ParkStrategySheetProps {
   item: ExploreParkItem;
@@ -58,7 +58,6 @@ export default function ParkStrategySheet({
     : [...SISTER_RADIUS_PRESETS, sisterRadiusMiles].sort((a, b) => a - b);
 
   const neverAgainIds = useMemo(() => getHouseholdNeverAgainIds(household), [household]);
-  const riddenByAllIds = useMemo(() => getHouseholdRiddenByAllIds(household), [household]);
 
   return (
     <section
@@ -195,14 +194,12 @@ export default function ParkStrategySheet({
         </div>
       </div>
 
-      <TimeToConquerDial
-        key={`dial-${item.park.id}`}
+      <VisitEstimateCard
         park={item.park}
         household={household}
         passPrivileges={item.passPrivileges}
-        defaultBaseline={item.baseline}
+        baseline={item.baseline}
         neverAgainIds={neverAgainIds}
-        riddenByAllIds={riddenByAllIds}
       />
 
       <ParkIntelSection park={item.park} />
