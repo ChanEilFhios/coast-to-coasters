@@ -103,7 +103,7 @@ export default function MapOverlays({
           <span key={entry.label} className="inline-flex items-center gap-1.5 text-slate-300">
             {entry.monogram ? (
               <span
-                className="w-4 h-4 rounded-full inline-flex items-center justify-center text-[8px] font-extrabold leading-none shrink-0"
+                className="w-5 h-5 rounded-full inline-flex items-center justify-center text-[9px] font-semibold tracking-wide leading-none shrink-0"
                 style={{
                   backgroundColor: entry.fill,
                   border: `1px solid ${entry.stroke}`,

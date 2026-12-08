@@ -70,7 +70,7 @@ export default function ParkStrategySheet({
             <div className="flex items-center gap-2 min-w-0">
               {headerMonogram ? (
                 <span
-                  className="w-5 h-5 rounded-full inline-flex items-center justify-center text-[9px] font-extrabold leading-none shrink-0"
+                  className="w-6 h-6 rounded-full inline-flex items-center justify-center text-[10px] font-semibold tracking-wide leading-none shrink-0"
                   style={{
                     backgroundColor: headerDotColor.fill,
                     border: `1.5px solid ${headerDotColor.stroke}`,
