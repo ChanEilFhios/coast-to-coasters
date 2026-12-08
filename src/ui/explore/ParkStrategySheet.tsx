@@ -5,7 +5,6 @@ import {
   FilterX,
   Map as MapIcon,
   Maximize2,
-  Ticket,
 } from 'lucide-react';
 import { useMemo } from 'react';
 import type { ExploreParkItem } from '../../domain/exploreFilters';
@@ -17,7 +16,7 @@ import type { Household, MapColorMode } from '../../domain/types';
 import type { MobileExploreMode } from '../../state/ui/uiStore';
 import CoasterRosterSection from './CoasterRosterSection';
 import ParkIntelSection from './ParkIntelSection';
-import VisitEstimateCard from './VisitEstimateCard';
+import ParkQuickFactsStrip from './ParkQuickFactsStrip';
 
 interface ParkStrategySheetProps {
   item: ExploreParkItem;
@@ -141,64 +140,9 @@ export default function ParkStrategySheet({
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-2 text-xs">
-        <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-2.5">
-          <div className="text-[11px] text-slate-400">Drive from {household.home_base.city}</div>
-          <div className="font-bold text-amber-300 mt-0.5 tabular-nums">
-            {item.drive.formattedDriveTime}
-          </div>
-          <div className="text-[11px] text-slate-400 tabular-nums">
-            {item.drive.roadMiles} road mi
-          </div>
-        </div>
-
-        <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-2.5 space-y-1">
-          <div className="text-[11px] text-slate-400">Pass & Perks</div>
-          {item.passPrivileges.hasPassAdmission ? (
-            <>
-              <div className="inline-flex items-center gap-1 font-bold text-amber-300">
-                <Ticket className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>Pass Covered</span>
-              </div>
-              <div className="flex flex-wrap gap-1 text-[10px]">
-                {item.passPrivileges.includesFastLane && (
-                  <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200">
-                    Fast Lane
-                  </span>
-                )}
-                {item.passPrivileges.fastLaneExcluded && (
-                  <span className="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-200">
-                    No Fast Lane
-                  </span>
-                )}
-                {item.passPrivileges.includesDining && (
-                  <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-200">
-                    Dining
-                  </span>
-                )}
-                {item.passPrivileges.diningExcluded && (
-                  <span className="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-200">
-                    No Dining
-                  </span>
-                )}
-                {item.passPrivileges.includesParking && (
-                  <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200">
-                    Parking
-                  </span>
-                )}
-              </div>
-            </>
-          ) : (
-            <div className="text-xs font-semibold text-slate-300 pt-0.5">Separate Ticket</div>
-          )}
-        </div>
-      </div>
-
-      <VisitEstimateCard
-        park={item.park}
+      <ParkQuickFactsStrip
+        item={item}
         household={household}
-        passPrivileges={item.passPrivileges}
-        baseline={item.baseline}
         neverAgainIds={neverAgainIds}
       />
 
@@ -216,7 +160,7 @@ export default function ParkStrategySheet({
               aria-label="Sister park distance radius"
               value={String(sisterRadiusMiles)}
               onChange={(e) => onChangeSisterRadius(Number(e.target.value))}
-              className="bg-slate-950/90 border border-slate-700/80 text-amber-200 text-[11px] font-semibold rounded-lg px-2 py-0.5 cursor-pointer"
+              className="bg-slate-950/90 border border-slate-700/80 text-amber-200 text-[11px] font-semibold rounded-lg px-2 py-0.5 cursor-pointer outline-none focus:border-amber-400 focus:ring-1 focus:ring-inset focus:ring-amber-400 transition-colors"
             >
               {radiusOptions.map((miles) => (
                 <option key={miles} value={miles}>

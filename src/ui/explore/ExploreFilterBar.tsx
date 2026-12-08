@@ -124,12 +124,12 @@ export default function ExploreFilterBar({
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5 overflow-x-auto min-w-0 pb-0.5">
+      <div className="flex items-center gap-1.5 overflow-x-auto min-w-0 py-0.5">
         <select
           aria-label="Color pins by"
           value={colorBy}
           onChange={(e) => updateFilter({ colorBy: e.target.value as MapColorMode })}
-          className="bg-slate-950/90 border border-slate-700/80 text-slate-200 text-xs font-medium rounded-lg px-2 py-1.5 min-h-8 shrink-0 cursor-pointer"
+          className="bg-slate-950/90 border border-slate-700/80 text-slate-200 text-xs font-medium rounded-lg px-2 py-1.5 min-h-8 shrink-0 cursor-pointer outline-none focus:border-amber-400 focus:ring-1 focus:ring-inset focus:ring-amber-400 transition-colors"
         >
           <option value="chain">Color: Chain</option>
           <option value="duration">Color: Visit Length</option>
@@ -141,7 +141,7 @@ export default function ExploreFilterBar({
           aria-label="Filter by chain"
           value={chainValue}
           onChange={(e) => updateFilter({ chain: e.target.value || undefined })}
-          className={`border text-xs font-medium rounded-lg px-2 py-1.5 min-h-8 shrink-0 cursor-pointer ${
+          className={`border text-xs font-medium rounded-lg px-2 py-1.5 min-h-8 shrink-0 cursor-pointer outline-none focus:border-amber-400 focus:ring-1 focus:ring-inset focus:ring-amber-400 transition-colors ${
             chainValue
               ? 'bg-amber-950/40 border-amber-500/60 text-amber-200'
               : 'bg-slate-950/90 border-slate-700/80 text-slate-200'
@@ -161,7 +161,7 @@ export default function ExploreFilterBar({
           onChange={(e) =>
             updateFilter({ maxDrive: e.target.value ? Number(e.target.value) : undefined })
           }
-          className={`border text-xs font-medium rounded-lg px-2 py-1.5 min-h-8 shrink-0 cursor-pointer ${
+          className={`border text-xs font-medium rounded-lg px-2 py-1.5 min-h-8 shrink-0 cursor-pointer outline-none focus:border-amber-400 focus:ring-1 focus:ring-inset focus:ring-amber-400 transition-colors ${
             urlState.maxDrive
               ? 'bg-amber-950/40 border-amber-500/60 text-amber-200'
               : 'bg-slate-950/90 border-slate-700/80 text-slate-200'
@@ -183,7 +183,7 @@ export default function ExploreFilterBar({
               visitLength: (e.target.value || undefined) as VisitLengthFilter | undefined,
             })
           }
-          className={`border text-xs font-medium rounded-lg px-2 py-1.5 min-h-8 shrink-0 cursor-pointer ${
+          className={`border text-xs font-medium rounded-lg px-2 py-1.5 min-h-8 shrink-0 cursor-pointer outline-none focus:border-amber-400 focus:ring-1 focus:ring-inset focus:ring-amber-400 transition-colors ${
             urlState.visitLength
               ? 'bg-amber-950/40 border-amber-500/60 text-amber-200'
               : 'bg-slate-950/90 border-slate-700/80 text-slate-200'
