@@ -3,7 +3,7 @@ import 'leaflet/dist/leaflet.css';
 import { Home } from 'lucide-react';
 import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { createRoot } from 'react-dom/client';
-import { HOME_MARKER_ID, resolveOverlapCycleTarget } from '../../domain/exploreFilters';
+import { resolveOverlapCycleTarget } from '../../domain/exploreFilters';
 import MapOverlays from './MapOverlays';
 import * as dom from './mapDom';
 
@@ -25,7 +25,6 @@ export default function ParkMap({
   const sisterLayerRef = useRef<L.LayerGroup | null>(null);
   const homeLayerRef = useRef<L.LayerGroup | null>(null);
   const parkLayerRef = useRef<L.LayerGroup | null>(null);
-  const homeMarkerRef = useRef<L.Marker | null>(null);
   const homeBadgeElRef = useRef<HTMLSpanElement | null>(null);
   const markerBySlugRef = useRef<Map<string, ParkMarkerEntry>>(new Map());
   const prevPinSlugsKeyRef = useRef('');
@@ -59,13 +58,7 @@ export default function ParkMap({
     }
     cluster.sort();
 
-    const homeMarker = homeMarkerRef.current;
-    if (homeMarker && map.latLngToContainerPoint(homeMarker.getLatLng()).distanceTo(clickPt) <= dom.MAP_DEFAULTS.overlapRadiusPx) {
-      cluster.push(HOME_MARKER_ID);
-    }
-
-    const nextTarget = resolveOverlapCycleTarget(cluster, clickedId, selectedSlugRef.current);
-    const nextSlug = nextTarget === HOME_MARKER_ID ? undefined : nextTarget;
+    const nextSlug = resolveOverlapCycleTarget(cluster, clickedId, selectedSlugRef.current);
     selectedSlugRef.current = nextSlug;
     onSelectParkRef.current(nextSlug);
   });
@@ -133,7 +126,7 @@ export default function ParkMap({
       observer.disconnect();
       map.remove();
       queueMicrotask(() => homeIconRoot.unmount());
-      homeBadgeElRef.current = homeMarkerRef.current = mapRef.current = null;
+      homeBadgeElRef.current = mapRef.current = null;
       ringLayerRef.current = sisterLayerRef.current = homeLayerRef.current = parkLayerRef.current = null;
       markersBySlug.clear();
       prevPinSlugsKeyRef.current = '';
@@ -151,10 +144,14 @@ export default function ParkMap({
       icon, zIndexOffset: dom.MAP_DEFAULTS.homeZIndexOffset, alt: homeLabel,
     })
       .bindTooltip(dom.buildTooltipElement(homeLabel), { direction: 'top' })
-      .on('click', (event) => handleMarkerClickRef.current(HOME_MARKER_ID, homeMarker.getLatLng(), event))
+      .on('click', (event) => {
+        L.DomEvent.stopPropagation(event);
+        if (!selectedSlugRef.current) return;
+        selectedSlugRef.current = undefined;
+        onSelectParkRef.current(undefined);
+      })
       .addTo(homeLayer);
     dom.setMarkerAccessibleLabel(homeMarker.getElement(), homeLabel);
-    homeMarkerRef.current = homeMarker;
 
     const [prevLat, prevLng] = lastHomeCoordsRef.current;
     const nextLat = homeBase.coordinates.latitude; const nextLng = homeBase.coordinates.longitude;

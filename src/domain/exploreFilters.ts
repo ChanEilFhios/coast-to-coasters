@@ -166,8 +166,6 @@ export function getAvailableChains(parks: Park[]): string[] {
     .map((entry) => entry.label);
 }
 
-export const HOME_MARKER_ID = '__home__';
-
 export function resolveOverlapCycleTarget(
   clusterIds: string[],
   clickedId: string,

@@ -10,7 +10,7 @@ import type {
   HouseholdSettingsPatch,
   Trip,
 } from '../domain/types';
-import type { DataTransport, DataTransportCallbacks, StorageLike } from './dataTransport';
+import { applyDefinedPatch, type DataTransport, type DataTransportCallbacks, type StorageLike } from './dataTransport';
 
 const LOCAL_HOUSEHOLD_KEY = 'c2c_household_doc';
 const LOCAL_TRIPS_KEY = 'c2c_trips_list';
@@ -29,9 +29,29 @@ export function createMemoryStorage(): StorageLike {
   };
 }
 
+function safeSetItem(storage: StorageLike, key: string, value: string): void {
+  try {
+    storage.setItem(key, value);
+  } catch {
+    // Ignore SecurityError / QuotaExceededError; in-memory state remains active.
+  }
+}
+
+function safeRemoveItem(storage: StorageLike, key: string): void {
+  try {
+    storage.removeItem(key);
+  } catch {
+    // Ignore storage access errors in restricted browsing contexts.
+  }
+}
+
 function resolveDefaultStorage(): StorageLike {
-  if (typeof window !== 'undefined' && window.localStorage) {
-    return window.localStorage;
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      return window.localStorage;
+    }
+  } catch {
+    // Accessing window.localStorage can throw SecurityError when storage is disabled.
   }
   return createMemoryStorage();
 }
@@ -39,15 +59,15 @@ function resolveDefaultStorage(): StorageLike {
 export function writeStoredGeminiKey(apiKey: string, customStorage?: StorageLike): void {
   const storage = customStorage ?? resolveDefaultStorage();
   if (apiKey) {
-    storage.setItem(GEMINI_KEY_STORAGE_KEY, apiKey);
+    safeSetItem(storage, GEMINI_KEY_STORAGE_KEY, apiKey);
   } else {
-    storage.removeItem(GEMINI_KEY_STORAGE_KEY);
+    safeRemoveItem(storage, GEMINI_KEY_STORAGE_KEY);
   }
 }
 
 export function clearStoredGeminiKey(customStorage?: StorageLike): void {
   const storage = customStorage ?? resolveDefaultStorage();
-  storage.removeItem(GEMINI_KEY_STORAGE_KEY);
+  safeRemoveItem(storage, GEMINI_KEY_STORAGE_KEY);
 }
 
 function hydrateHousehold(storage: StorageLike): Household {
@@ -82,7 +102,8 @@ function hydrateTrips(storage: StorageLike): Trip[] {
 }
 
 function persistHousehold(storage: StorageLike, household: Household): void {
-  storage.setItem(
+  safeSetItem(
+    storage,
     LOCAL_HOUSEHOLD_KEY,
     JSON.stringify({ ...household, gemini_api_key: '' })
   );
@@ -125,7 +146,7 @@ export function createLocalStorageTransport(customStorage?: StorageLike): DataTr
   function notifyTrips(next: Trip[], persist = true): void {
     currentTrips = next;
     if (persist) {
-      storage.setItem(LOCAL_TRIPS_KEY, JSON.stringify(next));
+      safeSetItem(storage, LOCAL_TRIPS_KEY, JSON.stringify(next));
     }
     for (const sub of subscribers) sub.onTripsSnapshot(next);
   }
@@ -232,13 +253,13 @@ export function createLocalStorageTransport(customStorage?: StorageLike): DataTr
     },
 
     async updateHouseholdSettings(partial: HouseholdSettingsPatch) {
+      const mergedPreferences = partial.preferences
+        ? applyDefinedPatch(currentHousehold.preferences, partial.preferences)
+        : currentHousehold.preferences;
+      const { preferences: _ignoredPreferences, ...topLevelPatch } = partial;
       const merged: Household = {
-        ...currentHousehold,
-        ...partial,
-        preferences: {
-          ...currentHousehold.preferences,
-          ...(partial.preferences ?? {}),
-        },
+        ...applyDefinedPatch(currentHousehold, topLevelPatch),
+        preferences: mergedPreferences,
       };
       notifyHousehold(merged);
     },

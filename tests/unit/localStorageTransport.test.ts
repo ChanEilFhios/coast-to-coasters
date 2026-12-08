@@ -260,4 +260,85 @@ describe('services/localStorageTransport', () => {
     expect(signedIn?.displayName).toBe('Alex');
     unsub();
   });
+
+  it('ignores explicit undefined fields during partial household updates across cold re-hydration', async () => {
+    const storage = createMemoryStorage();
+    const transport1 = createLocalStorageTransport(storage);
+
+    await transport1.updateHouseholdSettings({
+      name: undefined,
+      preferences: {
+        max_drive_hours_park_day: 6,
+        max_drive_hours_travel_day: undefined,
+        sister_park_cluster_radius_miles: undefined,
+      },
+    });
+
+    const transport2 = createLocalStorageTransport(storage);
+    let rehydrated: Household = DEFAULT_HOUSEHOLD;
+    const unsub = transport2.subscribe({
+      onAuthChange: () => {},
+      onParksSnapshot: () => {},
+      onHouseholdSnapshot: (h) => {
+        rehydrated = h;
+      },
+      onTripsSnapshot: () => {},
+    });
+
+    expect(rehydrated.name).toBe(DEFAULT_HOUSEHOLD.name);
+    expect(rehydrated.preferences.max_drive_hours_park_day).toBe(6);
+    expect(rehydrated.preferences.max_drive_hours_travel_day).toBe(
+      DEFAULT_HOUSEHOLD.preferences.max_drive_hours_travel_day
+    );
+    expect(rehydrated.preferences.sister_park_cluster_radius_miles).toBe(
+      DEFAULT_HOUSEHOLD.preferences.sister_park_cluster_radius_miles
+    );
+    unsub();
+  });
+
+  it('keeps in-memory updates working when storage writes throw QuotaExceededError or SecurityError', async () => {
+    const failingStorage = {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error('QuotaExceededError');
+      },
+      removeItem: () => {
+        throw new Error('SecurityError');
+      },
+    };
+
+    const transport = createLocalStorageTransport(failingStorage);
+    let latestHousehold: Household = DEFAULT_HOUSEHOLD;
+    let latestTrips: Trip[] = [];
+
+    const unsub = transport.subscribe({
+      onAuthChange: () => {},
+      onParksSnapshot: () => {},
+      onHouseholdSnapshot: (h) => {
+        latestHousehold = h;
+      },
+      onTripsSnapshot: (t) => {
+        latestTrips = t;
+      },
+    });
+
+    await transport.updateHouseholdSettings({ name: 'In-Memory Crew', gemini_api_key: 'AIzaTemp' });
+    expect(latestHousehold.name).toBe('In-Memory Crew');
+
+    await transport.updateHouseholdSettings({ gemini_api_key: '' });
+    expect(latestHousehold.gemini_api_key).toBe('');
+
+    await transport.saveTrip({
+      id: 'trp_mem_1',
+      household_id: DEFAULT_HOUSEHOLD.id,
+      title: 'Fallback Trip',
+      status: 'planning',
+      start_date: '2026-09-01',
+      end_date: '2026-09-02',
+      packing_checklist: [],
+      days: [],
+    });
+    expect(latestTrips).toHaveLength(1);
+    unsub();
+  });
 });

@@ -57,3 +57,13 @@ export function stripUndefinedRecord<T extends object>(record: T): Record<string
   }
   return out;
 }
+
+export function applyDefinedPatch<T extends object>(base: T, patch: Partial<T>): T {
+  const next = { ...base };
+  for (const [key, value] of Object.entries(patch)) {
+    if (value !== undefined && Object.prototype.hasOwnProperty.call(base, key)) {
+      Reflect.set(next, key, value);
+    }
+  }
+  return next;
+}

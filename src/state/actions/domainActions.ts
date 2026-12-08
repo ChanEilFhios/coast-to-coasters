@@ -20,7 +20,7 @@ export function logCreditCommand(input: CreditLogInput): void {
   if (!parsed.success) {
     actionStatusInternal.setError(
       parsed.error.issues[0]?.message ?? 'Invalid coaster credit payload.',
-      'credit:validate'
+      'credit'
     );
     return;
   }
@@ -36,7 +36,7 @@ export function removeCreditRideCommand(input: CreditRemoveInput): void {
   if (!parsed.success) {
     actionStatusInternal.setError(
       parsed.error.issues[0]?.message ?? 'Invalid coaster undo payload.',
-      'credit-remove:validate'
+      'credit-remove'
     );
     return;
   }
@@ -51,7 +51,7 @@ export function updateCreditMetaCommand(input: CreditMetaUpdateInput): void {
   if (!parsed.success) {
     actionStatusInternal.setError(
       parsed.error.issues[0]?.message ?? 'Invalid credit note payload.',
-      'meta:validate'
+      'meta'
     );
     return;
   }

@@ -32,15 +32,23 @@ export const actionStatusInternal = {
   },
 };
 
+function errorMatchesCommandKey(errorKey: string | null, commandKey: string): boolean {
+  if (!errorKey) return false;
+  return errorKey === commandKey || commandKey.startsWith(`${errorKey}:`);
+}
+
 export function runCommand(key: string, task: () => Promise<void>): void {
   const current = actionStatusStore.getState();
   if (current.pendingKeys[key]) return;
 
-  actionStatusStore.setState((s) => ({
-    lastError: s.lastErrorKey === key ? null : s.lastError,
-    lastErrorKey: s.lastErrorKey === key ? null : s.lastErrorKey,
-    pendingKeys: { ...s.pendingKeys, [key]: true },
-  }));
+  actionStatusStore.setState((s) => {
+    const clearError = errorMatchesCommandKey(s.lastErrorKey, key);
+    return {
+      lastError: clearError ? null : s.lastError,
+      lastErrorKey: clearError ? null : s.lastErrorKey,
+      pendingKeys: { ...s.pendingKeys, [key]: true },
+    };
+  });
 
   void task()
     .catch((err: unknown) => {

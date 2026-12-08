@@ -261,4 +261,42 @@ describe('state/actions & store isolation', () => {
     await flushMicrotasks();
     expect(getActionStatusSnapshot().lastError).toBeNull();
   });
+
+  it('clears a validation error only when retrying the same command family with valid input', async () => {
+    const uid = DEFAULT_HOUSEHOLD.members[0]?.uid ?? 'usr_01hk000001';
+
+    logCreditCommand({
+      coasterId: '',
+      memberUids: [uid],
+      date: '2026-09-05',
+      timeOfDay: 'day',
+    });
+    expect(getActionStatusSnapshot().lastError).toBeTruthy();
+
+    updateHouseholdSettingsCommand({
+      preferences: { max_drive_hours_park_day: 5 },
+    });
+    await flushMicrotasks();
+    expect(getActionStatusSnapshot().lastError).toBeTruthy();
+
+    logCreditCommand({
+      coasterId: 'cst_01hk010006',
+      memberUids: [uid],
+      date: '2026-09-05',
+      timeOfDay: 'day',
+    });
+    await flushMicrotasks();
+    expect(getActionStatusSnapshot().lastError).toBeNull();
+
+    updateHouseholdSettingsCommand({
+      preferences: { max_drive_hours_park_day: -3 },
+    });
+    expect(getActionStatusSnapshot().lastError).toBeTruthy();
+
+    updateHouseholdSettingsCommand({
+      preferences: { max_drive_hours_park_day: 6 },
+    });
+    await flushMicrotasks();
+    expect(getActionStatusSnapshot().lastError).toBeNull();
+  });
 });
