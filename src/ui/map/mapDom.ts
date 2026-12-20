@@ -111,6 +111,13 @@ export function buildParkTooltipElement(pin: MapPinData): HTMLElement {
   const title = document.createElement('span');
   title.className = 'c2c-tooltip-title';
   title.textContent = pin.park.name;
+  const trimmedChain = pin.park.chain.trim();
+  if (trimmedChain.length > 0 && trimmedChain.toLowerCase() !== 'independent') {
+    const chain = document.createElement('span');
+    chain.className = 'c2c-tooltip-chain';
+    chain.textContent = ` (${trimmedChain})`;
+    title.appendChild(chain);
+  }
   header.appendChild(title);
 
   if (typeof pin.park.consensus_rating === 'number') {
@@ -129,17 +136,21 @@ export function buildParkTooltipElement(pin: MapPinData): HTMLElement {
   days.textContent = pin.visitLabel;
   meta.appendChild(days);
 
+  const counts = document.createElement('span');
+  counts.className = 'c2c-tooltip-counts';
+
   const coasters = document.createElement('span');
   coasters.className = 'c2c-tooltip-coasters';
   coasters.textContent = `${pin.operatingCoasterCount} coasters`;
-  meta.appendChild(coasters);
+  counts.appendChild(coasters);
 
   if (pin.worldClassCount > 0) {
     const worldClass = document.createElement('span');
     worldClass.className = 'c2c-tooltip-pill c2c-tooltip-worldclass';
     worldClass.textContent = `${pin.worldClassCount} World-Class`;
-    meta.appendChild(worldClass);
+    counts.appendChild(worldClass);
   }
+  meta.appendChild(counts);
   root.appendChild(meta);
 
   const overviewText = pin.park.overview.trim();

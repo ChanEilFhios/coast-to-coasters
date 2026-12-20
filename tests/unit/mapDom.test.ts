@@ -155,6 +155,7 @@ describe('ui/map/mapDom', () => {
     const fullText = collectText(fullEl);
     expect(fullText).toEqual([
       'Kings Island',
+      ' (Six Flags)',
       '★ 4.7',
       '2 Days',
       '15 coasters',
@@ -163,15 +164,17 @@ describe('ui/map/mapDom', () => {
     ]);
     const metaEl = fullEl.children[1];
     expect(metaEl?.children[0]?.className).toContain('c2c-tooltip-days-two');
+    expect(metaEl?.children[1]?.className).toBe('c2c-tooltip-counts');
 
     const minimalEl = buildParkTooltipElement(
       makePin(
         { visitLabel: '1/2 Day', operatingCoasterCount: 2, worldClassCount: 0, outsideFilter: true },
-        { consensus_rating: null, overview: '   ' }
+        { chain: 'Independent', consensus_rating: null, overview: '   ' }
       )
     ) as unknown as FakeElement;
     const minText = collectText(minimalEl);
     expect(minText).toEqual(['Kings Island', '1/2 Day', '2 coasters', 'Outside active filters']);
     expect(minimalEl.children[1]?.children[0]?.className).toContain('c2c-tooltip-days-half');
+    expect(minimalEl.children[1]?.children[1]?.className).toBe('c2c-tooltip-counts');
   });
 });

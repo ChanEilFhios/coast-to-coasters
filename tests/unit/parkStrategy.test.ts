@@ -87,6 +87,43 @@ describe('domain/parkStrategy', () => {
     expect(
       KINGS_ISLAND.coasters.filter((c) => c.status === 'operating' && c.tier === 'world_class')
     ).toHaveLength(5);
+    expect(
+      CEDAR_POINT.coasters.filter((c) => c.status === 'operating' && c.tier === 'world_class')
+    ).toHaveLength(7);
+    expect(CEDAR_POINT.coasters.find((c) => c.name === "Siren's Curse")?.tier).toBe('world_class');
+    expect(CEDAR_POINT.coasters.find((c) => c.name === 'Magnum XL-200')?.tier).toBe('world_class');
+    expect(CEDAR_POINT.coasters.find((c) => c.name === 'Raptor')?.tier).toBe('world_class');
+    expect(
+      PARKS.find((p) => p.slug === 'canadas-wonderland')?.coasters.filter(
+        (c) => c.status === 'operating' && c.tier === 'world_class'
+      )
+    ).toHaveLength(4);
+    expect(
+      PARKS.find((p) => p.slug === 'canadas-wonderland')?.coasters.find(
+        (c) => c.name === 'AlpenFury'
+      )?.tier
+    ).toBe('world_class');
+    expect(
+      HOLIDAY_WORLD.coasters.filter((c) => c.status === 'operating' && c.tier === 'world_class')
+    ).toHaveLength(3);
+    expect(
+      PARKS.find((p) => p.slug === 'dollywood')?.coasters.filter(
+        (c) => c.status === 'operating' && c.tier === 'world_class'
+      )
+    ).toHaveLength(3);
+    expect(
+      knoebels?.coasters.filter((c) => c.status === 'operating' && c.tier === 'world_class')
+    ).toHaveLength(2);
+    expect(
+      PARKS.find((p) => p.slug === 'indiana-beach')?.coasters.filter(
+        (c) => c.status === 'operating' && c.tier === 'world_class'
+      )
+    ).toHaveLength(1);
+    expect(
+      PARKS.find((p) => p.slug === 'mt-olympus')?.coasters.filter(
+        (c) => c.status === 'operating' && c.tier === 'world_class'
+      )
+    ).toHaveLength(1);
     expect(KINGS_ISLAND.coasters.find((c) => c.name === 'Orion')?.records_and_pedigree).toContain(
       'three B&M Giga coasters'
     );
