@@ -42,9 +42,27 @@
     "parking_note": "Paid lot (~$30); free with Six Flags All-Park Passport.",
     "shade_rating": "Moderate",
     "topography": "Rolling Hills",
-    "why_visit": "One of North America's most balanced regional theme parks, pairing 5 world-class coasters with legendary wooded night rides and consistently strong operations.",
+    "overview": "One of North America’s most balanced regional theme parks, combining classic Coney Island heritage, strong Cincinnati local dining, reliable operations, and deep coaster variety.",
+    "beyond_coasters": [
+      "Soak City water park (included with admission)",
+      "Eiffel Tower observation deck & historic Grand Carousel / Boo Blasters dark ride",
+      "Seasonal Halloween Haunt and WinterFest ice skating & holiday lights"
+    ],
+    "lineup_summary": "Deep, remarkably balanced collection anchored by 5 world-class coasters (The Beast, Orion, Diamondback, Mystic Timbers, Banshee) with virtually no weak links outside Invertigo.",
     "rope_drop_strategy": "Enter via Area 72 for Flight of Fear (lowest capacity anchor) and Orion before pivoting to Rivertown for Mystic Timbers and Diamondback.",
     "shade_and_heat_notes": "Moderate (Scattered Canopies)",
+    "dining": {
+      "overview": "One of the best regional-park dining lineups in the country, mixing iconic Cincinnati local institutions with strong in-house BBQ and smokehouse options.",
+      "must_eats": [
+        "Blue Ice Cream (Planet Snoopy / Rivertown / International Street)",
+        "LaRosa's Pizzeria (classic Cincinnati sweet-sauce pizza)",
+        "Skyline Chili (Cincinnati 3-Ways & Cheese Coneys)",
+        "Coney Bar-B-Que (smoked meats & brisket — Coney Mall)",
+        "Miami River Brewhouse (craft beer, pretzels & burgers — Rivertown)",
+        "Potato Works (fresh-cut loaded fries near The Beast)"
+      ],
+      "best_times_and_tips": "Eat lunch early (11:15–11:45 AM) or late (2:00–3:30 PM) to avoid peak 12:30 PM queues; Coney Bar-B-Que and Miami River Brewhouse are top dining-plan values."
+    },
     "lodging_and_area": "Mason/Deerfield Twp hotels sit 5–10 minutes from the gate; quick access to Cincinnati dining along I-71.",
     "other_notes": "",
     "freshness": {
@@ -602,20 +620,7 @@
         "status_note": "Closed in 2001.",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Deep, remarkably balanced collection anchored by 5 world-class coasters (The Beast, Orion, Diamondback, Mystic Timbers, Banshee) with virtually no weak links outside Invertigo.",
-    "dining": {
-      "overview": "One of the best regional-park dining lineups in the country, mixing iconic Cincinnati local institutions with strong in-house BBQ and smokehouse options.",
-      "must_eats": [
-        "Blue Ice Cream (Planet Snoopy / Rivertown / International Street)",
-        "LaRosa's Pizzeria (classic Cincinnati sweet-sauce pizza)",
-        "Skyline Chili (Cincinnati 3-Ways & Cheese Coneys)",
-        "Coney Bar-B-Que (smoked meats & brisket — Coney Mall)",
-        "Miami River Brewhouse (craft beer, pretzels & burgers — Rivertown)",
-        "Potato Works (fresh-cut loaded fries near The Beast)"
-      ],
-      "best_times_and_tips": "Eat lunch early (11:15–11:45 AM) or late (2:00–3:30 PM) to avoid peak 12:30 PM queues; Coney Bar-B-Que and Miami River Brewhouse are top dining-plan values."
-    }
+    ]
   },
   {
     "id": "prk_01hk000002",
@@ -667,9 +672,19 @@
     "parking_note": "Free on-site gravel lot.",
     "shade_rating": "Excellent",
     "topography": "Flat",
-    "why_visit": "Private family amusement park open to the public on select civic holiday dates; features coasters designed by Al Collins.",
+    "overview": "A rare, family-owned private picnic grove opened to the public only four days a year — complete with free soft drinks, shaded picnic shelters, classic flat rides, and two homemade wooden coasters.",
+    "beyond_coasters": [],
+    "lineup_summary": "Well-rounded 2-coaster stop led by Tornado.",
     "rope_drop_strategy": "Arrive early for parking and knock out Tornado and Teddy Bear first while lines remain short; free soft drinks and picnic grove make pacing effortless.",
     "shade_and_heat_notes": "Excellent (Dense Forest Canopy)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by Classic Civic Picnic Concessions & Elephant Ears.",
+      "must_eats": [
+        "Classic Civic Picnic Concessions",
+        "Elephant Ears"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "Easy 25-minute drive from Mason; pairs naturally with Kings Island or Cincinnati visits.",
     "other_notes": "Private park open to the public only 4 days per year — double-check dates before planning.",
     "freshness": {
@@ -736,16 +751,7 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Well-rounded 2-coaster stop led by Tornado.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by Classic Civic Picnic Concessions & Elephant Ears.",
-      "must_eats": [
-        "Classic Civic Picnic Concessions",
-        "Elephant Ears"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000003",
@@ -789,9 +795,22 @@
     "parking_note": "Paid zoo parking lot.",
     "shade_rating": "Moderate",
     "topography": "Rolling Hills",
-    "why_visit": "Jungle Jack's Landing featuring Sea Dragon, a classic 1956 John C. Allen junior wooden coaster (ACE Landmark).",
+    "overview": "One of the highest-rated zoos in the United States, spanning global animal habitats, an aquarium, and the adjacent Zoombezi Bay water park. Jungle Jack’s Landing adds a small classic ride area anchored by the historic Sea Dragon coaster.",
+    "beyond_coasters": [
+      "Primary draw: world-class zoo with Heart of Africa, Polar Frontier, Shores & Aquarium, and Asia Quest habitats",
+      "Zoombezi Bay water park (separate or combo admission)",
+      "Seasonal Wildlights LED display (Nov–Jan; rides closed)"
+    ],
+    "lineup_summary": "Compact 2-coaster lineup suited for a quick credit stop or family outing.",
     "rope_drop_strategy": "Walk straight into Jungle Jack's Landing for Sea Dragon when rides open, then explore the zoo exhibits during midday heat.",
     "shade_and_heat_notes": "Moderate (Scattered Canopies)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by Hand-dipped corn dogs and roasted almonds.",
+      "must_eats": [
+        "Hand-dipped corn dogs and roasted almonds"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "Dublin/Powell hotels sit 10–15 minutes away off I-270 and US-23.",
     "other_notes": "",
     "freshness": {
@@ -852,15 +871,7 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Compact 2-coaster lineup suited for a quick credit stop or family outing.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by Hand-dipped corn dogs and roasted almonds.",
-      "must_eats": [
-        "Hand-dipped corn dogs and roasted almonds"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000004",
@@ -904,9 +915,18 @@
     "parking_note": "Paid KY Exposition Center parking lot.",
     "shade_rating": "Poor",
     "topography": "Flat",
-    "why_visit": "Herschend-managed urban thrill park featuring Storm Chaser (RMC) and the prototype Chance Hyper GT-X.",
+    "overview": "Herschend-managed urban thrill park featuring Storm Chaser (RMC) and the prototype Chance Hyper GT-X.",
+    "beyond_coasters": [],
+    "lineup_summary": "Highlighted by 1 world-class coaster (Storm Chaser) within a 5-coaster operating lineup.",
     "rope_drop_strategy": "Start at Storm Chaser and Lightning Run before the bridge crowd builds, then hit Kentucky Flyer and Woodland Run.",
     "shade_and_heat_notes": "Poor (High Heat / Exposed Midway)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by Kentucky Bourbon Glazed BBQ Wings.",
+      "must_eats": [
+        "Kentucky Bourbon Glazed BBQ Wings"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "Airport/Fairgrounds hotels are right across the street; Louisville's NuLu and Bardstown Road sit 15 minutes north.",
     "other_notes": "",
     "freshness": {
@@ -1056,15 +1076,7 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Highlighted by 1 world-class coaster (Storm Chaser) within a 5-coaster operating lineup.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by Kentucky Bourbon Glazed BBQ Wings.",
-      "must_eats": [
-        "Kentucky Bourbon Glazed BBQ Wings"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000005",
@@ -1101,9 +1113,18 @@
     "parking_note": "Free on-site parking.",
     "shade_rating": "Excellent",
     "topography": "Flat",
-    "why_visit": "Historic 1903 trolley park preserving vintage National Amusement Device woodies and Century Flyer trains.",
+    "overview": "Historic 1903 trolley park preserving vintage National Amusement Device woodies and Century Flyer trains.",
+    "beyond_coasters": [],
+    "lineup_summary": "Compact 3-coaster lineup suited for a quick credit stop or family outing.",
     "rope_drop_strategy": "Grab Big Dipper and Little Dipper back-to-back on arrival; lines stay short so 2–3 hours covers the full park.",
     "shade_and_heat_notes": "Excellent (Dense Forest Canopy)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by Camden Park Pronto Pups.",
+      "must_eats": [
+        "Camden Park Pronto Pups"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "Huntington, WV hotels sit 10 minutes east; easy I-64 stopover between OH/KY and VA/PA.",
     "other_notes": "",
     "freshness": {
@@ -1190,15 +1211,7 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Compact 3-coaster lineup suited for a quick credit stop or family outing.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by Camden Park Pronto Pups.",
-      "must_eats": [
-        "Camden Park Pronto Pups"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000006",
@@ -1229,9 +1242,19 @@
     "parking_note": "Free on-site parking.",
     "shade_rating": "Moderate",
     "topography": "Flat",
-    "why_visit": "Charming family resort park featuring Kentucky Rumbler, an elite GCI wooden twister with 30 crossovers.",
+    "overview": "Charming family resort park featuring Kentucky Rumbler, an elite GCI wooden twister with 30 crossovers.",
+    "beyond_coasters": [],
+    "lineup_summary": "Well-rounded 3-coaster stop led by Kentucky Rumbler.",
     "rope_drop_strategy": "Head straight to Kentucky Rumbler for front- and back-row laps before midday water-park guests cross over.",
     "shade_and_heat_notes": "Moderate (Scattered Canopies)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by Southern Kettle Corn & Funnel Cakes.",
+      "must_eats": [
+        "Southern Kettle Corn",
+        "Funnel Cakes"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "Bowling Green, KY sits 10 minutes south with hotels near I-65 and the National Corvette Museum.",
     "other_notes": "",
     "freshness": {
@@ -1321,16 +1344,7 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Well-rounded 3-coaster stop led by Kentucky Rumbler.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by Southern Kettle Corn & Funnel Cakes.",
-      "must_eats": [
-        "Southern Kettle Corn",
-        "Funnel Cakes"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000007",
@@ -1369,9 +1383,23 @@
     "parking_note": "Free paved parking.",
     "shade_rating": "Moderate",
     "topography": "Rolling Hills",
-    "why_visit": "Globally acclaimed family park home to The Voyage (6,442 ft woodie), Thunderbird (launched B&M wing), and free soft drinks.",
+    "overview": "A spotless, family-run destination celebrating major holidays alongside Splashin’ Safari water park — famous for free soft drinks, free sunscreen, free parking, and standout wooden terrain rides.",
+    "beyond_coasters": [
+      "Splashin’ Safari — home to Wildebeest, Mammoth, and Cheetah Chase water coasters",
+      "Free unlimited Pepsi Oasis soft drinks, free sunscreen, and free parking park-wide"
+    ],
+    "lineup_summary": "Elite small-park wooden trio led by the world-class Voyage, rounded out by Thunderbird (launched B&M wing) and Good Gravy!.",
     "rope_drop_strategy": "Push straight to Thanksgiving for The Voyage and Thunderbird at opening, then work back through Halloween for Legend and Raven.",
     "shade_and_heat_notes": "Moderate (Wooded coaster hollows)",
+    "dining": {
+      "overview": "Famous for unbeatable hospitality — free unlimited soft drinks park-wide and comforting homestyle meals priced fairly.",
+      "must_eats": [
+        "Thanksgiving Feast at Plymouth Rock Cafe (roast turkey & dressing)",
+        "Hand-dipped fudge & sweet shop treats (Christmas)",
+        "Wildebeest/Kringle’s Kafe quick-service classics"
+      ],
+      "best_times_and_tips": "Grab early lunch at Plymouth Rock Cafe before noon while water-park families are still near Splashin’ Safari; free Pepsi Oasis stations are everywhere."
+    },
     "lodging_and_area": "Stay in Santa Claus, Ferdinand, or Jasper (10–25 min away); remember it runs on Central Time.",
     "other_notes": "Runs on Central Time (1 hour behind Mason, OH). Soft drinks, sunscreen, and parking are all free.",
     "freshness": {
@@ -1551,17 +1579,7 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Elite small-park wooden trio led by the world-class Voyage, rounded out by Thunderbird (launched B&M wing) and Good Gravy!.",
-    "dining": {
-      "overview": "Famous for unbeatable hospitality — free unlimited soft drinks park-wide and comforting homestyle meals priced fairly.",
-      "must_eats": [
-        "Thanksgiving Feast at Plymouth Rock Cafe (roast turkey & dressing)",
-        "Hand-dipped fudge & sweet shop treats (Christmas)",
-        "Wildebeest/Kringle’s Kafe quick-service classics"
-      ],
-      "best_times_and_tips": "Grab early lunch at Plymouth Rock Cafe before noon while water-park families are still near Splashin’ Safari; free Pepsi Oasis stations are everywhere."
-    }
+    ]
   },
   {
     "id": "prk_01hk000008",
@@ -1594,9 +1612,19 @@
     "parking_note": "Paid main lot; limited free street/satellite options nearby.",
     "shade_rating": "Moderate",
     "topography": "Flat",
-    "why_visit": "Lake Shafer boardwalk park packed with compact wooden thrillers and classic Schwarzkopf loopers.",
+    "overview": "Lake Shafer boardwalk park packed with compact wooden thrillers and classic Schwarzkopf loopers.",
+    "beyond_coasters": [],
+    "lineup_summary": "Well-rounded 7-coaster stop led by Cornball Express, All American Triple Loop.",
     "rope_drop_strategy": "Check operating status of Cornball Express, Hoosier Hurricane, Lost Coaster of Superstition Mountain, and All American Triple Loop immediately at opening.",
     "shade_and_heat_notes": "Moderate (Boardwalk canopies)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by Boardwalk Taco in a Bag & Deep-Fried Oreos.",
+      "must_eats": [
+        "Boardwalk Taco in a Bag",
+        "Deep-Fried Oreos"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "Monticello lakefront cottages and motels are minutes away; Lafayette/I-65 hotels sit 30 minutes south.",
     "other_notes": "",
     "freshness": {
@@ -1787,16 +1815,7 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Well-rounded 7-coaster stop led by Cornball Express, All American Triple Loop.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by Boardwalk Taco in a Bag & Deep-Fried Oreos.",
-      "must_eats": [
-        "Boardwalk Taco in a Bag",
-        "Deep-Fried Oreos"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000009",
@@ -1838,9 +1857,25 @@
     "parking_note": "Paid lot (~$30); free with Six Flags All-Park Passport.",
     "shade_rating": "Poor",
     "topography": "Flat",
-    "why_visit": "The Roller Coaster Capital of the World along Lake Erie, featuring 17 world-class coasters.",
+    "overview": "A sprawling Lake Erie peninsula resort known worldwide as a roller coaster destination, paired with sandy beachfront hotels, Boardwalk Nights, and a full water park.",
+    "beyond_coasters": [
+      "Lake Erie beachfront, boardwalk promenade & on-property Hotel Breakers resort",
+      "Cedar Point Shores water park (separate/combo ticket)",
+      "Frontier Town atmosphere, live shows, and CP & LE Railroad"
+    ],
+    "lineup_summary": "Unmatched sheer depth and record-breaking variety across 18 operating coasters — 4 world-class flagships backed by a deep bench of standout B&Ms, Arrow classics, and family rides.",
     "rope_drop_strategy": "Use Early Entry or head straight to the back for Maverick and Steel Vengeance (or Top Thrill 2 first if running reliably), leaving front-of-park B&Ms for midday.",
     "shade_and_heat_notes": "Poor (High Heat / Exposed Peninsula Asphalt)",
+    "dining": {
+      "overview": "Stepped up majorly with modern executive-chef smokehouse and bistro options along the Lake Erie midways.",
+      "must_eats": [
+        "Farmhouse Kitchen & Grill (smoked flank steak & crispy Brussels sprouts — Frontier Town)",
+        "BackBeatQue (smoked brisket & mac and cheese)",
+        "Grand Pavilion (Lake Erie perch & upstairs sunset patio)",
+        "Fresh-Cut Fries with malt vinegar (Happy Friar)"
+      ],
+      "best_times_and_tips": "Grand Pavilion upstairs deck is ideal for dinner with views of Lake Erie and GateKeeper; dine before 11:45 AM or after 2:30 PM on Saturdays."
+    },
     "lodging_and_area": "On-point resorts (Hotel Breakers) eliminate causeway traffic; budget hotels cluster along US-250/Milan Rd in Sandusky.",
     "other_notes": "",
     "freshness": {
@@ -2433,18 +2468,7 @@
         "status_note": "Closed in 2012.",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Unmatched sheer depth and record-breaking variety across 18 operating coasters — 4 world-class flagships backed by a deep bench of standout B&Ms, Arrow classics, and family rides.",
-    "dining": {
-      "overview": "Stepped up majorly with modern executive-chef smokehouse and bistro options along the Lake Erie midways.",
-      "must_eats": [
-        "Farmhouse Kitchen & Grill (smoked flank steak & crispy Brussels sprouts — Frontier Town)",
-        "BackBeatQue (smoked brisket & mac and cheese)",
-        "Grand Pavilion (Lake Erie perch & upstairs sunset patio)",
-        "Fresh-Cut Fries with malt vinegar (Happy Friar)"
-      ],
-      "best_times_and_tips": "Grand Pavilion upstairs deck is ideal for dinner with views of Lake Erie and GateKeeper; dine before 11:45 AM or after 2:30 PM on Saturdays."
-    }
+    ]
   },
   {
     "id": "prk_01hk000010",
@@ -2475,9 +2499,19 @@
     "parking_note": "Free lot next to the park.",
     "shade_rating": "Moderate",
     "topography": "Flat",
-    "why_visit": "Operating continuously since 1952; home to the oldest operating steel roller coaster in North America.",
+    "overview": "Operating continuously since 1952; home to the oldest operating steel roller coaster in North America.",
+    "beyond_coasters": [],
+    "lineup_summary": "Compact 1-coaster lineup suited for a quick credit stop or family outing.",
     "rope_drop_strategy": "Quick 30–45 minute stop for the historic 1952 Little Dipper (check adult-ride rules before planning).",
     "shade_and_heat_notes": "Moderate (Mature perimeter trees)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by Classic Midway Popcorn & Cotton Candy.",
+      "must_eats": [
+        "Classic Midway Popcorn",
+        "Cotton Candy"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "Southwest Cleveland suburb right off I-480; easy add-on en route to Cedar Point or Waldameer.",
     "other_notes": "",
     "freshness": {
@@ -2512,16 +2546,7 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Compact 1-coaster lineup suited for a quick credit stop or family outing.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by Classic Midway Popcorn & Cotton Candy.",
-      "must_eats": [
-        "Classic Midway Popcorn",
-        "Cotton Candy"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000011",
@@ -2563,9 +2588,24 @@
     "parking_note": "Free upper lot or paid preferred closer parking.",
     "shade_rating": "Good",
     "topography": "Rolling Hills",
-    "why_visit": "Historic Pittsburgh landmark combining centenarian woodies with Phantom's Revenge (Herschend acquired).",
+    "overview": "A National Historic Landmark Pittsburgh amusement park blending turn-of-the-century wooden coasters, iconic Potato Patch fries, and old-school midway atmosphere.",
+    "beyond_coasters": [
+      "Historic Noah’s Ark walkthrough funhouse & Old Mill boat dark ride",
+      "Kangaroo (rare classic flat ride) & Turtle",
+      "National Historic Landmark midway preservation"
+    ],
+    "lineup_summary": "Unique hillside collection pairing Phantom’s Revenge with irreplaceable 1920s wooden classics (Jack Rabbit, Thunderbolt).",
     "rope_drop_strategy": "Knock out Exterminator (slowest queue) and Steel Curtain first, then loop Phantom's Revenge, Thunderbolt, and Jack Rabbit.",
     "shade_and_heat_notes": "Good (Tree-covered historic midways)",
+    "dining": {
+      "overview": "Iconic Pittsburgh boardwalk comfort foods rooted in century-old traditions.",
+      "must_eats": [
+        "The Potato Patch (fresh-cut fries smothered in cheddar & bacon)",
+        "Corn Dogs & Golden Nuggets",
+        "Parkside Cafe & Pittsburgh Pierogi stands"
+      ],
+      "best_times_and_tips": "Potato Patch lines spike sharply at 12:30 PM and right after rain clears — hit it late morning or late afternoon."
+    },
     "lodging_and_area": "Waterfront/Homestead hotels sit 10 minutes north across the river; downtown Pittsburgh is ~20 minutes west.",
     "other_notes": "",
     "freshness": {
@@ -2797,17 +2837,7 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Unique hillside collection pairing Phantom’s Revenge with irreplaceable 1920s wooden classics (Jack Rabbit, Thunderbolt).",
-    "dining": {
-      "overview": "Iconic Pittsburgh boardwalk comfort foods rooted in century-old traditions.",
-      "must_eats": [
-        "The Potato Patch (fresh-cut fries smothered in cheddar & bacon)",
-        "Corn Dogs & Golden Nuggets",
-        "Parkside Cafe & Pittsburgh Pierogi stands"
-      ],
-      "best_times_and_tips": "Potato Patch lines spike sharply at 12:30 PM and right after rain clears — hit it late morning or late afternoon."
-    }
+    ]
   },
   {
     "id": "prk_01hk000012",
@@ -2862,9 +2892,26 @@
     "parking_note": "Paid lot (~$25) with trams; free with eligible season pass.",
     "shade_rating": "Excellent",
     "topography": "Steep / Mountain",
-    "why_visit": "Nestled in the Great Smoky Mountains; globally acclaimed for Southern hospitality and top-tier terrain coasters.",
+    "overview": "A warm, craft-focused mountain destination nestled in the Great Smoky Mountains, renowned for live bluegrass and theater, artisan workshops, hospitality, and sweeping terrain.",
+    "beyond_coasters": [
+      "Dollywood Express historic coal-fired steam train",
+      "Live Southern gospel, bluegrass, and full theater productions",
+      "Working master craftsmen (blacksmith, glassblowing, woodcarving, leatherwork)",
+      "Splash Country water park (separate ticket) & scenic Smoky Mountain views"
+    ],
+    "lineup_summary": "Scenic mountain coaster collection blending Lightning Rod and Thunderhead with premier family thrillers like Big Bear Mountain.",
     "rope_drop_strategy": "Head right up the hill for Lightning Rod or back to Wildwood Grove for Big Bear Mountain before midday crowds fill the loop.",
     "shade_and_heat_notes": "Excellent (Smoky Mountain Tree Canopy)",
+    "dining": {
+      "overview": "Arguably the gold standard for theme park food in America — Southern scratch cooking, craft baking, and seasonal festival booths.",
+      "must_eats": [
+        "Cinnamon Bread (The Grist Mill — mandatory stop)",
+        "Aunt Granny’s Restaurant (all-you-care-to-enjoy Southern buffet)",
+        "Miss Lillian’s Smokehouse (chicken & BBQ)",
+        "Front Porch Cafe (sit-down comfort classics)"
+      ],
+      "best_times_and_tips": "Hit the Grist Mill right after morning rides or mid-afternoon to avoid the longest Cinnamon Bread line; seasonal festivals add strong tasting-pass booths."
+    },
     "lodging_and_area": "DreamMore/HeartSong resorts include complimentary TimeSaver perks; Pigeon Forge and Sevierville offer abundant cabins and hotels.",
     "other_notes": "",
     "freshness": {
@@ -3128,18 +3175,7 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Scenic mountain coaster collection blending Lightning Rod and Thunderhead with premier family thrillers like Big Bear Mountain.",
-    "dining": {
-      "overview": "Arguably the gold standard for theme park food in America — Southern scratch cooking, craft baking, and seasonal festival booths.",
-      "must_eats": [
-        "Cinnamon Bread (The Grist Mill — mandatory stop)",
-        "Aunt Granny’s Restaurant (all-you-care-to-enjoy Southern buffet)",
-        "Miss Lillian’s Smokehouse (chicken & BBQ)",
-        "Front Porch Cafe (sit-down comfort classics)"
-      ],
-      "best_times_and_tips": "Hit the Grist Mill right after morning rides or mid-afternoon to avoid the longest Cinnamon Bread line; seasonal festivals add strong tasting-pass booths."
-    }
+    ]
   },
   {
     "id": "prk_01hk000013",
@@ -3176,9 +3212,22 @@
     "parking_note": "Free wooded parking lot.",
     "shade_rating": "Excellent",
     "topography": "Rolling Hills",
-    "why_visit": "Laurel Highlands traditional park home to Rollo Coaster (1938 Herbert Schmeck classic; Herschend acquired).",
+    "overview": "A charming, deeply shaded historic family park in Pennsylvania’s Laurel Highlands featuring Story Book Forest, classic kiddie lands, and a water park.",
+    "beyond_coasters": [
+      "Story Book Forest wooded walkthrough fairy-tale village",
+      "Daniel Tiger’s Neighborhood trolley ride & SoakZone water park"
+    ],
+    "lineup_summary": "Compact 2-coaster lineup suited for a quick credit stop or family outing.",
     "rope_drop_strategy": "Hit Rollo Coaster and Wild Mouse early, then enjoy the shaded wooded walk through Storybook Forest.",
     "shade_and_heat_notes": "Excellent (Lush wooded river valley)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by Laurel Highlands Kettle Corn & Waffles.",
+      "must_eats": [
+        "Laurel Highlands Kettle Corn",
+        "Waffles"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "Pairs nicely as a double-header with Kennywood (~1 hr west along US-30).",
     "other_notes": "",
     "freshness": {
@@ -3239,16 +3288,7 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Compact 2-coaster lineup suited for a quick credit stop or family outing.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by Laurel Highlands Kettle Corn & Waffles.",
-      "must_eats": [
-        "Laurel Highlands Kettle Corn",
-        "Waffles"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000014",
@@ -3285,9 +3325,19 @@
     "parking_note": "Free on-site parking.",
     "shade_rating": "Good",
     "topography": "Flat",
-    "why_visit": "Home to Leap-The-Dips (1902), officially the oldest operating roller coaster on Earth and a National Historic Landmark.",
+    "overview": "Home to Leap-The-Dips (1902), officially the oldest operating roller coaster on Earth and a National Historic Landmark.",
+    "beyond_coasters": [],
+    "lineup_summary": "All coasters at this park are currently non-operating — check status notes before planning a visit.",
     "rope_drop_strategy": "Verify Leap-the-Dips and Skyliner operating status before detouring; quick 1–2 hour stop with DelGrosso's nearby.",
     "shade_and_heat_notes": "Moderate (Lakeside park grounds)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by Ballpark Style Soft Pretzels & Ice Cream.",
+      "must_eats": [
+        "Ballpark Style Soft Pretzels",
+        "Ice Cream"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "Altoona, PA hotels right along I-99; 20 minutes south of DelGrosso's.",
     "other_notes": "Verify Leap-The-Dips and Skyliner reopening news before planning a detour.",
     "freshness": {
@@ -3348,16 +3398,7 @@
         "status_note": "SBNO — Closed alongside Lakemont Park’s amusement ride operations pending park reopening plans.",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "All coasters at this park are currently non-operating — check status notes before planning a visit.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by Ballpark Style Soft Pretzels & Ice Cream.",
-      "must_eats": [
-        "Ballpark Style Soft Pretzels",
-        "Ice Cream"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000015",
@@ -3390,9 +3431,19 @@
     "parking_note": "Free parking.",
     "shade_rating": "Good",
     "topography": "Flat",
-    "why_visit": "Famous family park renowned for Italian pasta sauces, free admission, and spinning family coaster thrills.",
+    "overview": "Famous family park renowned for Italian pasta sauces, free admission, and spinning family coaster thrills.",
+    "beyond_coasters": [],
+    "lineup_summary": "Compact 1-coaster lineup suited for a quick credit stop or family outing.",
     "rope_drop_strategy": "Fast half-day stop; hit Crazy Mouse and Wacky Worm, then grab Murf's famous potato ribbon fries or Italian pasta.",
     "shade_and_heat_notes": "Moderate (Pleasant grove picnic pavilion)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by Homemade Spaghetti & Meatballs with DelGrosso's Sauce.",
+      "must_eats": [
+        "Homemade Spaghetti",
+        "Meatballs with DelGrosso's Sauce"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "Easy I-99 corridor pair with Lakemont Park or stopover between Kennywood and Knoebels.",
     "other_notes": "",
     "freshness": {
@@ -3427,16 +3478,7 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Compact 1-coaster lineup suited for a quick credit stop or family outing.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by Homemade Spaghetti & Meatballs with DelGrosso's Sauce.",
-      "must_eats": [
-        "Homemade Spaghetti",
-        "Meatballs with DelGrosso's Sauce"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000016",
@@ -3467,9 +3509,22 @@
     "parking_note": "Free on-site parking.",
     "shade_rating": "Good",
     "topography": "Rolling Hills",
-    "why_visit": "Lake Erie gem featuring Ravine Flyer II, a world-class hybrid wooden terrain coaster spanning a 4-lane highway.",
+    "overview": "A classic, free-admission Lake Erie amusement park perched beside Presque Isle State Park with Water World slides and sunset lake views.",
+    "beyond_coasters": [
+      "Whacky Shack classic dark ride & Pirate’s Cove walkthrough funhouse",
+      "Water World water park & adjacent Presque Isle State Park beaches"
+    ],
+    "lineup_summary": "Compact Lake Erie park anchored by the world-class cliffside Ravine Flyer II.",
     "rope_drop_strategy": "Head straight to Ravine Flyer II (especially amazing at sunset overlooking Lake Erie) and Steel Dragon before water-park crowds arrive.",
     "shade_and_heat_notes": "Good (Presque Isle shade groves)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by Smith's Ox Roast Sandwiches & Fresh Fried Dough.",
+      "must_eats": [
+        "Smith's Ox Roast Sandwiches",
+        "Fresh Fried Dough"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "Stay near Presque Isle / Peninsula Drive in Erie, PA; natural halfway stop between Cedar Point and Western NY.",
     "other_notes": "",
     "freshness": {
@@ -3585,16 +3640,7 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Compact Lake Erie park anchored by the world-class cliffside Ravine Flyer II.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by Smith's Ox Roast Sandwiches & Fresh Fried Dough.",
-      "must_eats": [
-        "Smith's Ox Roast Sandwiches",
-        "Fresh Fried Dough"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000017",
@@ -3625,9 +3671,19 @@
     "parking_note": "Free parking.",
     "shade_rating": "Good",
     "topography": "Flat",
-    "why_visit": "Picturesque lakeside family park near Chattanooga featuring the 1967 John C. Allen classic Cannon Ball.",
+    "overview": "Picturesque lakeside family park near Chattanooga featuring the 1967 John C. Allen classic Cannon Ball.",
+    "beyond_coasters": [],
+    "lineup_summary": "Well-rounded 3-coaster stop led by Cannon Ball.",
     "rope_drop_strategy": "Knock out Cannon Ball first for multiple laps, then hit Wild Lightnin' and the historic lakeside boat chute.",
     "shade_and_heat_notes": "Good (Lakeside willow and oak shade)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by Lake Winnie Classic Corn Dogs & Cotton Candy.",
+      "must_eats": [
+        "Lake Winnie Classic Corn Dogs",
+        "Cotton Candy"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "15 minutes south of downtown Chattanooga, TN along I-75.",
     "other_notes": "",
     "freshness": {
@@ -3714,16 +3770,7 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Well-rounded 3-coaster stop led by Cannon Ball.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by Lake Winnie Classic Corn Dogs & Cotton Candy.",
-      "must_eats": [
-        "Lake Winnie Classic Corn Dogs",
-        "Cotton Candy"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000018",
@@ -3767,9 +3814,23 @@
     "parking_note": "Paid lot; free with Six Flags All-Park Passport.",
     "shade_rating": "Moderate",
     "topography": "Flat",
-    "why_visit": "Chicago-area titan featuring world-record dive hardware, high-speed compressed-air launches, and RMC Goliath.",
+    "overview": "Chicago-area titan featuring world-record dive hardware, high-speed compressed-air launches, and RMC Goliath.",
+    "beyond_coasters": [
+      "Hurricane Harbor Chicago water park (separate/combo)",
+      "Classic Marriott-era flat rides and Carousel Plaza"
+    ],
+    "lineup_summary": "Deep, well-rounded Six Flags park led by Goliath and Raging Bull with historic gems like Whizzer.",
     "rope_drop_strategy": "Prioritize Maxx Force (low capacity) and Goliath right at rope drop, then sweep clockwise to Wrath of Rakshasa and Raging Bull.",
     "shade_and_heat_notes": "Moderate (Yankee Harbor and Southwest Territory shade)",
+    "dining": {
+      "overview": "Classic Midwest theme park staples with upgraded craft/BBQ stops scattered around the park.",
+      "must_eats": [
+        "Yukon BBQ Pit / Hometown Funnel Cakes",
+        "Food Hall & Craft Burger options",
+        "Chicago-style snacks & Italian beef where available"
+      ],
+      "best_times_and_tips": "Peak dining hits 12:15–1:45 PM; grab lunch early right after hitting Maxx Force and Goliath."
+    },
     "lodging_and_area": "Gurnee hotels sit 5 minutes from the gate right off I-94, halfway between Chicago and Milwaukee.",
     "other_notes": "",
     "freshness": {
@@ -4266,17 +4327,7 @@
         "status_note": "Closed in 2007.",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Deep, well-rounded Six Flags park led by Goliath and Raging Bull with historic gems like Whizzer.",
-    "dining": {
-      "overview": "Classic Midwest theme park staples with upgraded craft/BBQ stops scattered around the park.",
-      "must_eats": [
-        "Yukon BBQ Pit / Hometown Funnel Cakes",
-        "Food Hall & Craft Burger options",
-        "Chicago-style snacks & Italian beef where available"
-      ],
-      "best_times_and_tips": "Peak dining hits 12:15–1:45 PM; grab lunch early right after hitting Maxx Force and Goliath."
-    }
+    ]
   },
   {
     "id": "prk_01hk000019",
@@ -4315,9 +4366,19 @@
     "parking_note": "Paid lot (verify 2026 Enchanted Parks pass reciprocation).",
     "shade_rating": "Poor",
     "topography": "Flat",
-    "why_visit": "Lakeside park featuring Shivering Timbers, one of the longest and purest out-and-back wooden coasters on Earth.",
+    "overview": "Lakeside park featuring Shivering Timbers, one of the longest and purest out-and-back wooden coasters on Earth.",
+    "beyond_coasters": [],
+    "lineup_summary": "Top-heavy lineup carried overwhelmingly by the world-class Shivering Timbers alongside modest supporting rides.",
     "rope_drop_strategy": "Head straight back to Shivering Timbers and Wolverine Wildcat while WildWater Adventure absorbs afternoon crowds.",
     "shade_and_heat_notes": "Poor (Open grassy midways)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by Hand-dipped ice cream cones & Elephant Ears.",
+      "must_eats": [
+        "Hand-dipped ice cream cones",
+        "Elephant Ears"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "Muskegon and Grand Haven offer Lake Michigan beaches and hotels 15–25 minutes away.",
     "other_notes": "",
     "freshness": {
@@ -4511,16 +4572,7 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Top-heavy lineup carried overwhelmingly by the world-class Shivering Timbers alongside modest supporting rides.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by Hand-dipped ice cream cones & Elephant Ears.",
-      "must_eats": [
-        "Hand-dipped ice cream cones",
-        "Elephant Ears"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000020",
@@ -4560,9 +4612,19 @@
     "parking_note": "Paid lot (verify 2026 Enchanted Parks pass policy).",
     "shade_rating": "Good",
     "topography": "Rolling Hills",
-    "why_visit": "Midwest thrill park offering intense wooden terrain coasters, GCI twisters, and reverse shuttle launches.",
+    "overview": "Midwest thrill park offering intense wooden terrain coasters, GCI twisters, and reverse shuttle launches.",
+    "beyond_coasters": [],
+    "lineup_summary": "Well-rounded 9-coaster stop led by The Boss, American Thunder, Mr. Freeze: Reverse Blast.",
     "rope_drop_strategy": "Hit Mr. Freeze: Reverse Blast and American Thunder first before tackling the hilltop climb up to The Boss.",
     "shade_and_heat_notes": "Moderate (Forested terrain hillside)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by St. Louis Toasted Ravioli & Smoked Pulled Pork.",
+      "must_eats": [
+        "St. Louis Toasted Ravioli",
+        "Smoked Pulled Pork"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "Eureka, MO hotels are 5 minutes off I-44; St. Louis metro sits ~30 minutes east.",
     "other_notes": "",
     "freshness": {
@@ -4814,16 +4876,7 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Well-rounded 9-coaster stop led by The Boss, American Thunder, Mr. Freeze: Reverse Blast.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by St. Louis Toasted Ravioli & Smoked Pulled Pork.",
-      "must_eats": [
-        "St. Louis Toasted Ravioli",
-        "Smoked Pulled Pork"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000021",
@@ -4867,9 +4920,23 @@
     "parking_note": "Paid lot; free with Six Flags All-Park Passport.",
     "shade_rating": "Poor",
     "topography": "Flat",
-    "why_visit": "Carolinas powerhouse anchored by Fury 325, the world's premier 95mph B&M giga coaster.",
+    "overview": "Carolinas powerhouse anchored by Fury 325, the world's premier 95mph B&M giga coaster.",
+    "beyond_coasters": [
+      "Carolina Harbor water park (included with admission)",
+      "State-line plaza straddling North and South Carolina"
+    ],
+    "lineup_summary": "Fury 325 and Copperhead Strike headline a strong modern lineup that skews slightly top-heavy outside the front half.",
     "rope_drop_strategy": "Start at Copperhead Strike and Nighthawk/Thunder Striker area, or grab early laps on Fury 325 before midday Carolina heat spikes.",
     "shade_and_heat_notes": "Moderate (State-line plaza has open sun hazard)",
+    "dining": {
+      "overview": "Solid modern smokehouse anchor upgraded alongside the Carolinas boardwalk refresh.",
+      "must_eats": [
+        "Harmony Hall Marketplace (smoked brisket, pulled pork & live music)",
+        "Blue Ridge Country Kitchen",
+        "Terminal A (snacks & craft beer)"
+      ],
+      "best_times_and_tips": "Harmony Hall has ample AC seating — duck in around 1:30–2:30 PM to escape afternoon Carolina humidity."
+    },
     "lodging_and_area": "SpringHill Suites sits right on park property; Fort Mill, SC and Charlotte I-77 hotels are 5–10 minutes away.",
     "other_notes": "",
     "freshness": {
@@ -5204,17 +5271,7 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Fury 325 and Copperhead Strike headline a strong modern lineup that skews slightly top-heavy outside the front half.",
-    "dining": {
-      "overview": "Solid modern smokehouse anchor upgraded alongside the Carolinas boardwalk refresh.",
-      "must_eats": [
-        "Harmony Hall Marketplace (smoked brisket, pulled pork & live music)",
-        "Blue Ridge Country Kitchen",
-        "Terminal A (snacks & craft beer)"
-      ],
-      "best_times_and_tips": "Harmony Hall has ample AC seating — duck in around 1:30–2:30 PM to escape afternoon Carolina humidity."
-    }
+    ]
   },
   {
     "id": "prk_01hk000022",
@@ -5245,9 +5302,18 @@
     "parking_note": "Free parking.",
     "shade_rating": "Moderate",
     "topography": "Flat",
-    "why_visit": "Charming family park preserving rare vintage wooden classics and the historic 1969 Swiss Toboggan.",
+    "overview": "Charming family park preserving rare vintage wooden classics and the historic 1969 Swiss Toboggan.",
+    "beyond_coasters": [],
+    "lineup_summary": "Compact 4-coaster lineup suited for a quick credit stop or family outing.",
     "rope_drop_strategy": "Quick 60–90 minute credit run focusing on Meteor (historic 1953 PTC junior woodie) and Toboggan.",
     "shade_and_heat_notes": "Moderate (Rural tree canopies)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by Wisconsin Fresh Fried Cheese Curds.",
+      "must_eats": [
+        "Wisconsin Fresh Fried Cheese Curds"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "20 minutes east of Madison, WI; pairs smoothly with Mt. Olympus or Six Flags Great America.",
     "other_notes": "",
     "freshness": {
@@ -5360,15 +5426,7 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Compact 4-coaster lineup suited for a quick credit stop or family outing.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by Wisconsin Fresh Fried Cheese Curds.",
-      "must_eats": [
-        "Wisconsin Fresh Fried Cheese Curds"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000023",
@@ -5408,9 +5466,19 @@
     "parking_note": "Paid lot; free with Six Flags All-Park Passport.",
     "shade_rating": "Moderate",
     "topography": "Flat",
-    "why_visit": "Western NY destination park featuring an Intamin hypercoaster spanning a large lake and Tantrum Euro-Fighter.",
+    "overview": "Western NY destination park featuring an Intamin hypercoaster spanning a large lake and Tantrum Euro-Fighter.",
+    "beyond_coasters": [],
+    "lineup_summary": "Well-rounded 8-coaster stop led by Ride of Steel, Tantrum.",
     "rope_drop_strategy": "Head straight to Ride of Steel and Tantrum early (single-train ops are common), then loop Viper and Predator.",
     "shade_and_heat_notes": "Moderate (Lakeside breezes)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by Buffalo Wings & Weber's Mustard Bratwurst.",
+      "must_eats": [
+        "Buffalo Wings",
+        "Weber's Mustard Bratwurst"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "Between Buffalo and Rochester off I-90; pairs easily as a Western NY loop with Niagara Amusement Park and Seabreeze.",
     "other_notes": "",
     "freshness": {
@@ -5654,16 +5722,7 @@
         "status_note": "Closed in 1999.",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Well-rounded 8-coaster stop led by Ride of Steel, Tantrum.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by Buffalo Wings & Weber's Mustard Bratwurst.",
-      "must_eats": [
-        "Buffalo Wings",
-        "Weber's Mustard Bratwurst"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000024",
@@ -5705,9 +5764,25 @@
     "parking_note": "Paid lot (~$30) with trams; included with Giant/King Size passes.",
     "shade_rating": "Moderate",
     "topography": "Rolling Hills",
-    "why_visit": "Chocolatetown mega-park featuring Wildcat's Revenge (RMC), Skyrush, and massive hypercoaster airtime.",
+    "overview": "A historic chocolate-town resort blending Hershey’s heritage, a full water park, ZooAmerica wildlife access, and a dense thrill-coaster skyline.",
+    "beyond_coasters": [
+      "ZooAmerica wildlife park (included via bridge entrance)",
+      "The Boardwalk water park (included with summer admission)",
+      "Hershey’s Chocolate World free ride tour right outside the front gate"
+    ],
+    "lineup_summary": "Heavyweight thrill lineup led by Wildcat’s Revenge, Skyrush, Candymonium, and Storm Runner with surprisingly dense variety.",
     "rope_drop_strategy": "Hit Candymonium only if arriving late — otherwise push deep to Wildcat's Revenge, Fahrenheit, and Laff Trakk (slowest line) first.",
     "shade_and_heat_notes": "Good (Spring Creek ravine shade)",
+    "dining": {
+      "overview": "Strong mix of casual boardwalk favorites, sit-down dining, and chocolate-forward desserts inside and right outside the gates.",
+      "must_eats": [
+        "The Chocolatier (sit-down restaurant & bar at park entrance)",
+        "Overlook Food Court / Smokehouse",
+        "Milton’s Ice Cream Parlor & king-size crazy milkshakes",
+        "Spring Creek Smokehouse BBQ"
+      ],
+      "best_times_and_tips": "Book reservations at The Chocolatier ahead of busy weekends; midday dining is calmer near Pioneer Frontier than at the front entrance."
+    },
     "lodging_and_area": "Stay in Hershey/Hummelstown or Harrisburg; Hershey resorts include Sweet Start early entry.",
     "other_notes": "",
     "freshness": {
@@ -6151,18 +6226,7 @@
         "status_note": "Closed in 2012.",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Heavyweight thrill lineup led by Wildcat’s Revenge, Skyrush, Candymonium, and Storm Runner with surprisingly dense variety.",
-    "dining": {
-      "overview": "Strong mix of casual boardwalk favorites, sit-down dining, and chocolate-forward desserts inside and right outside the gates.",
-      "must_eats": [
-        "The Chocolatier (sit-down restaurant & bar at park entrance)",
-        "Overlook Food Court / Smokehouse",
-        "Milton’s Ice Cream Parlor & king-size crazy milkshakes",
-        "Spring Creek Smokehouse BBQ"
-      ],
-      "best_times_and_tips": "Book reservations at The Chocolatier ahead of busy weekends; midday dining is calmer near Pioneer Frontier than at the front entrance."
-    }
+    ]
   },
   {
     "id": "prk_01hk000025",
@@ -6204,9 +6268,22 @@
     "parking_note": "Paid parking lot (free with qualifying pass).",
     "shade_rating": "Excellent",
     "topography": "Flat",
-    "why_visit": "Pennsylvania Dutch Country family park featuring castle façades and CCI's first coaster (Herschend acquired).",
+    "overview": "Pennsylvania Dutch Country family park featuring castle façades and CCI's first coaster (Herschend acquired).",
+    "beyond_coasters": [
+      "Duke’s Lagoon water play area & Exploration Island animated dinosaurs",
+      "Adjacent PA Dutch Country attractions in Lancaster"
+    ],
+    "lineup_summary": "Compact 3-coaster lineup suited for a quick credit stop or family outing.",
     "rope_drop_strategy": "Compact 2–3 hour visit for Kingdom Coaster and Merlin's Mayhem; easy morning warm-up before Hersheypark.",
     "shade_and_heat_notes": "Good (Mature shaded walkways)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by Dutch Country Whoopie Pies & Soft Pretzels.",
+      "must_eats": [
+        "Dutch Country Whoopie Pies",
+        "Soft Pretzels"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "Right on Route 30 in Lancaster PA Dutch Country (~35 min east of Hersheypark).",
     "other_notes": "",
     "freshness": {
@@ -6293,16 +6370,7 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Compact 3-coaster lineup suited for a quick credit stop or family outing.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by Dutch Country Whoopie Pies & Soft Pretzels.",
-      "must_eats": [
-        "Dutch Country Whoopie Pies",
-        "Soft Pretzels"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000026",
@@ -6336,9 +6404,19 @@
     "parking_note": "Paid/low-cost on-site parking.",
     "shade_rating": "Good",
     "topography": "Flat",
-    "why_visit": "Niagara riverfront park featuring Silver Comet, an acclaimed CCI hybrid wooden coaster.",
+    "overview": "Niagara riverfront park featuring Silver Comet, an acclaimed CCI hybrid wooden coaster.",
+    "beyond_coasters": [],
+    "lineup_summary": "Well-rounded 2-coaster stop led by Silver Comet.",
     "rope_drop_strategy": "Quick 2-hour stop anchored by Silver Comet; verify ride status before detouring across Grand Island.",
     "shade_and_heat_notes": "Moderate (Riverfront park grounds)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by Boardwalk Fried Dough & Fresh Lemonade.",
+      "must_eats": [
+        "Boardwalk Fried Dough",
+        "Fresh Lemonade"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "Grand Island, NY sits 15 minutes south of Niagara Falls and ~40 minutes west of Darien Lake.",
     "other_notes": "",
     "freshness": {
@@ -6399,16 +6477,7 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Well-rounded 2-coaster stop led by Silver Comet.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by Boardwalk Fried Dough & Fresh Lemonade.",
-      "must_eats": [
-        "Boardwalk Fried Dough",
-        "Fresh Lemonade"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000027",
@@ -6439,9 +6508,19 @@
     "parking_note": "Paid tourist garages around Clifton Hill.",
     "shade_rating": "Poor",
     "topography": "Flat",
-    "why_visit": "Unique rooftop steel coaster overlooking Clifton Hill tourist strip and Niagara Falls.",
+    "overview": "Unique rooftop steel coaster overlooking Clifton Hill tourist strip and Niagara Falls.",
+    "beyond_coasters": [],
+    "lineup_summary": "Compact 1-coaster lineup suited for a quick credit stop or family outing.",
     "rope_drop_strategy": "Walk-on credit grab during a Niagara Falls sightseeing evening (remember passport for Canada border).",
     "shade_and_heat_notes": "Poor (Exposed rooftop setting)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by Clifton Hill Canadian Poutine & BeaverTails.",
+      "must_eats": [
+        "Clifton Hill Canadian Poutine",
+        "BeaverTails"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "Clifton Hill / Niagara Falls, ON tourist district; easy side-stop before Canada's Wonderland.",
     "other_notes": "Located in Ontario, Canada — bring valid passports or Enhanced Driver’s Licenses.",
     "freshness": {
@@ -6476,16 +6555,7 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Compact 1-coaster lineup suited for a quick credit stop or family outing.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by Clifton Hill Canadian Poutine & BeaverTails.",
-      "must_eats": [
-        "Clifton Hill Canadian Poutine",
-        "BeaverTails"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000028",
@@ -6516,9 +6586,19 @@
     "parking_note": "Free parking.",
     "shade_rating": "Good",
     "topography": "Rolling Hills",
-    "why_visit": "Historic lakefront park operating since 1879, featuring the 1920 Jack Rabbit wooden landmark.",
+    "overview": "Historic lakefront park operating since 1879, featuring the 1920 Jack Rabbit wooden landmark.",
+    "beyond_coasters": [],
+    "lineup_summary": "Well-rounded 4-coaster stop led by Jack Rabbit.",
     "rope_drop_strategy": "Ride Jack Rabbit (one of the oldest operating coasters in the world) and Bobsleds first, then unwind by Lake Ontario.",
     "shade_and_heat_notes": "Good (Lake Ontario grove canopies)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by Rochester White Hots & Custard Cones.",
+      "must_eats": [
+        "Rochester White Hots",
+        "Custard Cones"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "Rochester, NY northeast suburb (~45 minutes east of Darien Lake).",
     "other_notes": "",
     "freshness": {
@@ -6658,16 +6738,7 @@
         "status_note": "Closed in 2003.",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Well-rounded 4-coaster stop led by Jack Rabbit.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by Rochester White Hots & Custard Cones.",
-      "must_eats": [
-        "Rochester White Hots",
-        "Custard Cones"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000029",
@@ -6711,9 +6782,23 @@
     "parking_note": "Paid lot; free with Six Flags All-Park Passport.",
     "shade_rating": "Poor",
     "topography": "Flat",
-    "why_visit": "Canada's premier theme park boasting 18 roller coasters, B&M gigas, and AlpenFury mountain launch.",
+    "overview": "Canada's premier theme park boasting 18 roller coasters, B&M gigas, and AlpenFury mountain launch.",
+    "beyond_coasters": [
+      "Splash Works water park (included with admission)",
+      "Wonder Mountain centerpiece & strong flat-ride collection"
+    ],
+    "lineup_summary": "Huge raw coaster count featuring three B&M giants (Leviathan, Behemoth, Yukon Striker) plus strong family variety.",
     "rope_drop_strategy": "Hit AlpenFury/Wonder Mountain's Guardian/Low-capacity flats first or sprint to Yukon Striker, Leviathan, and Behemoth before noon.",
     "shade_and_heat_notes": "Moderate (Wonder Mountain perimeter has shade)",
+    "dining": {
+      "overview": "Huge park with diverse GTA-inspired options and the standout Lazy Bear Lodge.",
+      "must_eats": [
+        "Lazy Bear Lodge (smoked brisket, trout & rustic lodge seating)",
+        "Funnel Cake stands (iconic park tradition)",
+        "Grande World Eatery"
+      ],
+      "best_times_and_tips": "Lazy Bear Lodge is the clear top meal stop; go right at 11:30 AM or after 2:30 PM on summer weekends."
+    },
     "lodging_and_area": "Vaughan hotels sit directly across Jane St / Highway 400 north of Toronto; bring passports for border crossing.",
     "other_notes": "Located in Ontario, Canada — bring valid passports or Enhanced Driver’s Licenses.",
     "freshness": {
@@ -7196,17 +7281,7 @@
         "status_note": "Closed in 2014.",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Huge raw coaster count featuring three B&M giants (Leviathan, Behemoth, Yukon Striker) plus strong family variety.",
-    "dining": {
-      "overview": "Huge park with diverse GTA-inspired options and the standout Lazy Bear Lodge.",
-      "must_eats": [
-        "Lazy Bear Lodge (smoked brisket, trout & rustic lodge seating)",
-        "Funnel Cake stands (iconic park tradition)",
-        "Grande World Eatery"
-      ],
-      "best_times_and_tips": "Lazy Bear Lodge is the clear top meal stop; go right at 11:30 AM or after 2:30 PM on summer weekends."
-    }
+    ]
   },
   {
     "id": "prk_01hk000030",
@@ -7250,9 +7325,23 @@
     "parking_note": "Paid lot; free with Six Flags All-Park Passport.",
     "shade_rating": "Good",
     "topography": "Flat",
-    "why_visit": "Virginia thrill park featuring Pantherian (Intamin giga), Rapterra (B&M launched wing), and RMC Twisted Timbers.",
+    "overview": "Virginia thrill park featuring Pantherian (Intamin giga), Rapterra (B&M launched wing), and RMC Twisted Timbers.",
+    "beyond_coasters": [
+      "Soak City water park (included with admission)",
+      "Eiffel Tower overlook & International Street atmosphere"
+    ],
+    "lineup_summary": "Intense top end with Pantherian and Twisted Timbers plus solid supporting woodies and launched coasters.",
     "rope_drop_strategy": "Knock out Flight of Fear, Rapterra, and Pantherian early while keeping Twisted Timbers and Grizzly for afternoon/evening.",
     "shade_and_heat_notes": "Good (Dense Virginia tree coverage in Old Virginia)",
+    "dining": {
+      "overview": "Elevated regional menus anchored by Grain & Grill and smokehouse fare inside the Virginia forest.",
+      "must_eats": [
+        "Grain & Grill (International Street — shrimp, carved steak & seasonal sides)",
+        "Outpost Cafe (Safari Village BBQ)",
+        "Jungle Market Eatery"
+      ],
+      "best_times_and_tips": "Grain & Grill is the standout dining-plan stop; eat early before noon or after 2 PM on Haunt/Saturday crowds."
+    },
     "lodging_and_area": "Doswell/Ashland hotels along I-95 are 5–15 minutes away; pairs cleanly with Busch Gardens Williamsburg (~1 hr east).",
     "other_notes": "",
     "freshness": {
@@ -7679,17 +7768,7 @@
         "status_note": "Closed in 2007.",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Intense top end with Pantherian and Twisted Timbers plus solid supporting woodies and launched coasters.",
-    "dining": {
-      "overview": "Elevated regional menus anchored by Grain & Grill and smokehouse fare inside the Virginia forest.",
-      "must_eats": [
-        "Grain & Grill (International Street — shrimp, carved steak & seasonal sides)",
-        "Outpost Cafe (Safari Village BBQ)",
-        "Jungle Market Eatery"
-      ],
-      "best_times_and_tips": "Grain & Grill is the standout dining-plan stop; eat early before noon or after 2 PM on Haunt/Saturday crowds."
-    }
+    ]
   },
   {
     "id": "prk_01hk000031",
@@ -7726,9 +7805,25 @@
     "parking_note": "Free wooded parking.",
     "shade_rating": "Excellent",
     "topography": "Flat",
-    "why_visit": "World-renowned wooded resort park famous for Phoenix (#1 wooden coaster on Earth) and free admission.",
+    "overview": "A nostalgic, free-admission wooded grove in central Pennsylvania prized for vintage flat rides, classic amusement food, shady picnic paths, and preservation-first charm.",
+    "beyond_coasters": [
+      "Haunted Mansion (classic dark ride, widely ranked among the best in the U.S.)",
+      "Fascination parlor, Bumper Cars, Grand Carousel (brass rings), and vintage Flyers",
+      "Crystal Pool swimming area & on-site wooded campground"
+    ],
+    "lineup_summary": "Historic preservation powerhouse anchored by Phoenix (world-class airtime woodie), Twister, and the one-of-a-kind Flying Turns.",
     "rope_drop_strategy": "Check Flying Turns immediately at opening (weather/humidity sensitive), then soak in Phoenix and Twister — especially after dark.",
     "shade_and_heat_notes": "Excellent (Completely nestled under forest canopy)",
+    "dining": {
+      "overview": "Repeatedly ranked #1 for amusement park food — inexpensive, nostalgic, homemade boardwalk and grove favorites.",
+      "must_eats": [
+        "Cesari’s Pizza (crispy square slices)",
+        "Potato Pancakes & Pierogies (Old Mill / Alamo area)",
+        "Tri-Taters & Funnel Cakes",
+        "Alamo (affordable sit-down homestyle dining)"
+      ],
+      "best_times_and_tips": "Lines move fast across dozens of stands, so grazing smaller snacks across the day works better than one big meal."
+    },
     "lodging_and_area": "On-site campground/cottages or hotels in Bloomsburg/Danville (20–25 min away along rural PA roads).",
     "other_notes": "Free park admission and free parking — choose pay-per-ride ticket books or an unlimited wristband.",
     "freshness": {
@@ -7902,18 +7997,7 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Historic preservation powerhouse anchored by Phoenix (world-class airtime woodie), Twister, and the one-of-a-kind Flying Turns.",
-    "dining": {
-      "overview": "Repeatedly ranked #1 for amusement park food — inexpensive, nostalgic, homemade boardwalk and grove favorites.",
-      "must_eats": [
-        "Cesari’s Pizza (crispy square slices)",
-        "Potato Pancakes & Pierogies (Old Mill / Alamo area)",
-        "Tri-Taters & Funnel Cakes",
-        "Alamo (affordable sit-down homestyle dining)"
-      ],
-      "best_times_and_tips": "Lines move fast across dozens of stands, so grazing smaller snacks across the day works better than one big meal."
-    }
+    ]
   },
   {
     "id": "prk_01hk000032",
@@ -7946,9 +8030,19 @@
     "parking_note": "Paid parking lot (often bundled with resort stays).",
     "shade_rating": "Poor",
     "topography": "Rolling Hills",
-    "why_visit": "Mythology resort park featuring Hades 360 with an 800-foot underground parking lot tunnel and full inversion.",
+    "overview": "Mythology resort park featuring Hades 360 with an 800-foot underground parking lot tunnel and full inversion.",
+    "beyond_coasters": [],
+    "lineup_summary": "Well-rounded 5-coaster stop led by Hades 360.",
     "rope_drop_strategy": "Go straight to Hades 360 and Zeus at opening before lines crawl on single-train dispatch.",
     "shade_and_heat_notes": "Poor (Exposed asphalt midways)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by Greek Gyros & Wisconsin Fried Cheese Curds.",
+      "must_eats": [
+        "Greek Gyros",
+        "Wisconsin Fried Cheese Curds"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "Wisconsin Dells is packed with resorts and restaurants; ~2.5 hrs northwest of Six Flags Great America.",
     "other_notes": "",
     "freshness": {
@@ -8117,16 +8211,7 @@
         "status_note": "Closed in 2007.",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Well-rounded 5-coaster stop led by Hades 360.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by Greek Gyros & Wisconsin Fried Cheese Curds.",
-      "must_eats": [
-        "Greek Gyros",
-        "Wisconsin Fried Cheese Curds"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000033",
@@ -8157,9 +8242,19 @@
     "parking_note": "Free parking.",
     "shade_rating": "Good",
     "topography": "Flat",
-    "why_visit": "Municipal park charging 25-cent tickets, home to Elvis Presley's favorite wooden coaster rebuilt by Gravity Group.",
+    "overview": "Municipal park charging 25-cent tickets, home to Elvis Presley's favorite wooden coaster rebuilt by Gravity Group.",
+    "beyond_coasters": [],
+    "lineup_summary": "Well-rounded 1-coaster stop led by Zippin Pippin.",
     "rope_drop_strategy": "Quick 1-hour lakeside visit dedicated to Zippin Pippin (Elvis's historic favorite relocated from Memphis).",
     "shade_and_heat_notes": "Good (Lakefront park trees)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by Bay Beach 25-cent Hot Dogs & Ice Cream.",
+      "must_eats": [
+        "Bay Beach 25-cent Hot Dogs",
+        "Ice Cream"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "Right on Green Bay's east side near Lambeau Field.",
     "other_notes": "",
     "freshness": {
@@ -8197,16 +8292,7 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Well-rounded 1-coaster stop led by Zippin Pippin.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by Bay Beach 25-cent Hot Dogs & Ice Cream.",
-      "must_eats": [
-        "Bay Beach 25-cent Hot Dogs",
-        "Ice Cream"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000034",
@@ -8243,9 +8329,19 @@
     "parking_note": "Paid lot; free with Six Flags All-Park Passport.",
     "shade_rating": "Moderate",
     "topography": "Rolling Hills",
-    "why_visit": "Pennsylvania park featuring the new Iron Menace dive coaster, Steel Force hyper, and B&M inverted thrills.",
+    "overview": "Pennsylvania park featuring the new Iron Menace dive coaster, Steel Force hyper, and B&M inverted thrills.",
+    "beyond_coasters": [],
+    "lineup_summary": "Well-rounded 7-coaster stop led by Iron Menace, Steel Force, Talon.",
     "rope_drop_strategy": "Start at Iron Menace, Talon, and Hydra; lines rarely stack badly so Dorney pairs well as a half-day with Knoebels or Hersheypark.",
     "shade_and_heat_notes": "Moderate (Hydra and Talon hills have open sun)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by Crabfries with Cheese Sauce (Chickie's & Pete's).",
+      "must_eats": [
+        "Crabfries with Cheese Sauce (Chickie's",
+        "Pete's)"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "Allentown/Lehigh Valley hotels sit 10 minutes off I-78; ~1 hr 15 min west of SF Great Adventure.",
     "other_notes": "",
     "freshness": {
@@ -8490,16 +8586,7 @@
         "status_note": "Closed in 2008.",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Well-rounded 7-coaster stop led by Iron Menace, Steel Force, Talon.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by Crabfries with Cheese Sauce (Chickie's & Pete's).",
-      "must_eats": [
-        "Crabfries with Cheese Sauce (Chickie's",
-        "Pete's)"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000035",
@@ -8541,9 +8628,19 @@
     "parking_note": "Paid lot; free with Six Flags All-Park Passport.",
     "shade_rating": "Good",
     "topography": "Rolling Hills",
-    "why_visit": "Atlanta landmark featuring Goliath (B&M hyper), Twisted Cyclone (RMC), and classic Schwarzkopf loops.",
+    "overview": "Atlanta landmark featuring Goliath (B&M hyper), Twisted Cyclone (RMC), and classic Schwarzkopf loops.",
+    "beyond_coasters": [],
+    "lineup_summary": "Highlighted by 2 world-class coasters (Goliath, Twisted Cyclone) within a 11-coaster operating lineup.",
     "rope_drop_strategy": "Hit Twisted Cyclone, Georgia Gold Rusher, and Dare Devil Dive (low capacity) right away before looping Goliath and Mind Bender.",
     "shade_and_heat_notes": "Good (Historic pine and hardwood hillsides)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by Southern Fried Chicken Tenders & Georgia Peach Cobbler.",
+      "must_eats": [
+        "Southern Fried Chicken Tenders",
+        "Georgia Peach Cobbler"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "15 minutes west of downtown Atlanta off I-20; stay closer to Midtown/Cumberland for better dining and safety.",
     "other_notes": "",
     "freshness": {
@@ -8840,16 +8937,7 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Highlighted by 2 world-class coasters (Goliath, Twisted Cyclone) within a 11-coaster operating lineup.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by Southern Fried Chicken Tenders & Georgia Peach Cobbler.",
-      "must_eats": [
-        "Southern Fried Chicken Tenders",
-        "Georgia Peach Cobbler"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000036",
@@ -8883,9 +8971,19 @@
     "parking_note": "Free parking.",
     "shade_rating": "Moderate",
     "topography": "Flat",
-    "why_visit": "Features Rampage, an aggressive 1998 CCI wooden terrain hybrid with sustained airtime and ferocious laterals.",
+    "overview": "Features Rampage, an aggressive 1998 CCI wooden terrain hybrid with sustained airtime and ferocious laterals.",
+    "beyond_coasters": [],
+    "lineup_summary": "Well-rounded 2-coaster stop led by Rampage.",
     "rope_drop_strategy": "Head straight to Rampage at opening for energetic morning laps before midday water-park crowds arrive.",
     "shade_and_heat_notes": "Moderate (Southern pine groves)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by Alabama BBQ Pulled Pork & Fried Oreos.",
+      "must_eats": [
+        "Alabama BBQ Pulled Pork",
+        "Fried Oreos"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "Bessemer/Birmingham, AL hotels sit 15–20 minutes east off I-20/I-59.",
     "other_notes": "",
     "freshness": {
@@ -8949,16 +9047,7 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Well-rounded 2-coaster stop led by Rampage.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by Alabama BBQ Pulled Pork & Fried Oreos.",
-      "must_eats": [
-        "Alabama BBQ Pulled Pork",
-        "Fried Oreos"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000037",
@@ -9008,9 +9097,24 @@
     "parking_note": "Paid lot (~$32); free with qualifying United Parks pass.",
     "shade_rating": "Excellent",
     "topography": "Steep / Mountain",
-    "why_visit": "Consistently voted the World's Most Beautiful Theme Park, pairing extreme multi-launches with scenic river bluffs.",
+    "overview": "Widely regarded as one of the world’s most beautiful theme parks, themed as lush European hamlets overlooking the James River with seasonal culinary and holiday festivals.",
+    "beyond_coasters": [
+      "Themed European hamlets (England, Ireland, Scotland, Germany, Italy, France) with top-tier landscaping",
+      "Seasonal Food & Wine Festival, Howl-O-Scream, and Christmas Town (10M+ lights)",
+      "Water Country USA sister water park nearby"
+    ],
+    "lineup_summary": "Four world-class coasters tucked across lush European terrain with standout theming and memorable drops.",
     "rope_drop_strategy": "Prioritize Pantheon, DarKoaster (low capacity indoor), and Verbolten early; save scenic evening loops for Apollo's Chariot and Alpengeist.",
     "shade_and_heat_notes": "Excellent (Extensive natural ravine forests)",
+    "dining": {
+      "overview": "European-village themed dining that shines during Food & Wine Festival and evening shows.",
+      "must_eats": [
+        "Trapper’s Smokehouse (brisket, ribs & smoked chicken — New France)",
+        "Das Festhaus (German sausages, warm pretzels & AC escape — Oktoberfest)",
+        "Marco Polo’s Marketplace (Italian & Mediterranean — Italy)"
+      ],
+      "best_times_and_tips": "Use Das Festhaus for a cool indoor lunch break during peak 1–3 PM Virginia heat; Food & Wine tasting lanyards offer great variety in spring."
+    },
     "lodging_and_area": "Williamsburg offers abundant historic resorts and hotels 10 minutes away; ~1 hr east of Kings Dominion.",
     "other_notes": "",
     "freshness": {
@@ -9322,17 +9426,7 @@
         "status_note": "Closed in 1998.",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Four world-class coasters tucked across lush European terrain with standout theming and memorable drops.",
-    "dining": {
-      "overview": "European-village themed dining that shines during Food & Wine Festival and evening shows.",
-      "must_eats": [
-        "Trapper’s Smokehouse (brisket, ribs & smoked chicken — New France)",
-        "Das Festhaus (German sausages, warm pretzels & AC escape — Oktoberfest)",
-        "Marco Polo’s Marketplace (Italian & Mediterranean — Italy)"
-      ],
-      "best_times_and_tips": "Use Das Festhaus for a cool indoor lunch break during peak 1–3 PM Virginia heat; Food & Wine tasting lanyards offer great variety in spring."
-    }
+    ]
   },
   {
     "id": "prk_01hk000038",
@@ -9369,9 +9463,19 @@
     "parking_note": "Paid parking lot (free with qualifying pass).",
     "shade_rating": "Moderate",
     "topography": "Flat",
-    "why_visit": "Des Moines resort featuring The Monster (Gerstlauer Infinity) and CCI's 1993 first build (Herschend acquired).",
+    "overview": "Des Moines resort featuring The Monster (Gerstlauer Infinity) and CCI's 1993 first build (Herschend acquired).",
+    "beyond_coasters": [],
+    "lineup_summary": "Well-rounded 7-coaster stop led by The Monster.",
     "rope_drop_strategy": "Hit The Monster and Dragon Slayer first before touring Tornado and Outlaw.",
     "shade_and_heat_notes": "Moderate (Main Street shaded verandas)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by Iowa Pork Tenderloin Sandwich & Fresh Funnel Cakes.",
+      "must_eats": [
+        "Iowa Pork Tenderloin Sandwich",
+        "Fresh Funnel Cakes"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "Adventureland Inn sits right on property off I-80 in Altoona; Des Moines downtown is 15 minutes west.",
     "other_notes": "",
     "freshness": {
@@ -9589,16 +9693,7 @@
         "status_note": "Closed in 2019.",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Well-rounded 7-coaster stop led by The Monster.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by Iowa Pork Tenderloin Sandwich & Fresh Funnel Cakes.",
-      "must_eats": [
-        "Iowa Pork Tenderloin Sandwich",
-        "Fresh Funnel Cakes"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000039",
@@ -9642,9 +9737,23 @@
     "parking_note": "Paid lot; free with Six Flags All-Park Passport.",
     "shade_rating": "Moderate",
     "topography": "Flat",
-    "why_visit": "New Jersey titan home to El Toro (intense prefab woodie), Nitro hyper, and RMC single-rail speed.",
+    "overview": "New Jersey titan home to El Toro (intense prefab woodie), Nitro hyper, and RMC single-rail speed.",
+    "beyond_coasters": [
+      "Wild Safari off-road wildlife drive/tour experience",
+      "Hurricane Harbor water park nearby"
+    ],
+    "lineup_summary": "Legendary top-two (El Toro and Nitro) supported by Jersey Devil Coaster and a solid classic B&M bench.",
     "rope_drop_strategy": "Start on the Plaza del Carnaval side for El Toro and Medusa, then cross to Jersey Devil Coaster and Nitro.",
     "shade_and_heat_notes": "Moderate (Pine Barrens surrounding)",
+    "dining": {
+      "overview": "Classic Jersey Shore boardwalk snacks mixed with standard Six Flags quick-service dining.",
+      "must_eats": [
+        "Jersey Shore Cheesesteaks & Pork Roll breakfast",
+        "Best of the West (BBQ & indoor AC escape)",
+        "Boardwalk Funnel Cakes & fresh lemonade"
+      ],
+      "best_times_and_tips": "Use Best of the West for shaded seating and quick lunch before tackling Nitro and Jersey Devil Coaster."
+    },
     "lodging_and_area": "Freehold, Bordentown, and Hamilton hotels sit 20–30 minutes away along I-195/NJ Turnpike.",
     "other_notes": "",
     "freshness": {
@@ -10146,17 +10255,7 @@
         "status_note": "Closed in 2007.",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Legendary top-two (El Toro and Nitro) supported by Jersey Devil Coaster and a solid classic B&M bench.",
-    "dining": {
-      "overview": "Classic Jersey Shore boardwalk snacks mixed with standard Six Flags quick-service dining.",
-      "must_eats": [
-        "Jersey Shore Cheesesteaks & Pork Roll breakfast",
-        "Best of the West (BBQ & indoor AC escape)",
-        "Boardwalk Funnel Cakes & fresh lemonade"
-      ],
-      "best_times_and_tips": "Use Best of the West for shaded seating and quick lunch before tackling Nitro and Jersey Devil Coaster."
-    }
+    ]
   },
   {
     "id": "prk_01hk000040",
@@ -10187,9 +10286,22 @@
     "parking_note": "Paid municipal/beach lots around Seaside Heights.",
     "shade_rating": "Poor",
     "topography": "Flat",
-    "why_visit": "Rebuilt Jersey Shore pier featuring Hydrus, a beyond-vertical Gerstlauer Euro-Fighter overlooking the Atlantic.",
+    "overview": "A compact Jersey Shore boardwalk pier overhanging the Atlantic Ocean, paired with Breakwater Beach water park and classic midway games.",
+    "beyond_coasters": [
+      "Breakwater Beach water park across the street",
+      "Classic Jersey Shore boardwalk games, arcades, and beach access"
+    ],
+    "lineup_summary": "Well-rounded 3-coaster stop led by Hydrus.",
     "rope_drop_strategy": "Quick 1–2 hour pier stop for Hydrus and Xolo Loca; ideal add-on after SF Great Adventure (~35 min west).",
     "shade_and_heat_notes": "Poor (Oceanfront open pier)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by Jersey Shore Giant Slice Pizza & Kohr's Frozen Custard.",
+      "must_eats": [
+        "Jersey Shore Giant Slice Pizza",
+        "Kohr's Frozen Custard"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "Seaside Heights/Toms River shore motels and boardwalk dining.",
     "other_notes": "",
     "freshness": {
@@ -10276,16 +10388,7 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Well-rounded 3-coaster stop led by Hydrus.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by Jersey Shore Giant Slice Pizza & Kohr's Frozen Custard.",
-      "must_eats": [
-        "Jersey Shore Giant Slice Pizza",
-        "Kohr's Frozen Custard"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000041",
@@ -10316,9 +10419,23 @@
     "parking_note": "Paid boardwalk parking garages/meters.",
     "shade_rating": "Poor",
     "topography": "Flat",
-    "why_visit": "Ocean boardwalk pier featuring GaleForce, a compact 125-ft triple-launch S&S thriller with 3 inversions.",
+    "overview": "A lively Ocean City boardwalk pier packed with family flat rides, arcade games, and compact seaside thrills.",
+    "beyond_coasters": [
+      "Ocean City boardwalk stroll, arcades, and classic miniature golf",
+      "Adjacent sandy beaches (dry town — no alcohol sales)"
+    ],
+    "lineup_summary": "Well-rounded 4-coaster stop led by GaleForce.",
     "rope_drop_strategy": "Grab GaleForce laps early evening for ocean views before boardwalk crowds peak.",
     "shade_and_heat_notes": "Poor (Boardwalk open sun)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by Manco & Manco Pizza & Johnson's Popcorn.",
+      "must_eats": [
+        "Manco",
+        "Manco Pizza",
+        "Johnson's Popcorn"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "Ocean City, NJ (dry town — note for dining); ~45 min north of Morey's Piers.",
     "other_notes": "Ocean City, NJ is a dry town (no alcohol sales) — plan evening dining accordingly.",
     "freshness": {
@@ -10431,17 +10548,7 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Well-rounded 4-coaster stop led by GaleForce.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by Manco & Manco Pizza & Johnson's Popcorn.",
-      "must_eats": [
-        "Manco",
-        "Manco Pizza",
-        "Johnson's Popcorn"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000042",
@@ -10485,9 +10592,24 @@
     "parking_note": "Free far lot with trams or paid preferred closer lot.",
     "shade_rating": "Excellent",
     "topography": "Steep / Mountain",
-    "why_visit": "Ozark mountain craft village combining elite engineering (Time Traveler Xtreme spinner, RMC Outlaw Run) with natural terrain.",
+    "overview": "An 1880s Ozark mining-town craft village wrapped around the historic Marvel Cave, featuring working blacksmiths, glassblowers, homestyle skillet cooking, and live music alongside thrill rides.",
+    "beyond_coasters": [
+      "Marvel Cave guided underground tour (included with park admission)",
+      "40+ resident craftspeople & live 1880s street shows / saloon revues",
+      "Frisco Silver Dollar Line steam train & flooded mine boat dark ride"
+    ],
+    "lineup_summary": "One-of-a-kind engineering in the Ozarks led by Time Traveler and Outlaw Run alongside themed dark-ride coasters.",
     "rope_drop_strategy": "Drop straight down to Time Traveler and Outlaw Run at opening, then loop Fire In The Hole (new indoor dark ride) and Powder Keg.",
     "shade_and_heat_notes": "Excellent (Deep Ozark forest canopy)",
+    "dining": {
+      "overview": "Ozark comfort food cooked in massive outdoor cast-iron skillets alongside famous bakery stops.",
+      "must_eats": [
+        "Giant Cast-Iron Skillet Meals (succotash, sausage & potatoes)",
+        "Cinnamon Bread (Eva & Delilah’s Bakery)",
+        "Rivertown Smokehouse (BBQ)"
+      ],
+      "best_times_and_tips": "Eat skillet lunches before 11:30 AM or grab Eva & Delilah’s bakery items early before holiday-weekend rushes."
+    },
     "lodging_and_area": "Branson, MO hotels and Ozark cabins are 15–20 minutes east; Silver Dollar City Campground sits right nearby.",
     "other_notes": "",
     "freshness": {
@@ -10687,17 +10809,7 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "One-of-a-kind engineering in the Ozarks led by Time Traveler and Outlaw Run alongside themed dark-ride coasters.",
-    "dining": {
-      "overview": "Ozark comfort food cooked in massive outdoor cast-iron skillets alongside famous bakery stops.",
-      "must_eats": [
-        "Giant Cast-Iron Skillet Meals (succotash, sausage & potatoes)",
-        "Cinnamon Bread (Eva & Delilah’s Bakery)",
-        "Rivertown Smokehouse (BBQ)"
-      ],
-      "best_times_and_tips": "Eat skillet lunches before 11:30 AM or grab Eva & Delilah’s bakery items early before holiday-weekend rushes."
-    }
+    ]
   },
   {
     "id": "prk_01hk000043",
@@ -10728,9 +10840,21 @@
     "parking_note": "Paid American Dream parking garage.",
     "shade_rating": "Indoor",
     "topography": "Flat",
-    "why_visit": "Massive climate-controlled indoor park inside American Dream mall; home to the world's steepest drop (121.5°).",
+    "overview": "North America’s largest indoor, climate-controlled theme park inside the American Dream mega-mall outside New York City — playable year-round regardless of weather.",
+    "beyond_coasters": [
+      "Inside American Dream mega-mall: DreamWorks Water Park, indoor ski slope (Big SNOW), sea life aquarium, and shopping/dining"
+    ],
+    "lineup_summary": "Well-rounded 5-coaster stop led by TMNT Shellraiser, The Shredder, Sandy's Blasting Bronco.",
     "rope_drop_strategy": "Check ride maintenance alerts before buying tickets — Shellraiser and Sandy's can have periodic downtime; prioritize them first on arrival.",
     "shade_and_heat_notes": "Indoor (100% Climate Controlled)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by American Dream Food Hall Specialty Burgers & Bubble Tea.",
+      "must_eats": [
+        "American Dream Food Hall Specialty Burgers",
+        "Bubble Tea"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "Meadowlands/Secaucus hotels sit 10 minutes away; direct proximity to NYC across the Hudson.",
     "other_notes": "",
     "freshness": {
@@ -10884,16 +11008,7 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Well-rounded 5-coaster stop led by TMNT Shellraiser, The Shredder, Sandy's Blasting Bronco.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by American Dream Food Hall Specialty Burgers & Bubble Tea.",
-      "must_eats": [
-        "American Dream Food Hall Specialty Burgers",
-        "Bubble Tea"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000044",
@@ -10935,9 +11050,19 @@
     "parking_note": "Paid lot (verify 2026 Enchanted Parks pass reciprocation).",
     "shade_rating": "Moderate",
     "topography": "Rolling Hills",
-    "why_visit": "Heartland adventure park featuring Mamba (205-ft hyper), Prowler (GCI woodie), and modern Zambezi Zinger hybrid.",
+    "overview": "Heartland adventure park featuring Mamba (205-ft hyper), Prowler (GCI woodie), and modern Zambezi Zinger hybrid.",
+    "beyond_coasters": [],
+    "lineup_summary": "Well-rounded 7-coaster stop led by Mamba, Prowler, Patriot.",
     "rope_drop_strategy": "Hit Zambezi Zinger and Prowler first (Africa section), then sweep to Mamba and Patriot.",
     "shade_and_heat_notes": "Moderate (Wooded coaster ravines in Africa section)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by Kansas City Burnt Ends BBQ & Cotton Candy.",
+      "must_eats": [
+        "Kansas City Burnt Ends BBQ",
+        "Cotton Candy"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "Hotels line I-435 right outside the gate; Kansas City BBQ spots sit 15–20 minutes south.",
     "other_notes": "",
     "freshness": {
@@ -11164,16 +11289,7 @@
         "status_note": "Closed in 2003.",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Well-rounded 7-coaster stop led by Mamba, Prowler, Patriot.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by Kansas City Burnt Ends BBQ & Cotton Candy.",
-      "must_eats": [
-        "Kansas City Burnt Ends BBQ",
-        "Cotton Candy"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000045",
@@ -11204,9 +11320,23 @@
     "parking_note": "Paid Wildwood boardwalk lots and meters.",
     "shade_rating": "Poor",
     "topography": "Flat",
-    "why_visit": "Iconic oceanfront amusement piers featuring The Great White wooden coaster diving beneath the beach boardwalk.",
+    "overview": "Three nostalgic oceanfront boardwalk piers in Wildwood, NJ combining classic dark rides, seaside water parks, beach views, and retro shore charm.",
+    "beyond_coasters": [
+      "Three distinct oceanfront boardwalk piers with classic Shore atmosphere",
+      "Raging Waters & Ocean Oasis beachfront water parks",
+      "Ghost Ship walkthrough attraction & vintage boardwalk dining"
+    ],
+    "lineup_summary": "Well-rounded 7-coaster stop led by The Great White, Great Nor'easter.",
     "rope_drop_strategy": "Ride Great Nor'easter, The Great White, and Hydrus/Flitzer piers in a single boardwalk sweep from afternoon into twilight.",
     "shade_and_heat_notes": "Poor (High Heat / Open Ocean Piers)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by Curley's Fries & Jumbo Saltwater Taffy.",
+      "must_eats": [
+        "Curley's Fries",
+        "Jumbo Saltwater Taffy"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "Retro Wildwood/Cape May shore motels line the boardwalk; great evening atmosphere.",
     "other_notes": "",
     "freshness": {
@@ -11397,16 +11527,7 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Well-rounded 7-coaster stop led by The Great White, Great Nor'easter.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by Curley's Fries & Jumbo Saltwater Taffy.",
-      "must_eats": [
-        "Curley's Fries",
-        "Jumbo Saltwater Taffy"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   },
   {
     "id": "prk_01hk000046",
@@ -11448,9 +11569,22 @@
     "parking_note": "Paid parking lot (free with qualifying pass).",
     "shade_rating": "Good",
     "topography": "Flat",
-    "why_visit": "Southern zoological theme park featuring animal exhibits and roller coasters (Herschend owned & operated).",
+    "overview": "A Southern zoological theme park pairing hundreds of exotic animal habitats and a full water park with a modest regional coaster collection.",
+    "beyond_coasters": [
+      "Expansive zoo with hundreds of exotic animals (giraffes, lions, tigers, rhinos)",
+      "Splash Island water park (included with admission)"
+    ],
+    "lineup_summary": "Well-rounded 5-coaster stop led by Twisted Typhoon.",
     "rope_drop_strategy": "Knock out Cheetah/Swamp Thing/Boomerang/Outpost Express early, then enjoy the shaded animal exhibits during afternoon heat.",
     "shade_and_heat_notes": "Good (Subtropical cypress and pine canopy)",
+    "dining": {
+      "overview": "Casual park concessions highlighted by Southern Fried Catfish Bites & Boiled Peanuts.",
+      "must_eats": [
+        "Southern Fried Catfish Bites",
+        "Boiled Peanuts"
+      ],
+      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
+    },
     "lodging_and_area": "Valdosta, GA hotels right along I-75 (~3.5 hrs south of Six Flags Over Georgia).",
     "other_notes": "",
     "freshness": {
@@ -11589,15 +11723,6 @@
         "status_note": "",
         "other_notes": ""
       }
-    ],
-    "lineup_summary": "Well-rounded 5-coaster stop led by Twisted Typhoon.",
-    "dining": {
-      "overview": "Casual park concessions highlighted by Southern Fried Catfish Bites & Boiled Peanuts.",
-      "must_eats": [
-        "Southern Fried Catfish Bites",
-        "Boiled Peanuts"
-      ],
-      "best_times_and_tips": "Eat lunch early (before 11:45 AM) or late (after 2:00 PM) to avoid peak midday food queues."
-    }
+    ]
   }
 ]

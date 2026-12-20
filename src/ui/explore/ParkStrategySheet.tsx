@@ -2,13 +2,16 @@ import { ArrowLeft, Droplets, FilterX, Map as MapIcon, Maximize2, Star } from 'l
 import { useMemo } from 'react';
 import type { ExploreParkItem } from '../../domain/exploreFilters';
 import { getParkChainMonogram, resolveParkPinColor } from '../../domain/parkColors';
-import type { SisterParkItem } from '../../domain/parkStrategy';
+import {
+  formatSimpleVisitDays,
+  resolveParkIntel,
+  type SisterParkItem,
+} from '../../domain/parkStrategy';
 import { getHouseholdNeverAgainIds } from '../../domain/pacingMath';
-import type { Household, MapColorMode } from '../../domain/types';
+import type { Household, MapColorMode, SimpleVisitDuration } from '../../domain/types';
 import type { MobileExploreMode } from '../../state/ui/uiStore';
 import CoasterRosterSection from './CoasterRosterSection';
 import ParkIntelSection from './ParkIntelSection';
-import ParkQuickFactsStrip from './ParkQuickFactsStrip';
 import SisterParksSection from './SisterParksSection';
 
 interface ParkStrategySheetProps {
@@ -26,6 +29,13 @@ interface ParkStrategySheetProps {
   onResetFilters: () => void;
   onSelectPark: (slug: string | undefined) => void;
 }
+
+const DURATION_BADGE_CLASSES: Record<SimpleVisitDuration, string> = {
+  '1/2 Day': 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300',
+  'Full Day': 'bg-sky-500/15 border-sky-500/40 text-sky-300',
+  '2 Days': 'bg-amber-500/15 border-amber-500/40 text-amber-300',
+  '3 Days': 'bg-rose-500/15 border-rose-500/40 text-rose-300',
+};
 
 export default function ParkStrategySheet({
   item,
@@ -45,6 +55,8 @@ export default function ParkStrategySheet({
   const headerDotColor = resolveParkPinColor(item, colorBy);
   const headerMonogram = getParkChainMonogram(item.park.chain);
   const neverAgainIds = useMemo(() => getHouseholdNeverAgainIds(household), [household]);
+  const intel = useMemo(() => resolveParkIntel(item.park), [item.park]);
+  const simpleDuration = formatSimpleVisitDays(item.baseline.durationHours);
   const isMobileFullSheet = mobileExploreMode === 'list';
 
   const sheetContainerClasses = isMobileFullSheet
@@ -52,8 +64,8 @@ export default function ParkStrategySheet({
     : 'flex flex-col overflow-y-auto lg:grid lg:grid-cols-1 lg:grid-rows-[auto_minmax(0,1fr)] lg:overflow-hidden';
 
   const parkInfoZoneClasses = isMobileFullSheet
-    ? 'flex flex-col gap-2.5 min-w-0 min-h-0 max-h-[38dvh] overflow-y-auto pr-0.5 md:max-h-none md:overflow-visible md:shrink-0 md:pr-0 lg:max-h-[42dvh] lg:overflow-y-auto lg:pr-0.5'
-    : 'flex flex-col gap-2.5 min-w-0 shrink-0 lg:min-h-0 lg:max-h-[42dvh] lg:overflow-y-auto lg:pr-0.5';
+    ? 'flex flex-col gap-2.5 min-w-0 min-h-0 max-h-[40dvh] overflow-y-auto pr-0.5 md:max-h-none md:overflow-visible md:shrink-0 md:pr-0 lg:max-h-[45dvh] lg:overflow-y-auto lg:pr-0.5'
+    : 'flex flex-col gap-2.5 min-w-0 shrink-0 lg:min-h-0 lg:max-h-[45dvh] lg:overflow-y-auto lg:pr-0.5';
 
   const coasterListZoneClasses = isMobileFullSheet
     ? 'min-w-0 min-h-0 overflow-y-auto pr-0.5 md:overflow-visible md:shrink-0 md:pr-0 lg:min-h-0 lg:overflow-y-auto lg:pr-0.5'
@@ -92,6 +104,7 @@ export default function ParkStrategySheet({
                 {item.park.name}
               </h2>
             </div>
+
             <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
               <span>
                 {item.park.chain} · {item.park.city}, {item.park.state}
@@ -102,6 +115,11 @@ export default function ParkStrategySheet({
                   <span>{item.park.consensus_rating.toFixed(1)}</span>
                 </span>
               )}
+              <span
+                className={`px-1.5 py-0.5 rounded-full border text-[10px] font-semibold ${DURATION_BADGE_CLASSES[simpleDuration]}`}
+              >
+                {simpleDuration}
+              </span>
               {item.worldClassCount > 0 && (
                 <span className="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-[10px] font-semibold text-amber-300">
                   {item.worldClassCount} World-Class
@@ -166,16 +184,17 @@ export default function ParkStrategySheet({
           </div>
         )}
 
-        <ParkQuickFactsStrip
-          item={item}
-          household={household}
-          neverAgainIds={neverAgainIds}
-        />
+        {intel.vibeMarkdown && (
+          <p className="text-xs md:text-sm text-slate-200 leading-relaxed">
+            {intel.vibeMarkdown}
+          </p>
+        )}
 
         <ParkIntelSection
           key={`intel-${item.park.id}`}
-          park={item.park}
-          worldClassCount={item.worldClassCount}
+          item={item}
+          household={household}
+          neverAgainIds={neverAgainIds}
         />
 
         <SisterParksSection

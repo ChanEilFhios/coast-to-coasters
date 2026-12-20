@@ -8,18 +8,21 @@ import {
   Info,
   Sparkles,
   Sun,
+  Trees,
   Trophy,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import type { ExploreParkItem } from '../../domain/exploreFilters';
 import { resolveParkIntel } from '../../domain/parkStrategy';
-import type { Park, ShadeRating } from '../../domain/types';
+import type { Household, ShadeRating } from '../../domain/types';
 import MarkdownBlock from '../shared/MarkdownBlock';
 import ParkDiningCard from './ParkDiningCard';
 import ParkLogisticsCard from './ParkLogisticsCard';
 
 interface ParkIntelSectionProps {
-  park: Park;
-  worldClassCount: number;
+  item: ExploreParkItem;
+  household: Household;
+  neverAgainIds: Set<string>;
 }
 
 const SHADE_BADGE_CLASSES: Record<ShadeRating, string> = {
@@ -30,7 +33,12 @@ const SHADE_BADGE_CLASSES: Record<ShadeRating, string> = {
   Indoor: 'bg-cyan-500/15 border-cyan-500/40 text-cyan-300',
 };
 
-export default function ParkIntelSection({ park, worldClassCount }: ParkIntelSectionProps) {
+export default function ParkIntelSection({
+  item,
+  household,
+  neverAgainIds,
+}: ParkIntelSectionProps) {
+  const { park, worldClassCount } = item;
   const [isOpen, setIsOpen] = useState(false);
 
   const intel = useMemo(() => resolveParkIntel(park), [park]);
@@ -40,8 +48,8 @@ export default function ParkIntelSection({ park, worldClassCount }: ParkIntelSec
   )}`;
   const headerMeta =
     park.seasonal_events.length > 0
-      ? `${park.seasonal_events.length} event${park.seasonal_events.length > 1 ? 's' : ''} · Dining · Tips`
-      : 'Calendar · Dining · Tips';
+      ? `Drive · Pass · ${park.seasonal_events.length} event${park.seasonal_events.length > 1 ? 's' : ''}`
+      : 'Drive · Pass · Tips';
 
   return (
     <section
@@ -68,15 +76,21 @@ export default function ParkIntelSection({ park, worldClassCount }: ParkIntelSec
 
       {isOpen && (
         <div className="px-2.5 pb-2.5 pt-1.5 border-t border-slate-800/80 space-y-2">
-          <ParkLogisticsCard park={park} />
+          <ParkLogisticsCard item={item} household={household} neverAgainIds={neverAgainIds} />
 
-          {intel.vibeMarkdown && (
-            <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-2.5 space-y-1">
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300">
-                <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>Why You Should Visit</span>
+          {park.beyond_coasters.length > 0 && (
+            <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-2.5 space-y-1.5 text-xs">
+              <div className="inline-flex items-center gap-1.5 font-bold text-emerald-300">
+                <Trees className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Beyond the Coasters</span>
               </div>
-              <MarkdownBlock content={intel.vibeMarkdown} size="sm" />
+              <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-slate-200">
+                {park.beyond_coasters.map((highlight) => (
+                  <li key={highlight} className="leading-snug">
+                    {highlight}
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import initialCatalog from '../../src/data/initialCatalog.json';
 import {
+  formatSimpleVisitDays,
   getCoasterHouseholdSummary,
   getHouseholdRiddenByAllIds,
   parseCoasterProfile,
@@ -23,7 +24,8 @@ describe('domain/parkStrategy', () => {
 
     for (const park of PARKS) {
       expect(park.intelligence_markdown).toBeUndefined();
-      expect(park.why_visit.length).toBeGreaterThan(0);
+      expect(park.overview.length).toBeGreaterThan(0);
+      expect(Array.isArray(park.beyond_coasters)).toBe(true);
       expect(park.lineup_summary.length).toBeGreaterThan(0);
       expect(park.rope_drop_strategy.length).toBeGreaterThan(0);
       expect(park.shade_and_heat_notes.length).toBeGreaterThan(0);
@@ -46,7 +48,7 @@ describe('domain/parkStrategy', () => {
       }
 
       const resolved = resolveParkIntel(park);
-      expect(resolved.vibeMarkdown).toBe(park.why_visit);
+      expect(resolved.vibeMarkdown).toBe(park.overview);
       expect(resolved.lineupSummary).toBe(park.lineup_summary);
       expect(resolved.ropeDropMarkdown).toBe(park.rope_drop_strategy);
       expect(resolved.shadeRatingTier).toBe(park.shade_rating);
@@ -76,7 +78,12 @@ describe('domain/parkStrategy', () => {
     expect(HOLIDAY_WORLD).toBeDefined();
     if (!KINGS_ISLAND || !CEDAR_POINT || !HOLIDAY_WORLD) return;
 
-    expect(KINGS_ISLAND.why_visit).not.toMatch(/backyard/i);
+    expect(KINGS_ISLAND.overview).not.toMatch(/backyard/i);
+    const columbusZoo = PARKS.find((p) => p.slug === 'columbus-zoo');
+    expect(columbusZoo?.overview).toMatch(/zoo/i);
+    expect(columbusZoo?.beyond_coasters.length).toBeGreaterThan(0);
+    expect(knoebels?.beyond_coasters.length).toBeGreaterThan(0);
+    expect(PARKS.find((p) => p.slug === 'silver-dollar-city')?.beyond_coasters.length).toBeGreaterThan(0);
     expect(
       KINGS_ISLAND.coasters.filter((c) => c.status === 'operating' && c.tier === 'world_class')
     ).toHaveLength(5);
@@ -230,5 +237,15 @@ describe('domain/parkStrategy', () => {
       expect(vortexSummary.anyNeverAgain).toBe(true);
       expect(vortexSummary.allNeverAgain).toBe(false);
     }
+  });
+
+  it('formats visit duration into simple day buckets', () => {
+    expect(formatSimpleVisitDays(3.0)).toBe('1/2 Day');
+    expect(formatSimpleVisitDays(4.5)).toBe('1/2 Day');
+    expect(formatSimpleVisitDays(8.5)).toBe('Full Day');
+    expect(formatSimpleVisitDays(12.0)).toBe('Full Day');
+    expect(formatSimpleVisitDays(14.0)).toBe('2 Days');
+    expect(formatSimpleVisitDays(20.0)).toBe('2 Days');
+    expect(formatSimpleVisitDays(22.0)).toBe('3 Days');
   });
 });

@@ -12,6 +12,7 @@ export type ShadeRating = 'Excellent' | 'Good' | 'Moderate' | 'Poor' | 'Indoor';
 export type ParkTopography = 'Flat' | 'Rolling Hills' | 'Steep / Mountain';
 export type LooseArticlePolicy = 'bins' | 'free_lockers' | 'paid_lockers' | 'mixed';
 export type NightRideTier = 'legendary' | 'great' | 'standard';
+export type SimpleVisitDuration = '1/2 Day' | 'Full Day' | '2 Days' | '3 Days';
 
 export interface OperatingCalendar { summary: string; daily_window: string | null; weekend_only_windows: string | null; }
 export interface SeasonalEvent { name: string; when: string; description: string; }
@@ -72,7 +73,8 @@ export interface Park {
   parking_note: string;
   shade_rating?: ShadeRating;
   topography: ParkTopography;
-  why_visit: string;
+  overview: string;
+  beyond_coasters: string[];
   lineup_summary: string;
   rope_drop_strategy: string;
   shade_and_heat_notes: string;

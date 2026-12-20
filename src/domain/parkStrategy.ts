@@ -1,5 +1,5 @@
 import type { SisterParkSummary } from './mathTypes';
-import type { Coaster, CoasterTier, Household, NightRideTier, Park, ShadeRating } from './types';
+import type { Coaster, CoasterTier, Household, NightRideTier, Park, ShadeRating, SimpleVisitDuration } from './types';
 
 export interface SisterParkItem extends SisterParkSummary {
   slug: string;
@@ -144,10 +144,17 @@ export function parseParkIntel(markdown: string): ParsedParkIntel {
   return result;
 }
 
+export function formatSimpleVisitDays(durationHours: number): SimpleVisitDuration {
+  if (durationHours <= 4.5) return '1/2 Day';
+  if (durationHours <= 12.0) return 'Full Day';
+  if (durationHours <= 20.0) return '2 Days';
+  return '3 Days';
+}
+
 export function resolveParkIntel(park: Park): ParsedParkIntel {
   const legacy = park.intelligence_markdown ? parseParkIntel(park.intelligence_markdown) : null;
   return {
-    vibeMarkdown: park.why_visit.trim() || legacy?.vibeMarkdown || '',
+    vibeMarkdown: park.overview.trim() || legacy?.vibeMarkdown || '',
     lineupSummary: park.lineup_summary.trim(),
     ropeDropMarkdown: park.rope_drop_strategy.trim() || legacy?.ropeDropMarkdown || '',
     shadeMarkdown: park.shade_and_heat_notes.trim() || legacy?.shadeMarkdown || '',
