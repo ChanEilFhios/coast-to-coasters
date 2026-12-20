@@ -24,9 +24,12 @@ describe('domain/parkStrategy', () => {
     for (const park of PARKS) {
       expect(park.intelligence_markdown).toBeUndefined();
       expect(park.why_visit.length).toBeGreaterThan(0);
+      expect(park.lineup_summary.length).toBeGreaterThan(0);
       expect(park.rope_drop_strategy.length).toBeGreaterThan(0);
       expect(park.shade_and_heat_notes.length).toBeGreaterThan(0);
-      expect(park.dining_highlights.length).toBeGreaterThan(0);
+      expect(park.dining.overview.length).toBeGreaterThan(0);
+      expect(park.dining.must_eats.length).toBeGreaterThan(0);
+      expect(park.dining.best_times_and_tips.length).toBeGreaterThan(0);
       expect(park.lodging_and_area.length).toBeGreaterThan(0);
       expect(park.operating_calendar.summary.length).toBeGreaterThan(0);
       expect(typeof park.consensus_rating).toBe('number');
@@ -44,13 +47,17 @@ describe('domain/parkStrategy', () => {
 
       const resolved = resolveParkIntel(park);
       expect(resolved.vibeMarkdown).toBe(park.why_visit);
+      expect(resolved.lineupSummary).toBe(park.lineup_summary);
       expect(resolved.ropeDropMarkdown).toBe(park.rope_drop_strategy);
       expect(resolved.shadeRatingTier).toBe(park.shade_rating);
-      expect(resolved.diningMarkdown).toBe(park.dining_highlights);
+      expect(resolved.diningMarkdown).toBe(park.dining.overview);
 
       for (const coaster of park.coasters) {
         expect(coaster.intelligence_markdown).toBeUndefined();
         expect(coaster.ride_profile.length).toBeGreaterThan(0);
+        expect(['world_class', 'standout', 'solid', 'filler']).toContain(coaster.tier);
+        expect(['thrill', 'family', 'kiddie']).toContain(coaster.audience);
+        expect(['high', 'moderate', 'low']).toContain(coaster.typical_wait);
       }
     }
 
@@ -69,6 +76,13 @@ describe('domain/parkStrategy', () => {
     expect(HOLIDAY_WORLD).toBeDefined();
     if (!KINGS_ISLAND || !CEDAR_POINT || !HOLIDAY_WORLD) return;
 
+    expect(KINGS_ISLAND.why_visit).not.toMatch(/backyard/i);
+    expect(
+      KINGS_ISLAND.coasters.filter((c) => c.status === 'operating' && c.tier === 'world_class')
+    ).toHaveLength(5);
+    expect(KINGS_ISLAND.coasters.find((c) => c.name === 'Orion')?.records_and_pedigree).toContain(
+      'three B&M Giga coasters'
+    );
     expect(KINGS_ISLAND.seasonal_events.some((e) => e.name === 'WinterFest')).toBe(true);
     expect(KINGS_ISLAND.coasters.find((c) => c.name === 'Flight of Fear')?.is_indoor).toBe(true);
     expect(KINGS_ISLAND.coasters.find((c) => c.name === 'The Beast')?.night_ride_tier).toBe(
@@ -76,7 +90,7 @@ describe('domain/parkStrategy', () => {
     );
     expect(KINGS_ISLAND.shade_rating).toBe('Moderate');
     expect(CEDAR_POINT.shade_rating).toBe('Poor');
-    expect(HOLIDAY_WORLD.dining_highlights).toContain('Thanksgiving Feast');
+    expect(HOLIDAY_WORLD.dining.must_eats.join(' ')).toContain('Thanksgiving Feast');
   });
 
   it('keeps legacy intelligence_markdown fallback working cleanly', () => {
@@ -145,7 +159,7 @@ describe('domain/parkStrategy', () => {
     expect(defunct.length).toBeGreaterThan(0);
 
     const unpinned = sortParkCoasters(KINGS_ISLAND.coasters);
-    expect(unpinned.operating[0]?.prestige_tier).toBe('anchor');
+    expect(unpinned.operating[0]?.tier).toBe('world_class');
   });
 
   it('computes read-only household ridden sets and per-coaster credit summaries', () => {

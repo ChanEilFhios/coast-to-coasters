@@ -1,21 +1,25 @@
 import {
   BedDouble,
+  Calendar,
   ChevronDown,
   ChevronRight,
   Compass,
+  ExternalLink,
   Info,
   Sparkles,
   Sun,
-  Utensils,
+  Trophy,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { resolveParkIntel } from '../../domain/parkStrategy';
 import type { Park, ShadeRating } from '../../domain/types';
 import MarkdownBlock from '../shared/MarkdownBlock';
+import ParkDiningCard from './ParkDiningCard';
 import ParkLogisticsCard from './ParkLogisticsCard';
 
 interface ParkIntelSectionProps {
   park: Park;
+  worldClassCount: number;
 }
 
 const SHADE_BADGE_CLASSES: Record<ShadeRating, string> = {
@@ -26,11 +30,18 @@ const SHADE_BADGE_CLASSES: Record<ShadeRating, string> = {
   Indoor: 'bg-cyan-500/15 border-cyan-500/40 text-cyan-300',
 };
 
-export default function ParkIntelSection({ park }: ParkIntelSectionProps) {
+export default function ParkIntelSection({ park, worldClassCount }: ParkIntelSectionProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   const intel = useMemo(() => resolveParkIntel(park), [park]);
   const effectiveShadeTier = intel.shadeRatingTier;
+  const hotelSearchUrl = `https://www.google.com/search?q=${encodeURIComponent(
+    `hotels near ${park.name} ${park.city} ${park.state}`
+  )}`;
+  const headerMeta =
+    park.seasonal_events.length > 0
+      ? `${park.seasonal_events.length} event${park.seasonal_events.length > 1 ? 's' : ''} · Dining · Tips`
+      : 'Calendar · Dining · Tips';
 
   return (
     <section
@@ -52,17 +63,7 @@ export default function ParkIntelSection({ park }: ParkIntelSectionProps) {
           <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" aria-hidden="true" />
           <span className="text-xs font-bold text-slate-200 truncate">Park Intel</span>
         </span>
-
-        <span className="flex items-center gap-1.5 shrink-0">
-          {effectiveShadeTier && (
-            <span
-              className={`px-1.5 py-0.5 rounded-full border text-[10px] font-semibold ${SHADE_BADGE_CLASSES[effectiveShadeTier]}`}
-            >
-              {effectiveShadeTier === 'Indoor' ? 'Indoor' : `${effectiveShadeTier} Shade`}
-            </span>
-          )}
-          <span className="text-[10px] text-slate-400 hidden sm:inline">Vibe · Dining</span>
-        </span>
+        <span className="text-[10px] text-slate-400 shrink-0">{headerMeta}</span>
       </button>
 
       {isOpen && (
@@ -79,6 +80,23 @@ export default function ParkIntelSection({ park }: ParkIntelSectionProps) {
             </div>
           )}
 
+          {intel.lineupSummary && (
+            <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-2.5 space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-200">
+                  <Trophy className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>Coaster Collection</span>
+                </span>
+                {worldClassCount > 0 && (
+                  <span className="px-1.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-[10px] font-semibold text-amber-300">
+                    {worldClassCount} World-Class
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-slate-300 leading-relaxed">{intel.lineupSummary}</p>
+            </div>
+          )}
+
           {intel.ropeDropMarkdown && (
             <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-2.5 space-y-1">
               <div className="inline-flex items-center gap-1.5 text-xs font-bold text-violet-300">
@@ -88,6 +106,8 @@ export default function ParkIntelSection({ park }: ParkIntelSectionProps) {
               <MarkdownBlock content={intel.ropeDropMarkdown} size="sm" />
             </div>
           )}
+
+          <ParkDiningCard dining={park.dining} fallbackOverview={intel.diningMarkdown} />
 
           {intel.shadeMarkdown && (
             <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-2.5 space-y-1.5">
@@ -110,23 +130,51 @@ export default function ParkIntelSection({ park }: ParkIntelSectionProps) {
             </div>
           )}
 
-          {intel.diningMarkdown && (
-            <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-2.5 space-y-1">
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300">
-                <Utensils className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>Curated Dining & Local Gems</span>
+          {intel.lodgingMarkdown && (
+            <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-2.5 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-300">
+                  <BedDouble className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>Lodging & Nearby Area</span>
+                </span>
+                <a
+                  href={hotelSearchUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-300 hover:text-amber-200"
+                >
+                  <span>Search Hotels</span>
+                  <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+                </a>
               </div>
-              <MarkdownBlock content={intel.diningMarkdown} size="sm" />
+              <MarkdownBlock content={intel.lodgingMarkdown} size="sm" />
             </div>
           )}
 
-          {intel.lodgingMarkdown && (
-            <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-2.5 space-y-1">
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-300">
-                <BedDouble className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>Lodging & Nearby Area</span>
+          {park.seasonal_events.length > 0 && (
+            <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-2.5 space-y-1.5">
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-300">
+                <Calendar className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Seasonal Events</span>
               </div>
-              <MarkdownBlock content={intel.lodgingMarkdown} size="sm" />
+              <div className="space-y-1.5">
+                {park.seasonal_events.map((event) => (
+                  <div
+                    key={event.name}
+                    className="rounded-lg bg-slate-900/90 border border-slate-800/90 px-2 py-1.5 space-y-0.5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <span className="text-[11px] font-semibold text-indigo-200">
+                        {event.name}
+                      </span>
+                      <span className="px-1.5 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-400/35 text-[10px] font-medium text-indigo-200">
+                        {event.when}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-300 leading-snug">{event.description}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 

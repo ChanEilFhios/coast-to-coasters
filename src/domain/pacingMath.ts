@@ -15,16 +15,15 @@ import type {
   Park,
   PartyComposition,
   PartyPace,
-  PrestigeTier,
   SeasonPass,
   TouringStyle,
+  TypicalWaitTier,
 } from './types';
 
-const PRESTIGE_TIER_MINUTES: Record<PrestigeTier, number> = {
-  anchor: 50,
-  headliner: 30,
-  supporting: 30,
-  kiddie: 15,
+const TYPICAL_WAIT_MINUTES: Record<TypicalWaitTier, number> = {
+  high: 50,
+  moderate: 30,
+  low: 15,
 };
 
 const STYLE_MULTIPLIERS: Record<TouringStyle, number> = {
@@ -75,6 +74,10 @@ const EMPTY_PASS_PRIVILEGES: PassPrivileges = {
 
 export function countOperatingCoasters(park: Park): number {
   return park.coasters.reduce((n, c) => (c.status === 'operating' ? n + 1 : n), 0);
+}
+
+export function countWorldClassCoasters(park: Park): number {
+  return park.coasters.reduce((n, c) => (c.status === 'operating' && c.tier === 'world_class' ? n + 1 : n), 0);
 }
 
 export function getHouseholdNeverAgainIds(household: Household): Set<string> {
@@ -153,16 +156,15 @@ export function calculateParkBaselineHours(
   let riderSwapCoasterCount = 0;
 
   const rawRideMinutes = activeCoasters.reduce((sum, coaster) => {
-    const tierMinutes = PRESTIGE_TIER_MINUTES[coaster.prestige_tier];
-    const capacityPenalty = coaster.capacity_tier === 'Low' ? 20 : 0;
+    const waitMinutes = TYPICAL_WAIT_MINUTES[coaster.typical_wait];
     let riderSwapPenalty = 0;
     if (childHeight !== null) {
       if (childHeight >= (coaster.min_height_inches ?? 48)) eligibleChildCoasterCount += 1;
-      else if (riderSwapEnabled && coaster.prestige_tier !== 'kiddie') { riderSwapPenalty = 25; riderSwapCoasterCount += 1; }
+      else if (riderSwapEnabled && coaster.audience !== 'kiddie') { riderSwapPenalty = 25; riderSwapCoasterCount += 1; }
     } else {
       eligibleChildCoasterCount += 1;
     }
-    return sum + tierMinutes + capacityPenalty + riderSwapPenalty;
+    return sum + waitMinutes + riderSwapPenalty;
   }, 0);
 
   const totalMinutes = Math.round(
@@ -196,14 +198,14 @@ export function calculateUnriddenYield(
   };
 
   let unriddenTotal = 0;
-  let unriddenAnchors = 0;
-  let unriddenHeadliners = 0;
+  let unriddenWorldClass = 0;
+  let unriddenStandouts = 0;
 
   for (const coaster of operatingCoasters) {
     if (!isRiddenByAll(coaster.id)) {
       unriddenTotal += 1;
-      if (coaster.prestige_tier === 'anchor') unriddenAnchors += 1;
-      if (coaster.prestige_tier === 'headliner') unriddenHeadliners += 1;
+      if (coaster.tier === 'world_class') unriddenWorldClass += 1;
+      if (coaster.tier === 'standout') unriddenStandouts += 1;
     }
   }
 
@@ -219,8 +221,8 @@ export function calculateUnriddenYield(
   return {
     operatingTotal: operatingCoasters.length,
     unriddenTotal,
-    unriddenAnchors,
-    unriddenHeadliners,
+    unriddenWorldClass,
+    unriddenStandouts,
     unriddenByMember,
   };
 }

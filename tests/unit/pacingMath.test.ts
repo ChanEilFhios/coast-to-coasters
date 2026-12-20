@@ -99,7 +99,7 @@ describe('domain/pacingMath', () => {
     if (!KINGS_ISLAND) return;
 
     const anchorCoaster = KINGS_ISLAND.coasters.find(
-      (c) => c.status === 'operating' && c.prestige_tier === 'anchor'
+      (c) => c.status === 'operating' && c.tier === 'world_class'
     );
     expect(anchorCoaster).toBeDefined();
     if (!anchorCoaster) return;
@@ -130,7 +130,7 @@ describe('domain/pacingMath', () => {
     const fullYield = calculateUnriddenYield(KINGS_ISLAND, {}, [uid1, uid2]);
     const afterRideYield = calculateUnriddenYield(KINGS_ISLAND, household.credits, [uid1, uid2]);
     expect(afterRideYield.unriddenTotal).toBe(fullYield.unriddenTotal - 1);
-    expect(afterRideYield.unriddenAnchors).toBe(fullYield.unriddenAnchors - 1);
+    expect(afterRideYield.unriddenWorldClass).toBe(fullYield.unriddenWorldClass - 1);
 
     const stats = computeCreditStats([KINGS_ISLAND], household);
     expect(stats.userCount).toBe(1);
@@ -221,5 +221,26 @@ describe('domain/pacingMath', () => {
     });
     expect(allRidden.activeCoasterCount).toBe(0);
     expect(allRidden.durationHours).toBe(0);
+  });
+
+  it('derives wait time from typical_wait independently of coaster tier', () => {
+    expect(KINGS_ISLAND).toBeDefined();
+    if (!KINGS_ISLAND) return;
+    const sample = KINGS_ISLAND.coasters.find((c) => c.status === 'operating');
+    expect(sample).toBeDefined();
+    if (!sample) return;
+
+    const worldClassLowWait: Park = {
+      ...KINGS_ISLAND,
+      coasters: [{ ...sample, tier: 'world_class', typical_wait: 'low' }],
+    };
+    const fillerHighWait: Park = {
+      ...KINGS_ISLAND,
+      coasters: [{ ...sample, tier: 'filler', typical_wait: 'high' }],
+    };
+
+    const wcResult = calculateParkBaselineHours(worldClassLowWait);
+    const fillerResult = calculateParkBaselineHours(fillerHighWait);
+    expect(wcResult.durationMinutes).toBeLessThan(fillerResult.durationMinutes);
   });
 });

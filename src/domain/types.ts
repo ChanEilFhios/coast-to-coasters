@@ -4,24 +4,19 @@ export interface Coordinates {
 }
 
 export type CoasterStatus = 'operating' | 'defunct' | 'sbno' | 'under_retrack' | 'closed_for_season';
-export type PrestigeTier = 'anchor' | 'headliner' | 'supporting' | 'kiddie';
+export type CoasterTier = 'world_class' | 'standout' | 'solid' | 'filler';
+export type CoasterAudience = 'thrill' | 'family' | 'kiddie';
+export type TypicalWaitTier = 'high' | 'moderate' | 'low';
 export type CapacityTier = 'High' | 'Medium' | 'Low';
 export type ShadeRating = 'Excellent' | 'Good' | 'Moderate' | 'Poor' | 'Indoor';
 export type ParkTopography = 'Flat' | 'Rolling Hills' | 'Steep / Mountain';
 export type LooseArticlePolicy = 'bins' | 'free_lockers' | 'paid_lockers' | 'mixed';
 export type NightRideTier = 'legendary' | 'great' | 'standard';
 
-export interface OperatingCalendar {
-  summary: string;
-  daily_window: string | null;
-  weekend_only_windows: string | null;
-}
-
-export interface SeasonalEvent {
-  name: string;
-  when: string;
-  description: string;
-}
+export interface OperatingCalendar { summary: string; daily_window: string | null; weekend_only_windows: string | null; }
+export interface SeasonalEvent { name: string; when: string; description: string; }
+export interface ParkDining { overview: string; must_eats: string[]; best_times_and_tips: string; }
+export interface ParkFreshness { last_verified_at: string; verification_source: string; status_notes: string; }
 
 export interface Coaster {
   id: string;
@@ -30,7 +25,9 @@ export interface Coaster {
   coordinates: Coordinates | null;
   status: CoasterStatus;
   type: string;
-  prestige_tier: PrestigeTier;
+  tier: CoasterTier;
+  audience: CoasterAudience;
+  typical_wait: TypicalWaitTier;
   capacity_tier: CapacityTier;
   min_height_inches?: number | null;
   height_ft?: number | null;
@@ -51,12 +48,6 @@ export interface Coaster {
   status_note: string;
   other_notes: string;
   intelligence_markdown?: string;
-}
-
-export interface ParkFreshness {
-  last_verified_at: string;
-  verification_source: string;
-  status_notes: string;
 }
 
 export interface Park {
@@ -82,9 +73,10 @@ export interface Park {
   shade_rating?: ShadeRating;
   topography: ParkTopography;
   why_visit: string;
+  lineup_summary: string;
   rope_drop_strategy: string;
   shade_and_heat_notes: string;
-  dining_highlights: string;
+  dining: ParkDining;
   lodging_and_area: string;
   other_notes: string;
   freshness: ParkFreshness;

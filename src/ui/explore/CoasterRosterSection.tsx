@@ -2,7 +2,7 @@ import { AlertTriangle, ChevronDown, ChevronRight } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { MatchedCoasterHit } from '../../domain/exploreFilters';
 import { sortParkCoasters } from '../../domain/parkStrategy';
-import type { Household, Park, PrestigeTier } from '../../domain/types';
+import type { CoasterTier, Household, Park } from '../../domain/types';
 import CoasterCard from './CoasterCard';
 
 interface CoasterRosterSectionProps {
@@ -11,21 +11,21 @@ interface CoasterRosterSectionProps {
   matchedCoasters: MatchedCoasterHit[];
 }
 
-const PRESTIGE_FILTER_LABELS: Record<PrestigeTier, string> = {
-  anchor: 'Anchor',
-  headliner: 'Headliner',
-  supporting: 'Supporting',
-  kiddie: 'Kiddie',
+const TIER_FILTER_LABELS: Record<CoasterTier, string> = {
+  world_class: 'World-Class',
+  standout: 'Standout',
+  solid: 'Solid',
+  filler: 'Filler',
 };
 
-const PRESTIGE_TIERS: PrestigeTier[] = ['anchor', 'headliner', 'supporting', 'kiddie'];
+const COASTER_TIERS: CoasterTier[] = ['world_class', 'standout', 'solid', 'filler'];
 
 export default function CoasterRosterSection({
   park,
   household,
   matchedCoasters,
 }: CoasterRosterSectionProps) {
-  const [tierFilter, setTierFilter] = useState<'all' | PrestigeTier>('all');
+  const [tierFilter, setTierFilter] = useState<'all' | CoasterTier>('all');
   const [toggledIds, setToggledIds] = useState<Record<string, boolean>>({});
   const [showDefunct, setShowDefunct] = useState(false);
 
@@ -40,15 +40,12 @@ export default function CoasterRosterSection({
   );
 
   const availableTiers = useMemo(
-    () => PRESTIGE_TIERS.filter((tier) => operating.some((c) => c.prestige_tier === tier)),
+    () => COASTER_TIERS.filter((tier) => operating.some((c) => c.tier === tier)),
     [operating]
   );
 
   const visibleOperating = useMemo(
-    () =>
-      tierFilter === 'all'
-        ? operating
-        : operating.filter((c) => c.prestige_tier === tierFilter),
+    () => (tierFilter === 'all' ? operating : operating.filter((c) => c.tier === tierFilter)),
     [operating, tierFilter]
   );
 
@@ -99,7 +96,7 @@ export default function CoasterRosterSection({
                     : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                 }`}
               >
-                {PRESTIGE_FILTER_LABELS[tier]}
+                {TIER_FILTER_LABELS[tier]}
               </button>
             ))}
           </div>

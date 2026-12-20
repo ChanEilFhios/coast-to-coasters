@@ -43,8 +43,8 @@ export interface ParkBaselineResult {
 export interface UnriddenYield {
   operatingTotal: number;
   unriddenTotal: number;
-  unriddenAnchors: number;
-  unriddenHeadliners: number;
+  unriddenWorldClass: number;
+  unriddenStandouts: number;
   unriddenByMember: Record<string, number>;
 }
 

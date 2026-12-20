@@ -1,5 +1,5 @@
 import type { SisterParkSummary } from './mathTypes';
-import type { Coaster, Household, NightRideTier, Park, PrestigeTier, ShadeRating } from './types';
+import type { Coaster, CoasterTier, Household, NightRideTier, Park, ShadeRating } from './types';
 
 export interface SisterParkItem extends SisterParkSummary {
   slug: string;
@@ -10,6 +10,7 @@ export type ShadeRatingTier = ShadeRating;
 
 export interface ParsedParkIntel {
   vibeMarkdown: string;
+  lineupSummary: string;
   ropeDropMarkdown: string;
   shadeMarkdown: string;
   shadeRatingTier: ShadeRatingTier | null;
@@ -63,8 +64,8 @@ const LABELED_BULLET_RE = /^[-*]\s+\*\*([^*]+)\*\*:\s*(.+)$/;
 const SHADE_TIER_CANONICAL: Record<string, ShadeRatingTier> = {
   excellent: 'Excellent', good: 'Good', moderate: 'Moderate', poor: 'Poor', indoor: 'Indoor',
 };
-const PRESTIGE_ORDER: Record<PrestigeTier, number> = {
-  anchor: 0, headliner: 1, supporting: 2, kiddie: 3,
+const COASTER_TIER_ORDER: Record<CoasterTier, number> = {
+  world_class: 0, standout: 1, solid: 2, filler: 3,
 };
 
 function appendMarkdown(existing: string, next: string): string {
@@ -74,7 +75,7 @@ function appendMarkdown(existing: string, next: string): string {
 
 export function parseParkIntel(markdown: string): ParsedParkIntel {
   const result: ParsedParkIntel = {
-    vibeMarkdown: '', ropeDropMarkdown: '', shadeMarkdown: '', shadeRatingTier: null,
+    vibeMarkdown: '', lineupSummary: '', ropeDropMarkdown: '', shadeMarkdown: '', shadeRatingTier: null,
     diningMarkdown: '', lodgingMarkdown: '', otherNotesMarkdown: '', extraSections: [], catalogClassification: null,
   };
 
@@ -147,10 +148,11 @@ export function resolveParkIntel(park: Park): ParsedParkIntel {
   const legacy = park.intelligence_markdown ? parseParkIntel(park.intelligence_markdown) : null;
   return {
     vibeMarkdown: park.why_visit.trim() || legacy?.vibeMarkdown || '',
+    lineupSummary: park.lineup_summary.trim(),
     ropeDropMarkdown: park.rope_drop_strategy.trim() || legacy?.ropeDropMarkdown || '',
     shadeMarkdown: park.shade_and_heat_notes.trim() || legacy?.shadeMarkdown || '',
     shadeRatingTier: park.shade_rating ?? legacy?.shadeRatingTier ?? null,
-    diningMarkdown: park.dining_highlights.trim() || legacy?.diningMarkdown || '',
+    diningMarkdown: park.dining.overview.trim() || legacy?.diningMarkdown || '',
     lodgingMarkdown: park.lodging_and_area.trim() || legacy?.lodgingMarkdown || '',
     otherNotesMarkdown: park.other_notes.trim(),
     extraSections: legacy?.extraSections ?? [],
@@ -221,8 +223,8 @@ export function sortParkCoasters(
     const bMatched = matchedCoasterIds.has(b.id) ? 0 : 1;
     if (aMatched !== bMatched) return aMatched - bMatched;
 
-    const prestigeDiff = PRESTIGE_ORDER[a.prestige_tier] - PRESTIGE_ORDER[b.prestige_tier];
-    if (prestigeDiff !== 0) return prestigeDiff;
+    const tierDiff = COASTER_TIER_ORDER[a.tier] - COASTER_TIER_ORDER[b.tier];
+    if (tierDiff !== 0) return tierDiff;
 
     const aRating = a.consensus_rating ?? -1;
     const bRating = b.consensus_rating ?? -1;

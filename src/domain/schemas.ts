@@ -10,18 +10,13 @@ export const ShadeRatingSchema = z.enum(['Excellent', 'Good', 'Moderate', 'Poor'
 export const ParkTopographySchema = z.enum(['Flat', 'Rolling Hills', 'Steep / Mountain']);
 export const LooseArticlePolicySchema = z.enum(['bins', 'free_lockers', 'paid_lockers', 'mixed']);
 export const NightRideTierSchema = z.enum(['legendary', 'great', 'standard']);
+export const OperatingCalendarSchema = z.object({ summary: z.string().default(''), daily_window: z.string().nullable().default(null), weekend_only_windows: z.string().nullable().default(null) });
+export const SeasonalEventSchema = z.object({ name: z.string().min(1), when: z.string().min(1), description: z.string().min(1) });
 
-export const OperatingCalendarSchema = z.object({
-  summary: z.string().default(''),
-  daily_window: z.string().nullable().default(null),
-  weekend_only_windows: z.string().nullable().default(null),
-});
-
-export const SeasonalEventSchema = z.object({
-  name: z.string().min(1),
-  when: z.string().min(1),
-  description: z.string().min(1),
-});
+export const CoasterTierSchema = z.enum(['world_class', 'standout', 'solid', 'filler']);
+export const CoasterAudienceSchema = z.enum(['thrill', 'family', 'kiddie']);
+export const TypicalWaitTierSchema = z.enum(['high', 'moderate', 'low']);
+export const ParkDiningSchema = z.object({ overview: z.string().default(''), must_eats: z.array(z.string()).default([]), best_times_and_tips: z.string().default('') });
 
 export const CoasterSchema = z.object({
   id: z.string().min(1),
@@ -30,7 +25,9 @@ export const CoasterSchema = z.object({
   coordinates: CoordinatesSchema.nullable().default(null),
   status: z.enum(['operating', 'defunct', 'sbno', 'under_retrack', 'closed_for_season']),
   type: z.string().min(1),
-  prestige_tier: z.enum(['anchor', 'headliner', 'supporting', 'kiddie']),
+  tier: CoasterTierSchema.default('solid'),
+  audience: CoasterAudienceSchema.default('thrill'),
+  typical_wait: TypicalWaitTierSchema.default('moderate'),
   capacity_tier: z.enum(['High', 'Medium', 'Low']),
   min_height_inches: z.number().nonnegative().nullable().optional(),
   height_ft: z.number().nonnegative().nullable().optional(),
@@ -53,11 +50,7 @@ export const CoasterSchema = z.object({
   intelligence_markdown: z.string().optional(),
 });
 
-export const ParkFreshnessSchema = z.object({
-  last_verified_at: z.string(),
-  verification_source: z.string(),
-  status_notes: z.string(),
-});
+export const ParkFreshnessSchema = z.object({ last_verified_at: z.string(), verification_source: z.string(), status_notes: z.string() });
 
 export const ParkSchema = z.object({
   id: z.string().min(1),
@@ -82,9 +75,10 @@ export const ParkSchema = z.object({
   shade_rating: ShadeRatingSchema.optional(),
   topography: ParkTopographySchema.default('Rolling Hills'),
   why_visit: z.string().default(''),
+  lineup_summary: z.string().default(''),
   rope_drop_strategy: z.string().default(''),
   shade_and_heat_notes: z.string().default(''),
-  dining_highlights: z.string().default(''),
+  dining: ParkDiningSchema.default({ overview: '', must_eats: [], best_times_and_tips: '' }),
   lodging_and_area: z.string().default(''),
   other_notes: z.string().default(''),
   freshness: ParkFreshnessSchema,

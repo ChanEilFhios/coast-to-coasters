@@ -1,4 +1,4 @@
-import { Clock, MapPin, Ticket } from 'lucide-react';
+import { Clock, MapPin, Star, Ticket } from 'lucide-react';
 import type { ExploreParkItem } from '../../domain/exploreFilters';
 import { resolveParkPinColor } from '../../domain/parkColors';
 import type { MapColorMode } from '../../domain/types';
@@ -85,6 +85,12 @@ export default function ExploreParkList({
                   <MapPin className="w-3 h-3 text-slate-500 shrink-0" />
                   {item.park.city}, {item.park.state}
                 </span>
+                {typeof item.park.consensus_rating === 'number' && (
+                  <span className="inline-flex items-center gap-0.5 text-slate-200 font-semibold tabular-nums">
+                    <Star className="w-3 h-3 text-amber-400 shrink-0" aria-hidden="true" />
+                    <span>{item.park.consensus_rating.toFixed(1)}</span>
+                  </span>
+                )}
                 <span className="text-amber-300 font-medium">
                   {item.drive.formattedDriveTime} · {item.drive.roadMiles} mi
                 </span>
@@ -96,6 +102,11 @@ export default function ExploreParkList({
                   {item.baseline.durationHours}h est.
                 </span>
                 <span>{item.operatingCoasterCount} coasters</span>
+                {item.worldClassCount > 0 && (
+                  <span className="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-[10px] font-semibold text-amber-300">
+                    {item.worldClassCount} World-Class
+                  </span>
+                )}
                 <span className="text-slate-500">· {item.park.chain}</span>
               </div>
 

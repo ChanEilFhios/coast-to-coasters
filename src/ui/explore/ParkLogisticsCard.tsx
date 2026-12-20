@@ -18,7 +18,6 @@ export default function ParkLogisticsCard({ park }: ParkLogisticsCardProps) {
     calendar.summary ||
       calendar.daily_window ||
       calendar.weekend_only_windows ||
-      park.seasonal_events.length > 0 ||
       park.skip_the_line_name ||
       park.loose_article_note ||
       park.parking_note ||
@@ -94,26 +93,6 @@ export default function ParkLogisticsCard({ park }: ParkLogisticsCardProps) {
           </div>
         )}
       </dl>
-
-      {park.seasonal_events.length > 0 && (
-        <div className="space-y-1.5 pt-1.5 border-t border-slate-800/80">
-          <div className="text-[11px] font-semibold text-slate-300">Seasonal Events</div>
-          {park.seasonal_events.map((event) => (
-            <div
-              key={event.name}
-              className="rounded-lg bg-slate-900/90 border border-slate-800/90 px-2 py-1.5 space-y-0.5"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-1.5">
-                <span className="text-[11px] font-semibold text-indigo-200">{event.name}</span>
-                <span className="px-1.5 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-400/35 text-[10px] font-medium text-indigo-200">
-                  {event.when}
-                </span>
-              </div>
-              <p className="text-[11px] text-slate-300 leading-snug">{event.description}</p>
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   );
 }

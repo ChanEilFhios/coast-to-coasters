@@ -3,6 +3,7 @@ import type { ParkBaselineResult, PassPrivileges, RoadDriveEstimate } from './ma
 import {
   calculateParkBaselineHours,
   countOperatingCoasters,
+  countWorldClassCoasters,
   evaluatePassPrivilegesForPark,
   getHouseholdNeverAgainIds,
 } from './pacingMath';
@@ -27,6 +28,7 @@ export interface ExploreParkItem {
   baseline: ParkBaselineResult;
   visitTier: VisitLengthFilter;
   operatingCoasterCount: number;
+  worldClassCount: number;
   bothRiddenCount: number;
   completionPct: number;
   hasAnyVisit: boolean;
@@ -56,6 +58,7 @@ export function buildExploreParkItems(parks: Park[], household: Household): Expl
       });
 
       const operatingCount = countOperatingCoasters(park);
+      const worldClassCount = countWorldClassCoasters(park);
       const operatingCoasters = park.coasters.filter((c) => c.status === 'operating');
       let bothRiddenCount = 0;
       for (const coaster of operatingCoasters) {
@@ -78,6 +81,7 @@ export function buildExploreParkItems(parks: Park[], household: Household): Expl
         baseline,
         visitTier: getVisitLengthTier(baseline.durationHours),
         operatingCoasterCount: operatingCount,
+        worldClassCount,
         bothRiddenCount,
         completionPct:
           operatingCount > 0

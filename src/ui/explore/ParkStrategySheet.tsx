@@ -102,6 +102,11 @@ export default function ParkStrategySheet({
                   <span>{item.park.consensus_rating.toFixed(1)}</span>
                 </span>
               )}
+              {item.worldClassCount > 0 && (
+                <span className="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-[10px] font-semibold text-amber-300">
+                  {item.worldClassCount} World-Class
+                </span>
+              )}
               {item.park.has_water_park && (
                 <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30 text-[10px] font-medium text-cyan-300">
                   <Droplets className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
@@ -167,7 +172,11 @@ export default function ParkStrategySheet({
           neverAgainIds={neverAgainIds}
         />
 
-        <ParkIntelSection key={`intel-${item.park.id}`} park={item.park} />
+        <ParkIntelSection
+          key={`intel-${item.park.id}`}
+          park={item.park}
+          worldClassCount={item.worldClassCount}
+        />
 
         <SisterParksSection
           key={`sisters-${item.park.id}`}

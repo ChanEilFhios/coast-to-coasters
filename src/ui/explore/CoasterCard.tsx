@@ -3,7 +3,7 @@ import {
   Building2,
   ChevronDown,
   ChevronRight,
-  Gauge,
+  Clock,
   Moon,
   Star,
   Zap,
@@ -13,14 +13,26 @@ import {
   getCoasterHouseholdSummary,
   parseCoasterProfile,
 } from '../../domain/parkStrategy';
-import type { Coaster, CoasterStatus, Household, PrestigeTier } from '../../domain/types';
+import type { Coaster, CoasterStatus, CoasterTier, Household } from '../../domain/types';
 import CoasterCardDetails from './CoasterCardDetails';
 
-const PRESTIGE_BADGES: Record<PrestigeTier, { label: string; className: string }> = {
-  anchor: { label: 'Anchor', className: 'bg-amber-500/15 border-amber-500/40 text-amber-300' },
-  headliner: { label: 'Headliner', className: 'bg-sky-500/15 border-sky-500/40 text-sky-300' },
-  supporting: { label: 'Supporting', className: 'bg-slate-800 border-slate-700 text-slate-300' },
-  kiddie: { label: 'Kiddie', className: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' },
+const TIER_BADGES: Record<CoasterTier, { label: string; className: string }> = {
+  world_class: {
+    label: 'World-Class',
+    className: 'bg-amber-500/15 border-amber-500/40 text-amber-300',
+  },
+  standout: {
+    label: 'Standout',
+    className: 'bg-sky-500/15 border-sky-500/40 text-sky-300',
+  },
+  solid: {
+    label: 'Solid',
+    className: 'bg-slate-800 border-slate-700 text-slate-300',
+  },
+  filler: {
+    label: 'Filler',
+    className: 'bg-zinc-900 border-zinc-700 text-zinc-400',
+  },
 };
 
 const NON_OPERATING_BADGES: Record<
@@ -64,7 +76,7 @@ export default function CoasterCard({
     () => getCoasterHouseholdSummary(coaster.id, household),
     [coaster.id, household]
   );
-  const tierMeta = PRESTIGE_BADGES[coaster.prestige_tier];
+  const tierMeta = TIER_BADGES[coaster.tier];
   const statusMeta =
     coaster.status === 'operating' ? null : NON_OPERATING_BADGES[coaster.status];
 
@@ -152,10 +164,20 @@ export default function CoasterCard({
               </span>
             </span>
           )}
-          {coaster.capacity_tier === 'Low' && (
+          {coaster.audience === 'family' && (
+            <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/35 text-[10px] font-medium text-emerald-200">
+              Family
+            </span>
+          )}
+          {coaster.audience === 'kiddie' && (
+            <span className="px-1.5 py-0.5 rounded bg-teal-500/15 border border-teal-400/35 text-[10px] font-medium text-teal-200">
+              Kiddie
+            </span>
+          )}
+          {coaster.typical_wait === 'high' && coaster.status === 'operating' && (
             <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-500/35 text-[10px] font-medium text-rose-200">
-              <Gauge className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
-              <span>Low Capacity</span>
+              <Clock className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
+              <span>Long Wait</span>
             </span>
           )}
           {creditSummary.bothRidden && (
