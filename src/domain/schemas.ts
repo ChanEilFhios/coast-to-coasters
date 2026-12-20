@@ -104,18 +104,6 @@ export const HouseholdMemberSchema = z.object({
   email: z.string().default(''),
 });
 
-export const SeasonPassSchema = z.object({
-  chain: z.string().min(1),
-  pass_tier: z.string().min(1),
-  valid_year: z.number().int(),
-  includes_parking: z.boolean(),
-  includes_all_park_dining: z.boolean(),
-  dining_excluded_park_ids: z.array(z.string()).default([]),
-  includes_all_park_fastlane: z.boolean(),
-  fastlane_excluded_park_ids: z.array(z.string()).default([]),
-  holders: z.array(z.string()).default([]),
-});
-
 export const HouseholdPreferencesSchema = z.object({
   max_drive_hours_park_day: z.number().positive(),
   max_drive_hours_travel_day: z.number().positive(),
@@ -143,7 +131,6 @@ export const HouseholdSchema = z.object({
     state: z.string().min(1),
     coordinates: CoordinatesSchema,
   }),
-  active_season_passes: z.array(SeasonPassSchema).default([]),
   preferences: HouseholdPreferencesSchema,
   credits: z.record(z.string(), z.record(z.string(), CoasterCreditSchema)).default({}),
 });
@@ -193,7 +180,6 @@ export const TripSchema = z.object({
     .object({
       touring_style: z.enum(['credit_run', 'balanced', 'completionist']),
       party_pace: z.enum(['agile_adults', 'relaxed_cruisers', 'stroller_family']),
-      fastpass_strategy: z.enum(['standby', 'express']),
     })
     .optional(),
   packing_checklist: z
@@ -237,7 +223,6 @@ export const HouseholdSettingsPatchSchema = z
         coordinates: CoordinatesSchema,
       })
       .optional(),
-    active_season_passes: z.array(SeasonPassSchema).optional(),
     preferences: HouseholdPreferencesSchema.partial().optional(),
   })
   .strict();
@@ -255,19 +240,6 @@ export const DEFAULT_HOUSEHOLD: Household = {
     state: 'OH',
     coordinates: { latitude: 39.3601, longitude: -84.3099 },
   },
-  active_season_passes: [
-    {
-      chain: 'Six Flags',
-      pass_tier: 'Prestige + All-Park Passport',
-      valid_year: 2026,
-      includes_parking: true,
-      includes_all_park_dining: true,
-      dining_excluded_park_ids: [],
-      includes_all_park_fastlane: true,
-      fastlane_excluded_park_ids: [],
-      holders: ['usr_01hk000001', 'usr_01hk000002'],
-    },
-  ],
   preferences: {
     max_drive_hours_park_day: 4.5,
     max_drive_hours_travel_day: 7.5,

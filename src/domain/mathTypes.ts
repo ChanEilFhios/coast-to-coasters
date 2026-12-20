@@ -21,16 +21,6 @@ export interface SisterParkSummary {
   drive_minutes: number;
 }
 
-export interface PassPrivileges {
-  hasPassAdmission: boolean;
-  passTier?: string;
-  includesParking: boolean;
-  includesDining: boolean;
-  includesFastLane: boolean;
-  diningExcluded: boolean;
-  fastLaneExcluded: boolean;
-}
-
 export interface ParkBaselineResult {
   durationHours: number;
   durationMinutes: number;

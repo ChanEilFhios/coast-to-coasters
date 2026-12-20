@@ -107,7 +107,7 @@ describe('parkColors', () => {
     );
   });
 
-  it('resolves pin colors and legends across chain, duration, pass, and visited modes', () => {
+  it('resolves pin colors and legends across chain, duration, and visited modes', () => {
     const parks = loadSeedCatalog();
     const uid = DEFAULT_HOUSEHOLD.members[0]?.uid ?? 'usr_01hk000001';
     const uid2 = DEFAULT_HOUSEHOLD.members[1]?.uid ?? 'usr_01hk000002';
@@ -155,14 +155,6 @@ describe('parkColors', () => {
     expect(strickersItem).toBeDefined();
     if (!kiItem || !strickersItem) return;
 
-    expect(resolveParkPinColor(kiItem, 'pass')).toMatchObject({
-      label: 'Pass + Fast Lane',
-      textColor: '#0f172a',
-    });
-    expect(resolveParkPinColor(strickersItem, 'pass')).toMatchObject({
-      label: 'Separate Ticket',
-      textColor: '#ffffff',
-    });
     expect(resolveParkPinColor(strickersItem, 'visited')).toMatchObject({
       label: '100% Coasters',
       textColor: '#0f172a',
@@ -171,9 +163,12 @@ describe('parkColors', () => {
       label: 'Visited',
       textColor: '#ffffff',
     });
-    expect(resolveParkPinColor(kiItem, 'duration').textColor).toBe('#0f172a');
+    expect(resolveParkPinColor(kiItem, 'duration').fill).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(resolveParkPinColor(kiItem, 'duration').textColor).toBe(
+      kiItem.visitTier === 'multi_day' ? '#ffffff' : '#0f172a'
+    );
 
-    for (const mode of ['chain', 'duration', 'pass', 'visited'] as const) {
+    for (const mode of ['chain', 'duration', 'visited'] as const) {
       const legend = buildMapLegend(items, mode);
       expect(legend.length).toBeGreaterThan(0);
       expect(legend.reduce((sum, e) => sum + e.count, 0)).toBe(46);

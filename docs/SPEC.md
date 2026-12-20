@@ -15,8 +15,8 @@ Coast to Coasters is a spatial theme-park strategy, road-trip loop planner, and 
 
 ## 2. Feature Priority Hierarchy
 
-1. **Park Strategy (Highest Priority)**: Baseline visit duration computed from Household Defaults (configured in `Settings`) and active pass coverage alongside park vibe, shade/heat strategy, signature dining gems, nearby sister-park clusters, and experience-first ride profiles (*why* a coaster is memorable—not raw stat spreadsheets).
-2. **Road Trips**: Spatial park clusters color-coded by chain/pass coverage, multi-day circular loops returning to Mason, OH, interactive Time-to-Conquer trip & day modeling (`Touring Style`, `Party Pace`, `Day/Crowds` tied to trip dates, `Fast Lane`, and `Credit Scope`, seeded from Household Defaults), driving-cap and sister-park double-header feasibility rules, "on-the-way" corridor stepping-stones, day/hotel notes, and one-tap Google Maps leg handoff.
+1. **Park Strategy (Highest Priority)**: Baseline visit duration computed from Household Defaults (configured in `Settings`) as uniform standby estimates alongside park vibe, shade/heat strategy, signature dining gems, nearby sister-park clusters, and experience-first ride profiles (*why* a coaster is memorable—not raw stat spreadsheets).
+2. **Road Trips**: Spatial park clusters color-coded by chain, multi-day circular loops returning to Mason, OH, interactive Time-to-Conquer trip & day modeling (`Touring Style`, `Party Pace`, `Day/Crowds` tied to trip dates, and `Credit Scope`, seeded from Household Defaults), driving-cap and sister-park double-header feasibility rules, "on-the-way" corridor stepping-stones, day/hotel notes, and one-tap Google Maps leg handoff.
 3. **Credits & Ride Memory**: Shared His-and-Hers ride tracking, credit gaps ("one rode, other hasn't"), night rides, `never_again` flags, and personal ride notes that feed directly back into future return-trip planning.
 
 ---
@@ -40,10 +40,10 @@ Coast to Coasters is a spatial theme-park strategy, road-trip loop planner, and 
 ## 4. Core Views
 
 * **`Explore` (Spatial Park Atlas & Strategy Dossier)**:
-  * Interactive chain-colored park map (`Color By`: Chain / Visit Length / Pass Covered / Visited).
+  * Interactive chain-colored park map (`Color By`: Chain / Visit Length / Visited).
   * Unified search bar matching both parks and coasters (e.g., searching a ride selects its park and highlights the ride).
-  * Filter pills for chain/pass, max drive time from home, visit duration tier, and unridden headliners; clicking a park reveals drive times from home and highlights nearby sister parks.
-  * Dual-mode Park Sheet (**Strategy Mode** off-site: compact Estimated Visit readout from Household Defaults + Pass coverage, intel, sister parks, experience-first ride roster + His-and-Hers credit/note updates; **In-Park Mode** on-site: one-handed checklist at the top with quick ride/note/dining tabs).
+  * Filter pills for chain, max drive time from home, visit duration tier, and unridden headliners; clicking a park reveals drive times from home and highlights nearby sister parks.
+  * Dual-mode Park Sheet (**Strategy Mode** off-site: destination overview with simplified duration badge, park intel including uniform standby estimate, sister parks, experience-first ride roster + His-and-Hers credit/note updates; **In-Park Mode** on-site: one-handed checklist at the top with quick ride/note/dining tabs).
 * **`Trips` (Road Trip Loops & Feasibility)**:
   * Interactive route loops drawn on the map showing directed leg drive times, interactive Time-to-Conquer trip/day pacing & crowd controls (seeded from Household Defaults in `Settings`), corridor stepping-stone parks along highway arteries, `planningMath` constraint health badges (driving caps, double-header rules), day/hotel notes, and Google Maps handoff.
 * **`Log` (Shared Ride Memory & History — Wife-Friendly View)**:
@@ -51,7 +51,7 @@ Coast to Coasters is a spatial theme-park strategy, road-trip loop planner, and 
 * **`AI` (Context-Aware Co-Planner)**:
   * BYOK Gemini assistant seeded automatically with whichever park or trip is currently open, featuring inline `[Approve] / [Reject]` cards for staged trip updates, catalog patches, and bulk credit backfills.
 * **`Settings`**:
-  * Google Sign-In, household home base, active season passes, default pacing/driving limits, brand exclusions, and BYOK Gemini API key management.
+  * Google Sign-In, household home base, default pacing/driving limits, brand exclusions, and BYOK Gemini API key management. (Season Passes, Fast Lane, and Meal Plan modeling are intentionally deferred until after real trip planning clarifies requirements.)
 
 ---
 

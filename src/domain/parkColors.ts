@@ -160,12 +160,6 @@ const DURATION_COLOR_SPECS: Record<VisitLengthFilter, PinColorSpec> = {
   multi_day: { label: 'Multi-Day (12h+)', fill: '#f43f5e', stroke: '#fecdd3', textColor: '#ffffff' },
 };
 
-const PASS_SPECS = {
-  fastLane: { label: 'Pass + Fast Lane', fill: '#f59e0b', stroke: '#fef08a', textColor: '#0f172a' },
-  admission: { label: 'Pass Covered', fill: '#2563eb', stroke: '#93c5fd', textColor: '#ffffff' },
-  none: { label: 'Separate Ticket', fill: '#64748b', stroke: '#cbd5e1', textColor: '#ffffff' },
-} as const;
-
 const VISITED_SPECS = {
   complete: { label: '100% Coasters', fill: '#10b981', stroke: '#a7f3d0', textColor: '#0f172a' },
   visited: { label: 'Visited', fill: '#8b5cf6', stroke: '#ddd6fe', textColor: '#ffffff' },
@@ -247,15 +241,6 @@ export function resolveParkPinColor(item: ExploreParkItem, colorBy: MapColorMode
   if (colorBy === 'duration') {
     return DURATION_COLOR_SPECS[item.visitTier];
   }
-  if (colorBy === 'pass') {
-    if (item.passPrivileges.hasPassAdmission && item.passPrivileges.includesFastLane) {
-      return PASS_SPECS.fastLane;
-    }
-    if (item.passPrivileges.hasPassAdmission) {
-      return PASS_SPECS.admission;
-    }
-    return PASS_SPECS.none;
-  }
   if (colorBy === 'visited') {
     if (item.operatingCoasterCount > 0 && item.completionPct >= 100) {
       return VISITED_SPECS.complete;
@@ -281,9 +266,7 @@ export function buildMapLegend(items: ExploreParkItem[], colorBy: MapColorMode):
           DURATION_COLOR_SPECS.full_day,
           DURATION_COLOR_SPECS.multi_day,
         ]
-      : colorBy === 'pass'
-        ? [PASS_SPECS.fastLane, PASS_SPECS.admission, PASS_SPECS.none]
-        : [VISITED_SPECS.complete, VISITED_SPECS.visited, VISITED_SPECS.unvisited];
+      : [VISITED_SPECS.complete, VISITED_SPECS.visited, VISITED_SPECS.unvisited];
 
   const counts = new Map<string, number>();
   for (const item of items) {

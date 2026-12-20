@@ -114,21 +114,8 @@ export interface HomeBase {
   coordinates: Coordinates;
 }
 
-export interface SeasonPass {
-  chain: string;
-  pass_tier: string;
-  valid_year: number;
-  includes_parking: boolean;
-  includes_all_park_dining: boolean;
-  dining_excluded_park_ids: string[];
-  includes_all_park_fastlane: boolean;
-  fastlane_excluded_park_ids: string[];
-  holders: string[];
-}
-
 export type TouringStyle = 'credit_run' | 'balanced' | 'completionist';
 export type PartyPace = 'agile_adults' | 'relaxed_cruisers' | 'stroller_family';
-export type FastpassStrategy = 'standby' | 'express';
 export type CrowdLevel = 'weekday_offpeak' | 'typical_weekend' | 'peak_saturday';
 export type CreditScope = 'all_operating' | 'unridden_only';
 
@@ -155,7 +142,6 @@ export interface Household {
   gemini_api_key: string;
   members: HouseholdMember[];
   home_base: HomeBase;
-  active_season_passes: SeasonPass[];
   preferences: HouseholdPreferences;
   credits: HouseholdCreditsMap;
 }
@@ -205,7 +191,6 @@ export interface PartyComposition {
 export interface PaceSettings {
   touring_style: TouringStyle;
   party_pace: PartyPace;
-  fastpass_strategy: FastpassStrategy;
 }
 
 export interface PackingChecklistItem {
@@ -227,7 +212,7 @@ export interface Trip {
 }
 
 export type AppRoute = 'explore' | 'trips' | 'log' | 'ai' | 'settings';
-export type MapColorMode = 'chain' | 'duration' | 'pass' | 'visited';
+export type MapColorMode = 'chain' | 'duration' | 'visited';
 export type VisitLengthFilter = 'half_day' | 'single_day' | 'full_day' | 'multi_day';
 
 export interface UrlState {
@@ -269,7 +254,6 @@ export interface HouseholdSettingsPatch {
   gemini_api_key?: string;
   members?: HouseholdMember[];
   home_base?: HomeBase;
-  active_season_passes?: SeasonPass[];
   preferences?: Partial<HouseholdPreferences>;
 }
 

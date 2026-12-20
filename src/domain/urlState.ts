@@ -11,7 +11,6 @@ const VALID_ROUTES: ReadonlySet<string> = new Set<AppRoute>([
 const VALID_COLOR_MODES: ReadonlySet<string> = new Set<MapColorMode>([
   'chain',
   'duration',
-  'pass',
   'visited',
 ]);
 

@@ -22,7 +22,6 @@ import ParkLogisticsCard from './ParkLogisticsCard';
 interface ParkIntelSectionProps {
   item: ExploreParkItem;
   household: Household;
-  neverAgainIds: Set<string>;
 }
 
 const SHADE_BADGE_CLASSES: Record<ShadeRating, string> = {
@@ -36,7 +35,6 @@ const SHADE_BADGE_CLASSES: Record<ShadeRating, string> = {
 export default function ParkIntelSection({
   item,
   household,
-  neverAgainIds,
 }: ParkIntelSectionProps) {
   const { park, worldClassCount } = item;
   const [isOpen, setIsOpen] = useState(false);
@@ -48,8 +46,8 @@ export default function ParkIntelSection({
   )}`;
   const headerMeta =
     park.seasonal_events.length > 0
-      ? `Drive · Pass · ${park.seasonal_events.length} event${park.seasonal_events.length > 1 ? 's' : ''}`
-      : 'Drive · Pass · Tips';
+      ? `Drive · Logistics · ${park.seasonal_events.length} event${park.seasonal_events.length > 1 ? 's' : ''}`
+      : 'Drive · Logistics · Tips';
 
   return (
     <section
@@ -76,7 +74,7 @@ export default function ParkIntelSection({
 
       {isOpen && (
         <div className="px-2.5 pb-2.5 pt-1.5 border-t border-slate-800/80 space-y-2">
-          <ParkLogisticsCard item={item} household={household} neverAgainIds={neverAgainIds} />
+          <ParkLogisticsCard item={item} household={household} />
 
           {park.beyond_coasters.length > 0 && (
             <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-2.5 space-y-1.5 text-xs">

@@ -7,7 +7,6 @@ import {
   resolveParkIntel,
   type SisterParkItem,
 } from '../../domain/parkStrategy';
-import { getHouseholdNeverAgainIds } from '../../domain/pacingMath';
 import type { Household, MapColorMode, SimpleVisitDuration } from '../../domain/types';
 import type { MobileExploreMode } from '../../state/ui/uiStore';
 import CoasterRosterSection from './CoasterRosterSection';
@@ -54,7 +53,6 @@ export default function ParkStrategySheet({
 }: ParkStrategySheetProps) {
   const headerDotColor = resolveParkPinColor(item, colorBy);
   const headerMonogram = getParkChainMonogram(item.park.chain);
-  const neverAgainIds = useMemo(() => getHouseholdNeverAgainIds(household), [household]);
   const intel = useMemo(() => resolveParkIntel(item.park), [item.park]);
   const simpleDuration = formatSimpleVisitDays(item.baseline.durationHours);
   const isMobileFullSheet = mobileExploreMode === 'list';
@@ -194,7 +192,6 @@ export default function ParkStrategySheet({
           key={`intel-${item.park.id}`}
           item={item}
           household={household}
-          neverAgainIds={neverAgainIds}
         />
 
         <SisterParksSection

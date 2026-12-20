@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import initialCatalog from '../../src/data/initialCatalog.json';
+import { calculateParkBaselineHours } from '../../src/domain/pacingMath';
 import { DEFAULT_HOUSEHOLD, ParkSchema } from '../../src/domain/schemas';
 import { auditTrip } from '../../src/domain/tripAudit';
 import type { Park, Trip } from '../../src/domain/types';
@@ -100,7 +101,7 @@ describe('domain/tripAudit', () => {
     expect(types.has('BLACKLISTED_BRAND_DETECTED')).toBe(true);
   });
 
-  it('checks 3-park transit pairs beyond the first two and honors Fast Lane passes and never_again', () => {
+  it('checks 3-park transit pairs beyond the first two and honors never_again', () => {
     const strickersGrove = PARKS.find((p) => p.slug === 'strickers-grove');
     expect(KINGS_ISLAND).toBeDefined();
     expect(strickersGrove).toBeDefined();
@@ -143,8 +144,10 @@ describe('domain/tripAudit', () => {
 
     const result = auditTrip(threeParkTrip, householdWithSkip, PARKS_BY_ID);
     expect(result.warnings.some((w) => w.type === 'DOUBLE_HEADER_TRANSIT_EXCEEDED')).toBe(true);
+    const fullStandbyHours = calculateParkBaselineHours(KINGS_ISLAND).durationHours;
     const kiMetric = result.dayMetrics[0]?.parkClassifications[0];
-    expect(kiMetric?.durationHours).toBeLessThan(7);
+    expect(kiMetric?.durationHours).toBeGreaterThan(0);
+    expect(kiMetric?.durationHours).toBeLessThan(fullStandbyHours);
 
     const overloadedThreePark: Trip = {
       ...threeParkTrip,

@@ -3,7 +3,6 @@ import type { TripAuditResult, TripAuditWarning, TripDayMetric } from './mathTyp
 import {
   calculateParkBaselineHours,
   classifyVisitDuration,
-  evaluatePassPrivilegesForPark,
   getHouseholdNeverAgainIds,
 } from './pacingMath';
 import type { Household, Park, Trip } from './types';
@@ -56,15 +55,9 @@ export function auditTrip(
       const catalogPark = parksById[parkStop.park_id];
       let parkHours = parkStop.calculated_duration_hours;
       if (typeof parkHours !== 'number' && catalogPark) {
-        const hasFastLanePass = evaluatePassPrivilegesForPark(
-          catalogPark,
-          household.active_season_passes
-        ).includesFastLane;
         parkHours = calculateParkBaselineHours(catalogPark, {
           touringStyle: tripDoc.pace_settings?.touring_style ?? prefs.default_pacing_style,
           partyPace: tripDoc.pace_settings?.party_pace ?? prefs.party_transit_pace,
-          fastpassStrategy:
-            tripDoc.pace_settings?.fastpass_strategy ?? (hasFastLanePass ? 'express' : 'standby'),
           partyComposition: tripDoc.party_composition ?? null,
           neverAgainCoasterIds,
         }).durationHours;

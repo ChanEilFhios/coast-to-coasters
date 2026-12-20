@@ -2,20 +2,17 @@ import type {
   CreditStats,
   ParkBaselineResult,
   ParkCompletionStats,
-  PassPrivileges,
   UnriddenYield,
   VisitClassification,
 } from './mathTypes';
 import type {
   CrowdLevel,
   CreditScope,
-  FastpassStrategy,
   Household,
   HouseholdCreditsMap,
   Park,
   PartyComposition,
   PartyPace,
-  SeasonPass,
   TouringStyle,
   TypicalWaitTier,
 } from './types';
@@ -38,11 +35,6 @@ const PACE_MULTIPLIERS: Record<PartyPace, number> = {
   stroller_family: 1.3,
 };
 
-const FASTPASS_MULTIPLIERS: Record<FastpassStrategy, number> = {
-  express: 0.55,
-  standby: 1.0,
-};
-
 const CROWD_MULTIPLIERS: Record<CrowdLevel, number> = {
   weekday_offpeak: 0.8,
   typical_weekend: 1.0,
@@ -52,7 +44,6 @@ const CROWD_MULTIPLIERS: Record<CrowdLevel, number> = {
 export interface BaselineCalculationOptions {
   touringStyle?: TouringStyle;
   partyPace?: PartyPace;
-  fastpassStrategy?: FastpassStrategy;
   crowdLevel?: CrowdLevel;
   creditScope?: CreditScope;
   partyComposition?: PartyComposition | null;
@@ -66,11 +57,6 @@ export function classifyVisitDuration(durationHours: number): VisitClassificatio
   if (durationHours <= 12.0) return 'Full-Throttle Day (9–12h)';
   return 'Mandatory Multi-Day Anchor (12h+)';
 }
-
-const EMPTY_PASS_PRIVILEGES: PassPrivileges = {
-  hasPassAdmission: false, includesParking: false, includesDining: false,
-  includesFastLane: false, diningExcluded: false, fastLaneExcluded: false,
-};
 
 export function countOperatingCoasters(park: Park): number {
   return park.coasters.reduce((n, c) => (c.status === 'operating' ? n + 1 : n), 0);
@@ -92,48 +78,13 @@ export function getHouseholdNeverAgainIds(household: Household): Set<string> {
   return ids;
 }
 
-export function evaluatePassPrivilegesForPark(
-  park: Park | null | undefined,
-  activeSeasonPasses: SeasonPass[] = []
-): PassPrivileges {
-  if (!park) return EMPTY_PASS_PRIVILEGES;
-  const parkChain = park.chain.trim().toLowerCase();
-  let best: PassPrivileges | null = null;
-  let bestScore = -1;
-
-  for (const pass of activeSeasonPasses) {
-    if (pass.chain.trim().toLowerCase() !== parkChain) continue;
-    const diningExcluded = pass.dining_excluded_park_ids.includes(park.id);
-    const fastLaneExcluded = pass.fastlane_excluded_park_ids.includes(park.id);
-    const priv: PassPrivileges = {
-      hasPassAdmission: true,
-      passTier: pass.pass_tier,
-      includesParking: pass.includes_parking,
-      includesDining: pass.includes_all_park_dining && !diningExcluded,
-      includesFastLane: pass.includes_all_park_fastlane && !fastLaneExcluded,
-      diningExcluded,
-      fastLaneExcluded,
-    };
-    const score =
-      (priv.includesFastLane ? 4 : 0) +
-      (priv.includesDining ? 2 : 0) +
-      (priv.includesParking ? 1 : 0) +
-      pass.valid_year / 10000;
-    if (score > bestScore) {
-      best = priv;
-      bestScore = score;
-    }
-  }
-  return best ?? EMPTY_PASS_PRIVILEGES;
-}
-
 export function calculateParkBaselineHours(
   park: Park,
   options: BaselineCalculationOptions = {}
 ): ParkBaselineResult {
   const {
     touringStyle = 'balanced', partyPace = 'agile_adults',
-    fastpassStrategy = 'standby', crowdLevel = 'typical_weekend', creditScope = 'all_operating',
+    crowdLevel = 'typical_weekend', creditScope = 'all_operating',
     partyComposition = null, neverAgainCoasterIds = new Set<string>(), riddenCoasterIds = new Set<string>(),
   } = options;
 
@@ -171,7 +122,6 @@ export function calculateParkBaselineHours(
     (rawRideMinutes + 90) *
       STYLE_MULTIPLIERS[touringStyle] *
       PACE_MULTIPLIERS[partyPace] *
-      FASTPASS_MULTIPLIERS[fastpassStrategy] *
       CROWD_MULTIPLIERS[crowdLevel]
   );
   const durationHours = Number((totalMinutes / 60).toFixed(1));

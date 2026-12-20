@@ -5,7 +5,6 @@ import {
   calculateUnriddenYield,
   classifyVisitDuration,
   computeCreditStats,
-  evaluatePassPrivilegesForPark,
   getHouseholdNeverAgainIds,
 } from '../../src/domain/pacingMath';
 import { DEFAULT_HOUSEHOLD, ParkSchema } from '../../src/domain/schemas';
@@ -24,21 +23,24 @@ describe('domain/pacingMath', () => {
     expect(classifyVisitDuration(12.5)).toBe('Mandatory Multi-Day Anchor (12h+)');
   });
 
-  it('computes Time-to-Conquer with Fast Lane, never_again exclusion, and rider swap', () => {
+  it('computes Time-to-Conquer with touring style, never_again exclusion, and rider swap', () => {
     expect(KINGS_ISLAND).toBeDefined();
     if (!KINGS_ISLAND) return;
 
+    const creditRun = calculateParkBaselineHours(KINGS_ISLAND, {
+      touringStyle: 'credit_run',
+      partyPace: 'agile_adults',
+    });
     const standby = calculateParkBaselineHours(KINGS_ISLAND, {
       touringStyle: 'balanced',
       partyPace: 'agile_adults',
-      fastpassStrategy: 'standby',
     });
-    const express = calculateParkBaselineHours(KINGS_ISLAND, {
-      touringStyle: 'balanced',
+    const completionist = calculateParkBaselineHours(KINGS_ISLAND, {
+      touringStyle: 'completionist',
       partyPace: 'agile_adults',
-      fastpassStrategy: 'express',
     });
-    expect(express.durationMinutes).toBeLessThan(standby.durationMinutes);
+    expect(creditRun.durationMinutes).toBeLessThan(standby.durationMinutes);
+    expect(standby.durationMinutes).toBeLessThan(completionist.durationMinutes);
 
     const beastId = KINGS_ISLAND.coasters[0]?.id ?? '';
     const excluded = calculateParkBaselineHours(KINGS_ISLAND, {
@@ -56,42 +58,6 @@ describe('domain/pacingMath', () => {
     });
     expect(familySwap.riderSwapCoasterCount).toBeGreaterThan(0);
     expect(familySwap.durationMinutes).toBeGreaterThan(standby.durationMinutes);
-  });
-
-  it('evaluates active pass privileges and per-park exclusions', () => {
-    expect(KINGS_ISLAND).toBeDefined();
-    if (!KINGS_ISLAND) return;
-
-    const covered = evaluatePassPrivilegesForPark(
-      KINGS_ISLAND,
-      DEFAULT_HOUSEHOLD.active_season_passes
-    );
-    expect(covered.hasPassAdmission).toBe(true);
-    expect(covered.includesDining).toBe(true);
-    expect(covered.includesFastLane).toBe(true);
-
-    const basePass = DEFAULT_HOUSEHOLD.active_season_passes[0];
-    expect(basePass).toBeDefined();
-    if (!basePass) return;
-
-    const excluded = evaluatePassPrivilegesForPark(KINGS_ISLAND, [
-      { ...basePass, dining_excluded_park_ids: [KINGS_ISLAND.id] },
-    ]);
-    expect(excluded.diningExcluded).toBe(true);
-    expect(excluded.includesDining).toBe(false);
-
-    const paddedMultiPass = evaluatePassPrivilegesForPark(KINGS_ISLAND, [
-      {
-        ...basePass,
-        chain: '  six flags ',
-        valid_year: 2025,
-        includes_all_park_fastlane: false,
-        includes_all_park_dining: false,
-      },
-      { ...basePass, chain: 'Six Flags', valid_year: 2026 },
-    ]);
-    expect(paddedMultiPass.includesFastLane).toBe(true);
-    expect(paddedMultiPass.includesDining).toBe(true);
   });
 
   it('tracks unridden yield and household credit stats accurately', () => {

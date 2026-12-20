@@ -1,10 +1,9 @@
 import { estimateRoadDrive } from './geoMath';
-import type { ParkBaselineResult, PassPrivileges, RoadDriveEstimate } from './mathTypes';
+import type { ParkBaselineResult, RoadDriveEstimate } from './mathTypes';
 import {
   calculateParkBaselineHours,
   countOperatingCoasters,
   countWorldClassCoasters,
-  evaluatePassPrivilegesForPark,
   getHouseholdNeverAgainIds,
 } from './pacingMath';
 import type { Coaster, Household, Park, VisitLengthFilter } from './types';
@@ -24,7 +23,6 @@ export interface MatchedCoasterHit {
 export interface ExploreParkItem {
   park: Park;
   drive: RoadDriveEstimate;
-  passPrivileges: PassPrivileges;
   baseline: ParkBaselineResult;
   visitTier: VisitLengthFilter;
   operatingCoasterCount: number;
@@ -49,11 +47,9 @@ export function buildExploreParkItems(parks: Park[], household: Household): Expl
   return parks
     .map((park): ExploreParkItem => {
       const drive = estimateRoadDrive(household.home_base.coordinates, park.coordinates);
-      const passPrivileges = evaluatePassPrivilegesForPark(park, household.active_season_passes);
       const baseline = calculateParkBaselineHours(park, {
         touringStyle: household.preferences.default_pacing_style,
         partyPace: household.preferences.party_transit_pace,
-        fastpassStrategy: passPrivileges.includesFastLane ? 'express' : 'standby',
         neverAgainCoasterIds,
       });
 
@@ -77,7 +73,6 @@ export function buildExploreParkItems(parks: Park[], household: Household): Expl
       return {
         park,
         drive,
-        passPrivileges,
         baseline,
         visitTier: getVisitLengthTier(baseline.durationHours),
         operatingCoasterCount: operatingCount,

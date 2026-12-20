@@ -1,4 +1,4 @@
-import { MapPin, Star, Ticket } from 'lucide-react';
+import { MapPin, Star } from 'lucide-react';
 import type { ExploreParkItem } from '../../domain/exploreFilters';
 import { resolveParkPinColor } from '../../domain/parkColors';
 import { formatSimpleVisitDays } from '../../domain/parkStrategy';
@@ -111,12 +111,6 @@ export default function ExploreParkList({
                   >
                     {simpleDuration}
                   </span>
-                  {item.passPrivileges.hasPassAdmission && (
-                    <span className="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-[10px] font-semibold text-amber-300">
-                      <Ticket className="w-3 h-3 shrink-0" />
-                      Pass
-                    </span>
-                  )}
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
                   <span className="tabular-nums">{item.operatingCoasterCount} coasters</span>

@@ -133,7 +133,6 @@ export default function ExploreFilterBar({
         >
           <option value="chain">Color: Chain</option>
           <option value="duration">Color: Visit Length</option>
-          <option value="pass">Color: Pass Covered</option>
           <option value="visited">Color: Visited</option>
         </select>
 

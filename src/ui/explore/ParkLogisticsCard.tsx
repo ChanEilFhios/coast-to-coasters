@@ -1,14 +1,12 @@
-import { Calendar, ExternalLink, Ticket } from 'lucide-react';
+import { Calendar, ExternalLink } from 'lucide-react';
 import { useMemo } from 'react';
 import type { ExploreParkItem } from '../../domain/exploreFilters';
-import type { PassPrivileges } from '../../domain/mathTypes';
-import { calculateParkBaselineHours, countOperatingCoasters } from '../../domain/pacingMath';
+import { countOperatingCoasters } from '../../domain/pacingMath';
 import type { Household, LooseArticlePolicy, PartyPace, TouringStyle } from '../../domain/types';
 
 interface ParkLogisticsCardProps {
   item: ExploreParkItem;
   household: Household;
-  neverAgainIds: Set<string>;
 }
 
 const LOOSE_ARTICLE_LABELS: Record<LooseArticlePolicy, string> = {
@@ -30,41 +28,15 @@ const PACE_LABELS: Record<PartyPace, string> = {
   stroller_family: 'Family',
 };
 
-function formatPassPerksLine(priv: PassPrivileges): string {
-  const parts: string[] = [];
-  if (priv.includesFastLane) parts.push('Fast Lane');
-  else if (priv.fastLaneExcluded) parts.push('No Fast Lane');
-  if (priv.includesDining) parts.push('Dining');
-  else if (priv.diningExcluded) parts.push('No Dining');
-  if (priv.includesParking) parts.push('Parking');
-  return parts.length > 0 ? parts.join(' · ') : 'Admission only';
-}
-
 export default function ParkLogisticsCard({
   item,
   household,
-  neverAgainIds,
 }: ParkLogisticsCardProps) {
-  const { park, passPrivileges, drive, baseline } = item;
+  const { park, drive, baseline } = item;
   const { operating_calendar: calendar } = park;
   const touringStyle = household.preferences.default_pacing_style;
   const partyPace = household.preferences.party_transit_pace;
   const operatingCount = useMemo(() => countOperatingCoasters(park), [park]);
-
-  const altBaseline = useMemo(
-    () =>
-      calculateParkBaselineHours(park, {
-        touringStyle,
-        partyPace,
-        fastpassStrategy: passPrivileges.includesFastLane ? 'standby' : 'express',
-        neverAgainCoasterIds: neverAgainIds,
-      }),
-    [park, touringStyle, partyPace, passPrivileges.includesFastLane, neverAgainIds]
-  );
-
-  const altEstimateLabel = passPrivileges.includesFastLane
-    ? `${altBaseline.durationHours}h standby`
-    : `${altBaseline.durationHours}h w/ Fast Lane`;
 
   return (
     <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-2.5 space-y-2 text-xs">
@@ -95,25 +67,14 @@ export default function ParkLogisticsCard({
         </div>
 
         <div>
-          <dt className="text-slate-400">Pass & Perks</dt>
-          {passPrivileges.hasPassAdmission ? (
-            <dd className="text-amber-200 font-medium inline-flex items-center gap-1 flex-wrap">
-              <Ticket className="w-3 h-3 shrink-0 text-amber-300" aria-hidden="true" />
-              <span>Covered ({formatPassPerksLine(passPrivileges)})</span>
-            </dd>
-          ) : (
-            <dd className="text-slate-300 font-medium">Separate Ticket</dd>
-          )}
-        </div>
-
-        <div className="col-span-2">
-          <dt className="text-slate-400">Visit Estimate Detail</dt>
-          <dd className="text-slate-200 tabular-nums">
-            <span className="font-semibold text-sky-300">{baseline.durationHours} hrs</span>
-            <span className="text-slate-400">
+          <dt className="text-slate-400">
+            Est. Visit ({STYLE_LABELS[touringStyle]} / {PACE_LABELS[partyPace]})
+          </dt>
+          <dd className="text-slate-200 font-semibold tabular-nums">
+            <span className="text-sky-300">{baseline.durationHours} hrs</span>
+            <span className="text-slate-400 font-normal">
               {' '}
-              ({altEstimateLabel}) · {baseline.activeCoasterCount} of {operatingCount} operating ·{' '}
-              {STYLE_LABELS[touringStyle]} / {PACE_LABELS[partyPace]}
+              · {baseline.activeCoasterCount}/{operatingCount} operating
             </span>
           </dd>
         </div>
