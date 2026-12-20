@@ -1,7 +1,8 @@
-import { Clock, MapPin, Star, Ticket } from 'lucide-react';
+import { MapPin, Star, Ticket } from 'lucide-react';
 import type { ExploreParkItem } from '../../domain/exploreFilters';
 import { resolveParkPinColor } from '../../domain/parkColors';
-import type { MapColorMode } from '../../domain/types';
+import { formatSimpleVisitDays } from '../../domain/parkStrategy';
+import type { MapColorMode, SimpleVisitDuration } from '../../domain/types';
 
 interface ExploreParkListProps {
   items: ExploreParkItem[];
@@ -10,6 +11,13 @@ interface ExploreParkListProps {
   onSelectPark: (slug: string) => void;
   onResetFilters: () => void;
 }
+
+const DURATION_BADGE_CLASSES: Record<SimpleVisitDuration, string> = {
+  '1/2 Day': 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300',
+  'Full Day': 'bg-sky-500/15 border-sky-500/40 text-sky-300',
+  '2 Days': 'bg-amber-500/15 border-amber-500/40 text-amber-300',
+  '3 Days': 'bg-rose-500/15 border-rose-500/40 text-rose-300',
+};
 
 export default function ExploreParkList({
   items,
@@ -49,19 +57,20 @@ export default function ExploreParkList({
         {items.map((item) => {
           const pinColor = resolveParkPinColor(item, colorBy);
           const isSelected = item.park.slug === selectedParkSlug;
+          const simpleDuration = formatSimpleVisitDays(item.baseline.durationHours);
 
           return (
             <button
               key={item.park.id}
               type="button"
               onClick={() => onSelectPark(item.park.slug)}
-              className={`w-full text-left rounded-xl border p-3 transition-colors cursor-pointer space-y-1.5 ${
+              className={`w-full text-left rounded-xl border p-3 transition-colors cursor-pointer space-y-2 ${
                 isSelected
                   ? 'bg-blue-950/50 border-blue-500/60'
                   : 'bg-slate-950/60 hover:bg-slate-800/70 border-slate-800'
               }`}
             >
-              <div className="flex items-start justify-between gap-2 min-w-0">
+              <div className="flex items-center justify-between gap-2 min-w-0">
                 <div className="flex items-center gap-2 min-w-0">
                   <span
                     className="w-2.5 h-2.5 rounded-full shrink-0"
@@ -70,44 +79,53 @@ export default function ExploreParkList({
                       border: `1px solid ${pinColor.stroke}`,
                     }}
                   />
-                  <span className="text-sm font-bold text-white truncate">{item.park.name}</span>
-                </div>
-                {item.passPrivileges.hasPassAdmission && (
-                  <span className="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-[10px] font-semibold text-amber-300">
-                    <Ticket className="w-3 h-3 shrink-0" />
-                    Pass
+                  <span className="text-sm font-bold text-white truncate">
+                    {item.park.name}{' '}
+                    <span className="font-normal text-slate-400">({item.park.chain})</span>
                   </span>
-                )}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
-                <span className="inline-flex items-center gap-1">
-                  <MapPin className="w-3 h-3 text-slate-500 shrink-0" />
-                  {item.park.city}, {item.park.state}
-                </span>
+                </div>
                 {typeof item.park.consensus_rating === 'number' && (
-                  <span className="inline-flex items-center gap-0.5 text-slate-200 font-semibold tabular-nums">
+                  <span className="shrink-0 inline-flex items-center gap-0.5 text-xs text-slate-200 font-semibold tabular-nums">
                     <Star className="w-3 h-3 text-amber-400 shrink-0" aria-hidden="true" />
                     <span>{item.park.consensus_rating.toFixed(1)}</span>
                   </span>
                 )}
-                <span className="text-amber-300 font-medium">
+              </div>
+
+              <div className="flex items-center justify-between gap-2 text-xs text-slate-400 min-w-0">
+                <span className="inline-flex items-center gap-1 min-w-0 truncate">
+                  <MapPin className="w-3 h-3 text-slate-500 shrink-0" />
+                  <span className="truncate">
+                    {item.park.city}, {item.park.state}
+                  </span>
+                </span>
+                <span className="text-amber-300 font-medium tabular-nums shrink-0">
                   {item.drive.formattedDriveTime} · {item.drive.roadMiles} mi
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-300">
-                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-800/90 text-slate-300">
-                  <Clock className="w-3 h-3 text-sky-400 shrink-0" />
-                  {item.baseline.durationHours}h est.
-                </span>
-                <span>{item.operatingCoasterCount} coasters</span>
-                {item.worldClassCount > 0 && (
-                  <span className="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-[10px] font-semibold text-amber-300">
-                    {item.worldClassCount} World-Class
+              <div className="flex items-center justify-between gap-2 text-[11px] text-slate-300 min-w-0">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span
+                    className={`shrink-0 inline-flex items-center px-1.5 py-0.5 rounded border text-[10px] font-semibold ${DURATION_BADGE_CLASSES[simpleDuration]}`}
+                  >
+                    {simpleDuration}
                   </span>
-                )}
-                <span className="text-slate-500">· {item.park.chain}</span>
+                  {item.passPrivileges.hasPassAdmission && (
+                    <span className="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-[10px] font-semibold text-amber-300">
+                      <Ticket className="w-3 h-3 shrink-0" />
+                      Pass
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="tabular-nums">{item.operatingCoasterCount} coasters</span>
+                  {item.worldClassCount > 0 && (
+                    <span className="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-[10px] font-semibold text-amber-300 tabular-nums">
+                      {item.worldClassCount} World-Class
+                    </span>
+                  )}
+                </div>
               </div>
 
               {item.matchedCoasters.length > 0 && (
