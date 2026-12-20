@@ -8,7 +8,7 @@ const rootDir = path.resolve(__dirname, '..');
 
 const STATE_TIMEZONES = {
   OH: 'America/New_York',
-  KY: 'America/New_York',
+  KY: 'America/New_York', // Holiday World & Beech Bend are Central, handled in park overrides
   IN: 'America/Indiana/Indianapolis',
   PA: 'America/New_York',
   MI: 'America/Detroit',
@@ -35,6 +35,27 @@ const STATE_TIMEZONES = {
   ON: 'America/Toronto',
 };
 
+// Specific timezone overrides for parks in split-timezone states (e.g., Spencer County IN, Warren County KY)
+const PARK_TIMEZONE_OVERRIDES = {
+  prk_01hk000007: 'America/Chicago', // Holiday World (Santa Claus, IN - Central Time)
+  prk_01hk000005: 'America/Chicago', // Beech Bend (Bowling Green, KY - Central Time)
+  prk_01hk000006: 'America/New_York', // Indiana Beach (Monticello, IN - Eastern Time)
+};
+
+const PARK_FORMER_NAMES = {
+  prk_01hk000001: ["Paramount's Kings Island", 'Kings Island & Miami Valley'],
+  prk_01hk000013: ["Paramount's Kings Dominion"],
+  prk_01hk000014: ["Paramount's Carowinds"],
+  prk_01hk000015: ["Paramount's Canada's Wonderland"],
+  prk_01hk000004: ['Six Flags Kentucky Kingdom'],
+  prk_01hk000024: ['Busch Gardens Williamsburg', 'Busch Gardens Europe', 'Busch Gardens: The Old Country'],
+  prk_01hk000037: ['Busch Gardens Tampa', 'Busch Gardens Africa'],
+  prk_01hk000028: ['Six Flags Great Adventure'],
+  prk_01hk000029: ['Riverside Park'],
+  prk_01hk000031: ['Six Flags Darien Lake', 'Darien Lake'],
+  prk_01hk000022: ['Lakemont Park'],
+};
+
 const COASTER_FORMER_NAMES = {
   'Top Thrill 2': ['Top Thrill Dragster (2003-2021)'],
   Rougarou: ['Mantis (1996-2014)'],
@@ -45,57 +66,56 @@ const COASTER_FORMER_NAMES = {
   'The Bat': ['Top Gun (1993-2007)', 'Flight Deck (2008-2013)'],
   'Backlot Stunt Coaster': ['Italian Job: Stunt Track (2005-2007)'],
   'Queen City Stunt Coaster': ['Backlot Stunt Coaster (2008-2024)', 'Italian Job: Stunt Track (2005-2007)'],
-  "Snoopy's Soap Box Racers": [],
+  'Woodstock Express': ['Beastie (1979-2005)', 'Fairly OddCoaster (2006-2009)'],
+  'Snoopy\'s Soap Box Racers': [],
   Dominator: ['Batman: Knight Flight (Geauga Lake, 2000-2007)'],
   Firebird: ['Iron Wolf (Six Flags Great America, 1990-2011)', 'Apocalypse (2012-2018)'],
   Medusa: ['Bizarro (2009-2021)'],
   'Superman: The Ride': ['Bizarro (2009-2015)', 'Superman: Ride of Steel (2000-2008)'],
-  Goliath: ['Deja Vu (Six Flags Magic Mountain, 2001-2011)'],
-  ThunderHawk: ['Serial Thriller (Geauga Lake, 1998-2007)'],
+  'Goliath': ['Deja Vu (Six Flags Magic Mountain, 2001-2011)'],
+  'ThunderHawk': ['Serial Thriller (Geauga Lake, 1998-2007)'],
   'Steel Vengeance': ['Mean Streak (1991-2016)'],
   'Twisted Timbers': ['Hurler (1994-2015)'],
   'Storm Chaser': ['Twisted Twins (1998-2007)'],
-  "Wildcat's Revenge": ['Wildcat (1996-2022)'],
+  'Wildcat\'s Revenge': ['Wildcat (1996-2022)'],
   'Iron Gwazi': ['Gwazi (1999-2015)'],
   'Wicked Cyclone': ['Cyclone (1983-2014)'],
   'Twisted Colossus': ['Colossus (1978-2014)'],
-  Joker: ['Roar (1999-2015)'],
+  'Joker': ['Roar (1999-2015)'],
 };
+
+const PARKS_WITHOUT_WATER_PARK = new Set([
+  'prk_01hk000002', // Stricker's Grove
+  'prk_01hk000018', // Kennywood
+  'prk_01hk000020', // Knoebels
+  'prk_01hk000022', // Lakemont Park
+  'prk_01hk000023', // Camden Park
+  'prk_01hk000039', // Fun Spot America Orlando
+  'prk_01hk000040', // Fun Spot America Kissimmee
+  'prk_01hk000041', // Fun Spot America Atlanta
+]);
 
 function normalizePrestigeTier(rawTier) {
   const tier = (rawTier || 'supporting').toLowerCase();
   if (tier === 'anchor') return 'anchor';
   if (tier === 'headliner') return 'headliner';
   if (tier === 'kiddie') return 'kiddie';
-  return 'supporting';
+  return 'supporting'; // Normalizes "gateway" and "supporting" into "supporting"
 }
 
-function buildParkMarkdown(rawPark, enrichment) {
+function buildParkMarkdown(rawPark) {
   const cache = rawPark.intelligence_cache || {};
   const lines = [
     '### Overview & Vibe',
     rawPark.notes || `${rawPark.name} in ${rawPark.city}, ${rawPark.state}.`,
-  ];
-
-  if (enrichment.rope_drop_strategy) {
-    lines.push('', '### Rope-Drop & Touring Strategy', enrichment.rope_drop_strategy);
-  }
-
-  lines.push(
     '',
     '### Shade, Topography & Heat Strategy',
-    `- **Shade Rating**: ${cache.shade_rating || enrichment.shade_rating || 'Moderate'}`,
-    `- **Topography**: ${enrichment.topography || 'Rolling Hills'}`,
+    `- **Shade Rating**: ${cache.shade_rating || 'Moderate'}`,
     `- **Visit Classification**: ${cache.visit_classification || 'Solid Single Day'}`,
     '',
     '### Curated Dining & Local Gems',
-    `- **Signature Must-Eat**: ${cache.signature_must_eat || 'Local park specialties & regional favorites'}`
-  );
-
-  if (enrichment.lodging_and_area) {
-    lines.push('', '### Lodging & Nearby Area', enrichment.lodging_and_area);
-  }
-
+    `- **Signature Must-Eat**: ${cache.signature_must_eat || 'Local park specialties & regional favorites'}`,
+  ];
   return lines.join('\n');
 }
 
@@ -120,14 +140,7 @@ function buildCoasterMarkdown(rawCoaster) {
 
 function compileCatalog() {
   const masterParksPath = path.join(rootDir, 'seed_data', 'parse_master_catalog.json');
-  const parkEnrichmentPath = path.join(rootDir, 'seed_data', 'park_enrichment.json');
-  const coasterEnrichmentPath = path.join(rootDir, 'seed_data', 'coaster_enrichment.json');
-
   const rawParks = JSON.parse(fs.readFileSync(masterParksPath, 'utf8'));
-  const parkEnrichments = JSON.parse(fs.readFileSync(parkEnrichmentPath, 'utf8'));
-  const coasterEnrichments = JSON.parse(fs.readFileSync(coasterEnrichmentPath, 'utf8'));
-
-  const slugByParkId = new Map(rawParks.map((rawPark) => [rawPark.park_id, rawPark.slug]));
 
   const rawCoasters = [];
   for (let i = 1; i <= 6; i += 1) {
@@ -139,12 +152,9 @@ function compileCatalog() {
   const coastersByParkId = new Map();
   for (const rawCoaster of rawCoasters) {
     const parkId = rawCoaster.park_id;
-    const parkSlug = slugByParkId.get(parkId) || '';
-    const extra = coasterEnrichments[`${parkSlug}::${rawCoaster.name}`] || {};
     if (!coastersByParkId.has(parkId)) {
       coastersByParkId.set(parkId, []);
     }
-
     const coasterDoc = {
       id: rawCoaster.coaster_id,
       name: rawCoaster.name,
@@ -161,12 +171,6 @@ function compileCatalog() {
       length_ft: rawCoaster.length_ft ?? 0,
       consensus_rating: rawCoaster.consensus_rating ?? 4.0,
       thrill_intensity: rawCoaster.thrill_intensity ?? 3,
-      ...(extra.manufacturer ? { manufacturer: extra.manufacturer } : {}),
-      ...(extra.opened_year ? { opened_year: extra.opened_year } : {}),
-      ...(rawCoaster.defunct_year ? { closed_year: Number(rawCoaster.defunct_year) } : {}),
-      is_indoor: Boolean(extra.is_indoor),
-      ...(extra.restraint_type ? { restraint_type: extra.restraint_type } : {}),
-      night_ride_tier: extra.night_ride_tier || 'standard',
       intelligence_markdown: buildCoasterMarkdown(rawCoaster),
     };
     coastersByParkId.get(parkId).push(coasterDoc);
@@ -174,38 +178,30 @@ function compileCatalog() {
 
   const compiledParks = rawParks.map((rawPark) => {
     const id = rawPark.park_id;
-    const slug = rawPark.slug;
-    const extra = parkEnrichments[slug] || {};
-    const timezone = extra.timezone || STATE_TIMEZONES[rawPark.state] || 'America/New_York';
+    const timezone =
+      PARK_TIMEZONE_OVERRIDES[id] ||
+      STATE_TIMEZONES[rawPark.state] ||
+      'America/New_York';
     const coasters = coastersByParkId.get(id) || [];
 
     return {
       id,
-      slug,
-      name: extra.name || rawPark.name,
-      former_names: extra.former_names || [],
+      slug: rawPark.slug,
+      name: rawPark.name,
+      former_names: PARK_FORMER_NAMES[id] || [],
       city: rawPark.city,
       state: rawPark.state,
       country: rawPark.country || 'USA',
       timezone,
       coordinates: rawPark.coordinates,
-      chain: extra.chain || rawPark.chain || 'Independent',
-      has_water_park: extra.has_water_park ?? true,
-      website_url: extra.website_url || '',
-      operating_season: extra.operating_season || '',
-      seasonal_events: extra.seasonal_events || [],
-      skip_the_line_name: extra.skip_the_line_name || 'None',
-      loose_article_policy: extra.loose_article_policy || 'mixed',
-      loose_article_note: extra.loose_article_note || '',
-      parking_note: extra.parking_note || '',
-      shade_rating: extra.shade_rating || 'Moderate',
-      topography: extra.topography || 'Rolling Hills',
+      chain: rawPark.chain || 'Independent',
+      has_water_park: !PARKS_WITHOUT_WATER_PARK.has(id),
       freshness: {
-        last_verified_at: '2026-12-20',
-        verification_source: extra.website_url || 'https://rcdb.com/',
-        status_notes: 'Enriched 2026 master seed catalog (slug-keyed overrides)',
+        last_verified_at: '2026-05-15',
+        verification_source: 'https://rcdb.com/',
+        status_notes: 'Seeded from curated 2026 master catalog',
       },
-      intelligence_markdown: buildParkMarkdown(rawPark, extra),
+      intelligence_markdown: buildParkMarkdown(rawPark),
       coasters,
     };
   });
@@ -216,22 +212,10 @@ function compileCatalog() {
   fs.writeFileSync(outPath, `${JSON.stringify(compiledParks, null, 2)}\n`, 'utf8');
 
   const totalCoasters = compiledParks.reduce((sum, p) => sum + p.coasters.length, 0);
-  const indoorCount = compiledParks.reduce(
-    (sum, p) => sum + p.coasters.filter((c) => c.is_indoor).length,
-    0
-  );
-  const legendaryCount = compiledParks.reduce(
-    (sum, p) => sum + p.coasters.filter((c) => c.night_ride_tier === 'legendary').length,
-    0
-  );
-  const chainCounts = {};
-  for (const p of compiledParks) {
-    chainCounts[p.chain] = (chainCounts[p.chain] || 0) + 1;
-  }
   console.log(
-    `Compiled ${compiledParks.length} parks, ${totalCoasters} coasters (${indoorCount} indoor, ${legendaryCount} legendary night rides)`
+    `Compiled ${compiledParks.length} parks with ${totalCoasters} embedded coasters to ${outPath}`
   );
-  console.log('Chains:', chainCounts);
 }
 
 compileCatalog();
+

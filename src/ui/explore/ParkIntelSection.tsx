@@ -1,19 +1,18 @@
 import {
   BedDouble,
-  Calendar,
   ChevronDown,
   ChevronRight,
   Compass,
-  ExternalLink,
   Info,
   Sparkles,
   Sun,
   Utensils,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { parseParkIntel } from '../../domain/parkStrategy';
-import type { LooseArticlePolicy, Park, ShadeRating } from '../../domain/types';
+import { resolveParkIntel } from '../../domain/parkStrategy';
+import type { Park, ShadeRating } from '../../domain/types';
 import MarkdownBlock from '../shared/MarkdownBlock';
+import ParkLogisticsCard from './ParkLogisticsCard';
 
 interface ParkIntelSectionProps {
   park: Park;
@@ -27,30 +26,11 @@ const SHADE_BADGE_CLASSES: Record<ShadeRating, string> = {
   Indoor: 'bg-cyan-500/15 border-cyan-500/40 text-cyan-300',
 };
 
-const LOOSE_ARTICLE_LABELS: Record<LooseArticlePolicy, string> = {
-  bins: 'Station Bins',
-  free_lockers: 'Free Lockers',
-  paid_lockers: 'Paid Lockers',
-  mixed: 'Mixed (Bins + Lockers)',
-};
-
 export default function ParkIntelSection({ park }: ParkIntelSectionProps) {
   const [isOpen, setIsOpen] = useState(false);
 
-  const intel = useMemo(
-    () => parseParkIntel(park.intelligence_markdown),
-    [park.intelligence_markdown]
-  );
-
-  const effectiveShadeTier: ShadeRating | null = park.shade_rating ?? intel.shadeRatingTier;
-  const hasLogistics = Boolean(
-    park.operating_season ||
-      park.seasonal_events.length > 0 ||
-      park.skip_the_line_name ||
-      park.loose_article_note ||
-      park.parking_note ||
-      park.website_url
-  );
+  const intel = useMemo(() => resolveParkIntel(park), [park]);
+  const effectiveShadeTier = intel.shadeRatingTier;
 
   return (
     <section
@@ -87,79 +67,13 @@ export default function ParkIntelSection({ park }: ParkIntelSectionProps) {
 
       {isOpen && (
         <div className="px-2.5 pb-2.5 pt-1.5 border-t border-slate-800/80 space-y-2">
-          {hasLogistics && (
-            <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-2.5 space-y-2 text-xs">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 font-bold text-sky-300">
-                  <Calendar className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span>Logistics & Seasonality</span>
-                </span>
-                {park.website_url && (
-                  <a
-                    href={park.website_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-300 hover:text-amber-200"
-                  >
-                    <span>Official Site</span>
-                    <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
-                  </a>
-                )}
-              </div>
-
-              <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px]">
-                {park.operating_season && (
-                  <div className="col-span-2">
-                    <dt className="text-slate-400">Operating Season</dt>
-                    <dd className="text-slate-200 font-medium">{park.operating_season}</dd>
-                  </div>
-                )}
-                {park.skip_the_line_name && (
-                  <div>
-                    <dt className="text-slate-400">Skip-the-Line</dt>
-                    <dd className="text-slate-200 font-medium">{park.skip_the_line_name}</dd>
-                  </div>
-                )}
-                <div>
-                  <dt className="text-slate-400">Topography</dt>
-                  <dd className="text-slate-200 font-medium">{park.topography}</dd>
-                </div>
-                <div className="col-span-2">
-                  <dt className="text-slate-400">
-                    Loose Articles · {LOOSE_ARTICLE_LABELS[park.loose_article_policy]}
-                  </dt>
-                  {park.loose_article_note && (
-                    <dd className="text-slate-300">{park.loose_article_note}</dd>
-                  )}
-                </div>
-                {park.parking_note && (
-                  <div className="col-span-2">
-                    <dt className="text-slate-400">Parking</dt>
-                    <dd className="text-slate-300">{park.parking_note}</dd>
-                  </div>
-                )}
-              </dl>
-
-              {park.seasonal_events.length > 0 && (
-                <div className="flex flex-wrap gap-1 pt-0.5">
-                  {park.seasonal_events.map((event) => (
-                    <span
-                      key={event}
-                      className="px-1.5 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-400/35 text-[10px] font-medium text-indigo-200"
-                    >
-                      {event}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
+          <ParkLogisticsCard park={park} />
 
           {intel.vibeMarkdown && (
             <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-2.5 space-y-1">
               <div className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300">
                 <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>Overview & Vibe</span>
+                <span>Why You Should Visit</span>
               </div>
               <MarkdownBlock content={intel.vibeMarkdown} size="sm" />
             </div>
@@ -213,6 +127,16 @@ export default function ParkIntelSection({ park }: ParkIntelSectionProps) {
                 <span>Lodging & Nearby Area</span>
               </div>
               <MarkdownBlock content={intel.lodgingMarkdown} size="sm" />
+            </div>
+          )}
+
+          {intel.otherNotesMarkdown && (
+            <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-2.5 space-y-1">
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-200">
+                <Info className="w-3.5 h-3.5 text-amber-400 shrink-0" aria-hidden="true" />
+                <span>Other Notes</span>
+              </div>
+              <MarkdownBlock content={intel.otherNotesMarkdown} size="sm" />
             </div>
           )}
 

@@ -5,6 +5,7 @@ import {
   getHouseholdRiddenByAllIds,
   parseCoasterProfile,
   parseParkIntel,
+  resolveParkIntel,
   sortParkCoasters,
 } from '../../src/domain/parkStrategy';
 import { DEFAULT_HOUSEHOLD, ParkSchema } from '../../src/domain/schemas';
@@ -14,28 +15,43 @@ const PARKS: Park[] = initialCatalog.map((raw) => ParkSchema.parse(raw));
 const KINGS_ISLAND = PARKS.find((p) => p.slug === 'kings-island');
 const CEDAR_POINT = PARKS.find((p) => p.slug === 'cedar-point');
 const HOLIDAY_WORLD = PARKS.find((p) => p.slug === 'holiday-world');
+const LAKEMONT_PARK = PARKS.find((p) => p.slug === 'lakemont-park');
 
 describe('domain/parkStrategy', () => {
-  it('parses vibe, shade tier, dining, and strips static Visit Classification across all 46 catalog parks', () => {
+  it('stores structured first-class park & coaster fields across all 46 catalog parks with no markdown blobs', () => {
     expect(PARKS).toHaveLength(46);
 
     for (const park of PARKS) {
-      const intel = parseParkIntel(park.intelligence_markdown);
-      expect(intel.vibeMarkdown.length).toBeGreaterThan(0);
-      expect(intel.ropeDropMarkdown.length).toBeGreaterThan(0);
-      expect(intel.shadeMarkdown.length).toBeGreaterThan(0);
-      expect(intel.shadeRatingTier).not.toBeNull();
-      expect(intel.diningMarkdown.length).toBeGreaterThan(0);
-      expect(intel.lodgingMarkdown.length).toBeGreaterThan(0);
-      expect(intel.shadeMarkdown).not.toMatch(/Visit Classification/i);
-      expect(intel.catalogClassification).not.toBeNull();
-
-      expect(park.operating_season.length).toBeGreaterThan(0);
+      expect(park.intelligence_markdown).toBeUndefined();
+      expect(park.why_visit.length).toBeGreaterThan(0);
+      expect(park.rope_drop_strategy.length).toBeGreaterThan(0);
+      expect(park.shade_and_heat_notes.length).toBeGreaterThan(0);
+      expect(park.dining_highlights.length).toBeGreaterThan(0);
+      expect(park.lodging_and_area.length).toBeGreaterThan(0);
+      expect(park.operating_calendar.summary.length).toBeGreaterThan(0);
+      expect(typeof park.consensus_rating).toBe('number');
       expect(park.skip_the_line_name.length).toBeGreaterThan(0);
       expect(park.parking_note.length).toBeGreaterThan(0);
       expect(park.shade_rating).toBeDefined();
       expect(park.topography).toBeDefined();
       expect(park.website_url).toMatch(/^https:\/\//);
+
+      for (const ev of park.seasonal_events) {
+        expect(ev.name.length).toBeGreaterThan(0);
+        expect(ev.when.length).toBeGreaterThan(0);
+        expect(ev.description.length).toBeGreaterThan(0);
+      }
+
+      const resolved = resolveParkIntel(park);
+      expect(resolved.vibeMarkdown).toBe(park.why_visit);
+      expect(resolved.ropeDropMarkdown).toBe(park.rope_drop_strategy);
+      expect(resolved.shadeRatingTier).toBe(park.shade_rating);
+      expect(resolved.diningMarkdown).toBe(park.dining_highlights);
+
+      for (const coaster of park.coasters) {
+        expect(coaster.intelligence_markdown).toBeUndefined();
+        expect(coaster.ride_profile.length).toBeGreaterThan(0);
+      }
     }
 
     const worldsOfFun = PARKS.find((p) => p.slug === 'worlds-of-fun');
@@ -53,17 +69,17 @@ describe('domain/parkStrategy', () => {
     expect(HOLIDAY_WORLD).toBeDefined();
     if (!KINGS_ISLAND || !CEDAR_POINT || !HOLIDAY_WORLD) return;
 
-    expect(KINGS_ISLAND.seasonal_events).toContain('WinterFest');
+    expect(KINGS_ISLAND.seasonal_events.some((e) => e.name === 'WinterFest')).toBe(true);
     expect(KINGS_ISLAND.coasters.find((c) => c.name === 'Flight of Fear')?.is_indoor).toBe(true);
-    expect(KINGS_ISLAND.coasters.find((c) => c.name === 'The Beast')?.night_ride_tier).toBe('legendary');
-    expect(parseParkIntel(KINGS_ISLAND.intelligence_markdown).shadeRatingTier).toBe('Moderate');
-    expect(parseParkIntel(CEDAR_POINT.intelligence_markdown).shadeRatingTier).toBe('Poor');
-    expect(parseParkIntel(HOLIDAY_WORLD.intelligence_markdown).diningMarkdown).toContain(
-      'Thanksgiving Feast'
+    expect(KINGS_ISLAND.coasters.find((c) => c.name === 'The Beast')?.night_ride_tier).toBe(
+      'legendary'
     );
+    expect(KINGS_ISLAND.shade_rating).toBe('Moderate');
+    expect(CEDAR_POINT.shade_rating).toBe('Poor');
+    expect(HOLIDAY_WORLD.dining_highlights).toContain('Thanksgiving Feast');
   });
 
-  it('preserves rope-drop, lodging, extra ### sections, and plain-text markdown fallbacks', () => {
+  it('keeps legacy intelligence_markdown fallback working cleanly', () => {
     const custom = parseParkIntel(
       '### Overview & Vibe\nFast lines.\n\n### Rope Drop Order\n- Hit **Orion** first.\n\n### Lodging & Nearby Area\nStay in Mason.\n\n### Rainy Day Notes\nDuck into Flight of Fear.'
     );
@@ -79,9 +95,10 @@ describe('domain/parkStrategy', () => {
     expect(plain.shadeMarkdown).toBe('');
   });
 
-  it('extracts experience-first coaster profiles including night rides and defunct status', () => {
+  it('extracts structured coaster profiles including night rides, SBNO, and defunct status', () => {
     expect(KINGS_ISLAND).toBeDefined();
-    if (!KINGS_ISLAND) return;
+    expect(LAKEMONT_PARK).toBeDefined();
+    if (!KINGS_ISLAND || !LAKEMONT_PARK) return;
 
     const theBeast = KINGS_ISLAND.coasters.find((c) => c.name === 'The Beast');
     expect(theBeast).toBeDefined();
@@ -99,9 +116,17 @@ describe('domain/parkStrategy', () => {
       const profile = parseCoasterProfile(sonOfBeast);
       expect(profile.historicalStatus).toContain('2009');
     }
+
+    const sortedLakemont = sortParkCoasters(LAKEMONT_PARK.coasters);
+    expect(sortedLakemont.operating).toHaveLength(0);
+    expect(sortedLakemont.defunct).toHaveLength(0);
+    expect(sortedLakemont.temporarilyClosed.map((c) => c.name).sort()).toEqual([
+      'Leap-The-Dips',
+      'Skyliner',
+    ]);
   });
 
-  it('sorts operating vs inactive coasters with matched coasters first, then prestige and rating', () => {
+  it('sorts operating, temporarilyClosed, and defunct coasters with matched coasters first', () => {
     expect(KINGS_ISLAND).toBeDefined();
     if (!KINGS_ISLAND) return;
 
@@ -109,14 +134,15 @@ describe('domain/parkStrategy', () => {
     expect(racer).toBeDefined();
     if (!racer) return;
 
-    const { operating, inactive } = sortParkCoasters(
+    const { operating, temporarilyClosed, defunct } = sortParkCoasters(
       KINGS_ISLAND.coasters,
       new Set([racer.id])
     );
     expect(operating[0]?.id).toBe(racer.id);
     expect(operating.every((c) => c.status === 'operating')).toBe(true);
-    expect(inactive.every((c) => c.status !== 'operating')).toBe(true);
-    expect(inactive.length).toBeGreaterThan(0);
+    expect(temporarilyClosed).toHaveLength(0);
+    expect(defunct.every((c) => c.status === 'defunct')).toBe(true);
+    expect(defunct.length).toBeGreaterThan(0);
 
     const unpinned = sortParkCoasters(KINGS_ISLAND.coasters);
     expect(unpinned.operating[0]?.prestige_tier).toBe('anchor');

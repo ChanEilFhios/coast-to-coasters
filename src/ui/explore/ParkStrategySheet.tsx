@@ -1,4 +1,4 @@
-import { ArrowLeft, Droplets, FilterX, Map as MapIcon, Maximize2 } from 'lucide-react';
+import { ArrowLeft, Droplets, FilterX, Map as MapIcon, Maximize2, Star } from 'lucide-react';
 import { useMemo } from 'react';
 import type { ExploreParkItem } from '../../domain/exploreFilters';
 import { getParkChainMonogram, resolveParkPinColor } from '../../domain/parkColors';
@@ -96,6 +96,12 @@ export default function ParkStrategySheet({
               <span>
                 {item.park.chain} · {item.park.city}, {item.park.state}
               </span>
+              {typeof item.park.consensus_rating === 'number' && (
+                <span className="inline-flex items-center gap-0.5 text-slate-200 font-semibold tabular-nums">
+                  <Star className="w-3 h-3 text-amber-400 shrink-0" aria-hidden="true" />
+                  <span>{item.park.consensus_rating.toFixed(1)}</span>
+                </span>
+              )}
               {item.park.has_water_park && (
                 <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30 text-[10px] font-medium text-cyan-300">
                   <Droplets className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />

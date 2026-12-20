@@ -3,24 +3,25 @@ export interface Coordinates {
   longitude: number;
 }
 
-export type CoasterStatus =
-  | 'operating'
-  | 'defunct'
-  | 'sbno'
-  | 'under_retrack'
-  | 'closed_for_season';
-
+export type CoasterStatus = 'operating' | 'defunct' | 'sbno' | 'under_retrack' | 'closed_for_season';
 export type PrestigeTier = 'anchor' | 'headliner' | 'supporting' | 'kiddie';
-
 export type CapacityTier = 'High' | 'Medium' | 'Low';
-
 export type ShadeRating = 'Excellent' | 'Good' | 'Moderate' | 'Poor' | 'Indoor';
-
 export type ParkTopography = 'Flat' | 'Rolling Hills' | 'Steep / Mountain';
-
 export type LooseArticlePolicy = 'bins' | 'free_lockers' | 'paid_lockers' | 'mixed';
-
 export type NightRideTier = 'legendary' | 'great' | 'standard';
+
+export interface OperatingCalendar {
+  summary: string;
+  daily_window: string | null;
+  weekend_only_windows: string | null;
+}
+
+export interface SeasonalEvent {
+  name: string;
+  when: string;
+  description: string;
+}
 
 export interface Coaster {
   id: string;
@@ -44,7 +45,12 @@ export interface Coaster {
   is_indoor: boolean;
   restraint_type?: string;
   night_ride_tier: NightRideTier;
-  intelligence_markdown: string;
+  ride_profile: string;
+  records_and_pedigree: string;
+  operations_notes: string;
+  status_note: string;
+  other_notes: string;
+  intelligence_markdown?: string;
 }
 
 export interface ParkFreshness {
@@ -65,17 +71,24 @@ export interface Park {
   coordinates: Coordinates;
   chain: string;
   has_water_park: boolean;
+  consensus_rating?: number | null;
   website_url: string;
-  operating_season: string;
-  seasonal_events: string[];
+  operating_calendar: OperatingCalendar;
+  seasonal_events: SeasonalEvent[];
   skip_the_line_name: string;
   loose_article_policy: LooseArticlePolicy;
   loose_article_note: string;
   parking_note: string;
   shade_rating?: ShadeRating;
   topography: ParkTopography;
+  why_visit: string;
+  rope_drop_strategy: string;
+  shade_and_heat_notes: string;
+  dining_highlights: string;
+  lodging_and_area: string;
+  other_notes: string;
   freshness: ParkFreshness;
-  intelligence_markdown: string;
+  intelligence_markdown?: string;
   coasters: Coaster[];
 }
 

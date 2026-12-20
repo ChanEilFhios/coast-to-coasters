@@ -1,5 +1,5 @@
 import type { SisterParkSummary } from './mathTypes';
-import type { Coaster, Household, NightRideTier, PrestigeTier, ShadeRating } from './types';
+import type { Coaster, Household, NightRideTier, Park, PrestigeTier, ShadeRating } from './types';
 
 export interface SisterParkItem extends SisterParkSummary {
   slug: string;
@@ -15,17 +15,27 @@ export interface ParsedParkIntel {
   shadeRatingTier: ShadeRatingTier | null;
   diningMarkdown: string;
   lodgingMarkdown: string;
+  otherNotesMarkdown: string;
   extraSections: Array<{ heading: string; markdown: string }>;
   catalogClassification: string | null;
 }
 
 export interface ParsedCoasterProfile {
   highlight: string;
+  rideProfile: string | null;
   pedigree: string | null;
   operations: string | null;
+  statusNote: string | null;
   historicalStatus: string | null;
+  otherNotes: string | null;
   nightRideTier: NightRideTier;
   isNightRideNotable: boolean;
+}
+
+export interface SortedParkCoasters {
+  operating: Coaster[];
+  temporarilyClosed: Coaster[];
+  defunct: Coaster[];
 }
 
 export interface MemberCoasterCreditSummary {
@@ -51,18 +61,10 @@ const VISIT_CLASS_LINE_RE = /^[-*]\s+\*\*Visit Classification\*\*:\s*(.+)$/i;
 const LABELED_BULLET_RE = /^[-*]\s+\*\*([^*]+)\*\*:\s*(.+)$/;
 
 const SHADE_TIER_CANONICAL: Record<string, ShadeRatingTier> = {
-  excellent: 'Excellent',
-  good: 'Good',
-  moderate: 'Moderate',
-  poor: 'Poor',
-  indoor: 'Indoor',
+  excellent: 'Excellent', good: 'Good', moderate: 'Moderate', poor: 'Poor', indoor: 'Indoor',
 };
-
 const PRESTIGE_ORDER: Record<PrestigeTier, number> = {
-  anchor: 0,
-  headliner: 1,
-  supporting: 2,
-  kiddie: 3,
+  anchor: 0, headliner: 1, supporting: 2, kiddie: 3,
 };
 
 function appendMarkdown(existing: string, next: string): string {
@@ -72,14 +74,8 @@ function appendMarkdown(existing: string, next: string): string {
 
 export function parseParkIntel(markdown: string): ParsedParkIntel {
   const result: ParsedParkIntel = {
-    vibeMarkdown: '',
-    ropeDropMarkdown: '',
-    shadeMarkdown: '',
-    shadeRatingTier: null,
-    diningMarkdown: '',
-    lodgingMarkdown: '',
-    extraSections: [],
-    catalogClassification: null,
+    vibeMarkdown: '', ropeDropMarkdown: '', shadeMarkdown: '', shadeRatingTier: null,
+    diningMarkdown: '', lodgingMarkdown: '', otherNotesMarkdown: '', extraSections: [], catalogClassification: null,
   };
 
   if (!markdown.trim()) return result;
@@ -107,22 +103,17 @@ export function parseParkIntel(markdown: string): ParsedParkIntel {
     const heading = section.heading;
     const rawBody = section.lines.join('\n').trim();
     if (!heading) {
-      if (rawBody) {
-        result.vibeMarkdown = appendMarkdown(result.vibeMarkdown, rawBody);
-      }
+      if (rawBody) result.vibeMarkdown = appendMarkdown(result.vibeMarkdown, rawBody);
       continue;
     }
-
-    if (/overview|vibe/i.test(heading)) {
+    if (/overview|vibe|why\s+(?:you\s+should\s+)?visit/i.test(heading)) {
       result.vibeMarkdown = appendMarkdown(result.vibeMarkdown, rawBody);
       continue;
     }
-
     if (/rope.?drop|touring/i.test(heading)) {
       result.ropeDropMarkdown = appendMarkdown(result.ropeDropMarkdown, rawBody);
       continue;
     }
-
     if (/shade|heat|topography/i.test(heading)) {
       const keptLines: string[] = [];
       for (const line of section.lines) {
@@ -132,83 +123,99 @@ export function parseParkIntel(markdown: string): ParsedParkIntel {
           result.shadeRatingTier = SHADE_TIER_CANONICAL[shadeMatch[1].toLowerCase()] ?? null;
         }
         const classMatch = trimmed.match(VISIT_CLASS_LINE_RE);
-        if (classMatch?.[1]) {
-          result.catalogClassification = classMatch[1].trim();
-          continue;
-        }
+        if (classMatch?.[1]) { result.catalogClassification = classMatch[1].trim(); continue; }
         keptLines.push(line);
       }
-      const cleanedBody = keptLines.join('\n').trim();
-      result.shadeMarkdown = appendMarkdown(result.shadeMarkdown, cleanedBody);
+      result.shadeMarkdown = appendMarkdown(result.shadeMarkdown, keptLines.join('\n').trim());
       continue;
     }
-
     if (/dining|food|gems/i.test(heading)) {
       result.diningMarkdown = appendMarkdown(result.diningMarkdown, rawBody);
       continue;
     }
-
     if (/lodging|nearby area|stay/i.test(heading)) {
       result.lodgingMarkdown = appendMarkdown(result.lodgingMarkdown, rawBody);
       continue;
     }
-
-    if (rawBody) {
-      result.extraSections.push({ heading, markdown: rawBody });
-    }
+    if (rawBody) result.extraSections.push({ heading, markdown: rawBody });
   }
 
   return result;
 }
 
+export function resolveParkIntel(park: Park): ParsedParkIntel {
+  const legacy = park.intelligence_markdown ? parseParkIntel(park.intelligence_markdown) : null;
+  return {
+    vibeMarkdown: park.why_visit.trim() || legacy?.vibeMarkdown || '',
+    ropeDropMarkdown: park.rope_drop_strategy.trim() || legacy?.ropeDropMarkdown || '',
+    shadeMarkdown: park.shade_and_heat_notes.trim() || legacy?.shadeMarkdown || '',
+    shadeRatingTier: park.shade_rating ?? legacy?.shadeRatingTier ?? null,
+    diningMarkdown: park.dining_highlights.trim() || legacy?.diningMarkdown || '',
+    lodgingMarkdown: park.lodging_and_area.trim() || legacy?.lodgingMarkdown || '',
+    otherNotesMarkdown: park.other_notes.trim(),
+    extraSections: legacy?.extraSections ?? [],
+    catalogClassification: legacy?.catalogClassification ?? null,
+  };
+}
+
 export function parseCoasterProfile(coaster: Coaster): ParsedCoasterProfile {
   const markdown = coaster.intelligence_markdown ?? '';
-  let elements: string | null = null;
-  let pedigree: string | null = null;
-  let operations: string | null = null;
-  let historicalStatus: string | null = null;
+  let elements: string | null = coaster.ride_profile.trim() || null;
+  let pedigree: string | null = coaster.records_and_pedigree.trim() || null;
+  let operations: string | null = coaster.operations_notes.trim() || null;
+  let historicalStatus: string | null = coaster.status_note.trim() || null;
+  const otherNotes = coaster.other_notes.trim() || null;
   let fallbackLine: string | null = null;
 
-  for (const rawLine of markdown.split(/\r?\n/)) {
-    const trimmed = rawLine.trim();
-    if (!trimmed) continue;
-    const labeled = trimmed.match(LABELED_BULLET_RE);
-    if (labeled?.[1] && labeled[2]) {
-      const label = labeled[1].trim();
-      const value = labeled[2].trim();
-      if (/notable elements|ride profile/i.test(label)) {
-        elements = value;
-      } else if (/records|pedigree/i.test(label)) {
-        pedigree = value;
-      } else if (/operations|reliability/i.test(label)) {
-        operations = value;
-      } else if (/historical status/i.test(label)) {
-        historicalStatus = value;
+  if (markdown && (!elements || !pedigree || !operations || !historicalStatus)) {
+    for (const rawLine of markdown.split(/\r?\n/)) {
+      const trimmed = rawLine.trim();
+      if (!trimmed) continue;
+      const labeled = trimmed.match(LABELED_BULLET_RE);
+      if (labeled?.[1] && labeled[2]) {
+        const label = labeled[1].trim();
+        const value = labeled[2].trim();
+        if (/notable elements|ride profile/i.test(label) && !elements) {
+          elements = value;
+        } else if (/records|pedigree/i.test(label) && !pedigree) {
+          pedigree = value;
+        } else if (/operations|reliability/i.test(label) && !operations) {
+          operations = value;
+        } else if (/historical status/i.test(label) && !historicalStatus) {
+          historicalStatus = value;
+        } else if (!fallbackLine) {
+          fallbackLine = value;
+        }
       } else if (!fallbackLine) {
-        fallbackLine = value;
+        fallbackLine = trimmed.replace(/^[-*]\s+/, '');
       }
-    } else if (!fallbackLine) {
-      fallbackLine = trimmed.replace(/^[-*]\s+/, '');
     }
   }
 
+  const combinedText = [elements, pedigree, operations, otherNotes, markdown]
+    .filter(Boolean)
+    .join(' ');
+
   return {
     highlight: elements ?? pedigree ?? fallbackLine ?? coaster.type,
+    rideProfile: elements,
     pedigree,
     operations,
+    statusNote: historicalStatus,
     historicalStatus,
+    otherNotes,
     nightRideTier: coaster.night_ride_tier,
     isNightRideNotable:
       coaster.night_ride_tier === 'legendary' ||
       coaster.night_ride_tier === 'great' ||
-      /\bnight\s+ride/i.test(markdown),
+      /\bnight\s+ride/i.test(combinedText),
   };
 }
 
 export function sortParkCoasters(
   coasters: Coaster[],
   matchedCoasterIds: Set<string> = new Set<string>()
-): { operating: Coaster[]; inactive: Coaster[] } {
+): SortedParkCoasters {
   const compare = (a: Coaster, b: Coaster): number => {
     const aMatched = matchedCoasterIds.has(a.id) ? 0 : 1;
     const bMatched = matchedCoasterIds.has(b.id) ? 0 : 1;
@@ -225,18 +232,18 @@ export function sortParkCoasters(
   };
 
   const operating: Coaster[] = [];
-  const inactive: Coaster[] = [];
+  const temporarilyClosed: Coaster[] = [];
+  const defunct: Coaster[] = [];
   for (const coaster of coasters) {
-    if (coaster.status === 'operating') {
-      operating.push(coaster);
-    } else {
-      inactive.push(coaster);
-    }
+    if (coaster.status === 'operating') operating.push(coaster);
+    else if (coaster.status === 'defunct') defunct.push(coaster);
+    else temporarilyClosed.push(coaster);
   }
 
   operating.sort(compare);
-  inactive.sort(compare);
-  return { operating, inactive };
+  temporarilyClosed.sort(compare);
+  defunct.sort(compare);
+  return { operating, temporarilyClosed, defunct };
 }
 
 export function getHouseholdRiddenByAllIds(household: Household): Set<string> {

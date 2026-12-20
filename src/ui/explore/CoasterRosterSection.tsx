@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { AlertTriangle, ChevronDown, ChevronRight } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { MatchedCoasterHit } from '../../domain/exploreFilters';
 import { sortParkCoasters } from '../../domain/parkStrategy';
@@ -27,14 +27,14 @@ export default function CoasterRosterSection({
 }: CoasterRosterSectionProps) {
   const [tierFilter, setTierFilter] = useState<'all' | PrestigeTier>('all');
   const [toggledIds, setToggledIds] = useState<Record<string, boolean>>({});
-  const [showInactive, setShowInactive] = useState(false);
+  const [showDefunct, setShowDefunct] = useState(false);
 
   const matchedIdSet = useMemo(
     () => new Set(matchedCoasters.map((hit) => hit.coaster.id)),
     [matchedCoasters]
   );
 
-  const { operating, inactive } = useMemo(
+  const { operating, temporarilyClosed, defunct } = useMemo(
     () => sortParkCoasters(park.coasters, matchedIdSet),
     [park.coasters, matchedIdSet]
   );
@@ -106,42 +106,69 @@ export default function CoasterRosterSection({
         )}
       </div>
 
-      <div className="space-y-2">
-        {visibleOperating.map((coaster) => {
-          const isMatched = matchedIdSet.has(coaster.id);
-          const isExpanded = toggledIds[coaster.id] ?? isMatched;
-          return (
-            <CoasterCard
-              key={coaster.id}
-              coaster={coaster}
-              household={household}
-              isMatched={isMatched}
-              isExpanded={isExpanded}
-              onToggle={() => toggleCard(coaster.id)}
-            />
-          );
-        })}
-      </div>
+      {visibleOperating.length > 0 && (
+        <div className="space-y-2">
+          {visibleOperating.map((coaster) => {
+            const isMatched = matchedIdSet.has(coaster.id);
+            const isExpanded = toggledIds[coaster.id] ?? isMatched;
+            return (
+              <CoasterCard
+                key={coaster.id}
+                coaster={coaster}
+                household={household}
+                isMatched={isMatched}
+                isExpanded={isExpanded}
+                onToggle={() => toggleCard(coaster.id)}
+              />
+            );
+          })}
+        </div>
+      )}
 
-      {inactive.length > 0 && (
+      {temporarilyClosed.length > 0 && (
+        <div className="pt-1 space-y-2">
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300">
+            <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Closed / SBNO / Under Retrack ({temporarilyClosed.length})</span>
+          </div>
+          <div className="space-y-2">
+            {temporarilyClosed.map((coaster) => {
+              const isMatched = matchedIdSet.has(coaster.id);
+              const isExpanded = toggledIds[coaster.id] ?? isMatched;
+              return (
+                <CoasterCard
+                  key={coaster.id}
+                  coaster={coaster}
+                  household={household}
+                  isMatched={isMatched}
+                  isExpanded={isExpanded}
+                  onToggle={() => toggleCard(coaster.id)}
+                />
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {defunct.length > 0 && (
         <div className="pt-1 space-y-2">
           <button
             type="button"
-            aria-expanded={showInactive}
-            onClick={() => setShowInactive((prev) => !prev)}
+            aria-expanded={showDefunct}
+            onClick={() => setShowDefunct((prev) => !prev)}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-slate-200 cursor-pointer"
           >
-            {showInactive ? (
+            {showDefunct ? (
               <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             ) : (
               <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             )}
-            <span>Defunct & Retired ({inactive.length})</span>
+            <span>Defunct & Retired ({defunct.length})</span>
           </button>
 
-          {showInactive && (
+          {showDefunct && (
             <div className="space-y-2 opacity-85">
-              {inactive.map((coaster) => {
+              {defunct.map((coaster) => {
                 const isMatched = matchedIdSet.has(coaster.id);
                 const isExpanded = toggledIds[coaster.id] ?? isMatched;
                 return (

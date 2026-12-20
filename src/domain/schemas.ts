@@ -11,6 +11,18 @@ export const ParkTopographySchema = z.enum(['Flat', 'Rolling Hills', 'Steep / Mo
 export const LooseArticlePolicySchema = z.enum(['bins', 'free_lockers', 'paid_lockers', 'mixed']);
 export const NightRideTierSchema = z.enum(['legendary', 'great', 'standard']);
 
+export const OperatingCalendarSchema = z.object({
+  summary: z.string().default(''),
+  daily_window: z.string().nullable().default(null),
+  weekend_only_windows: z.string().nullable().default(null),
+});
+
+export const SeasonalEventSchema = z.object({
+  name: z.string().min(1),
+  when: z.string().min(1),
+  description: z.string().min(1),
+});
+
 export const CoasterSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
@@ -33,7 +45,12 @@ export const CoasterSchema = z.object({
   is_indoor: z.boolean().default(false),
   restraint_type: z.string().min(1).optional(),
   night_ride_tier: NightRideTierSchema.default('standard'),
-  intelligence_markdown: z.string().default(''),
+  ride_profile: z.string().default(''),
+  records_and_pedigree: z.string().default(''),
+  operations_notes: z.string().default(''),
+  status_note: z.string().default(''),
+  other_notes: z.string().default(''),
+  intelligence_markdown: z.string().optional(),
 });
 
 export const ParkFreshnessSchema = z.object({
@@ -54,17 +71,24 @@ export const ParkSchema = z.object({
   coordinates: CoordinatesSchema,
   chain: z.string().min(1),
   has_water_park: z.boolean(),
+  consensus_rating: z.number().min(0).max(5).nullable().optional(),
   website_url: z.string().default(''),
-  operating_season: z.string().default(''),
-  seasonal_events: z.array(z.string()).default([]),
+  operating_calendar: OperatingCalendarSchema.default({ summary: '', daily_window: null, weekend_only_windows: null }),
+  seasonal_events: z.array(SeasonalEventSchema).default([]),
   skip_the_line_name: z.string().default(''),
   loose_article_policy: LooseArticlePolicySchema.default('mixed'),
   loose_article_note: z.string().default(''),
   parking_note: z.string().default(''),
   shade_rating: ShadeRatingSchema.optional(),
   topography: ParkTopographySchema.default('Rolling Hills'),
+  why_visit: z.string().default(''),
+  rope_drop_strategy: z.string().default(''),
+  shade_and_heat_notes: z.string().default(''),
+  dining_highlights: z.string().default(''),
+  lodging_and_area: z.string().default(''),
+  other_notes: z.string().default(''),
   freshness: ParkFreshnessSchema,
-  intelligence_markdown: z.string().default(''),
+  intelligence_markdown: z.string().optional(),
   coasters: z.array(CoasterSchema),
 });
 
