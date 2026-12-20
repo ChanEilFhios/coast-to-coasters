@@ -1,18 +1,20 @@
 import type { SisterParkSummary } from './mathTypes';
-import type { Coaster, Household, PrestigeTier } from './types';
+import type { Coaster, Household, NightRideTier, PrestigeTier, ShadeRating } from './types';
 
 export interface SisterParkItem extends SisterParkSummary {
   slug: string;
   isOutsideFilter: boolean;
 }
 
-export type ShadeRatingTier = 'Excellent' | 'Good' | 'Moderate' | 'Poor' | 'Indoor';
+export type ShadeRatingTier = ShadeRating;
 
 export interface ParsedParkIntel {
   vibeMarkdown: string;
+  ropeDropMarkdown: string;
   shadeMarkdown: string;
   shadeRatingTier: ShadeRatingTier | null;
   diningMarkdown: string;
+  lodgingMarkdown: string;
   extraSections: Array<{ heading: string; markdown: string }>;
   catalogClassification: string | null;
 }
@@ -22,6 +24,7 @@ export interface ParsedCoasterProfile {
   pedigree: string | null;
   operations: string | null;
   historicalStatus: string | null;
+  nightRideTier: NightRideTier;
   isNightRideNotable: boolean;
 }
 
@@ -70,9 +73,11 @@ function appendMarkdown(existing: string, next: string): string {
 export function parseParkIntel(markdown: string): ParsedParkIntel {
   const result: ParsedParkIntel = {
     vibeMarkdown: '',
+    ropeDropMarkdown: '',
     shadeMarkdown: '',
     shadeRatingTier: null,
     diningMarkdown: '',
+    lodgingMarkdown: '',
     extraSections: [],
     catalogClassification: null,
   };
@@ -113,6 +118,11 @@ export function parseParkIntel(markdown: string): ParsedParkIntel {
       continue;
     }
 
+    if (/rope.?drop|touring/i.test(heading)) {
+      result.ropeDropMarkdown = appendMarkdown(result.ropeDropMarkdown, rawBody);
+      continue;
+    }
+
     if (/shade|heat|topography/i.test(heading)) {
       const keptLines: string[] = [];
       for (const line of section.lines) {
@@ -135,6 +145,11 @@ export function parseParkIntel(markdown: string): ParsedParkIntel {
 
     if (/dining|food|gems/i.test(heading)) {
       result.diningMarkdown = appendMarkdown(result.diningMarkdown, rawBody);
+      continue;
+    }
+
+    if (/lodging|nearby area|stay/i.test(heading)) {
+      result.lodgingMarkdown = appendMarkdown(result.lodgingMarkdown, rawBody);
       continue;
     }
 
@@ -182,7 +197,11 @@ export function parseCoasterProfile(coaster: Coaster): ParsedCoasterProfile {
     pedigree,
     operations,
     historicalStatus,
-    isNightRideNotable: /\bnight\s+ride/i.test(markdown),
+    nightRideTier: coaster.night_ride_tier,
+    isNightRideNotable:
+      coaster.night_ride_tier === 'legendary' ||
+      coaster.night_ride_tier === 'great' ||
+      /\bnight\s+ride/i.test(markdown),
   };
 }
 

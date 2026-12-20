@@ -14,6 +14,14 @@ export type PrestigeTier = 'anchor' | 'headliner' | 'supporting' | 'kiddie';
 
 export type CapacityTier = 'High' | 'Medium' | 'Low';
 
+export type ShadeRating = 'Excellent' | 'Good' | 'Moderate' | 'Poor' | 'Indoor';
+
+export type ParkTopography = 'Flat' | 'Rolling Hills' | 'Steep / Mountain';
+
+export type LooseArticlePolicy = 'bins' | 'free_lockers' | 'paid_lockers' | 'mixed';
+
+export type NightRideTier = 'legendary' | 'great' | 'standard';
+
 export interface Coaster {
   id: string;
   name: string;
@@ -30,6 +38,12 @@ export interface Coaster {
   length_ft?: number | null;
   consensus_rating?: number | null;
   thrill_intensity?: number | null;
+  manufacturer?: string;
+  opened_year?: number | null;
+  closed_year?: number | null;
+  is_indoor: boolean;
+  restraint_type?: string;
+  night_ride_tier: NightRideTier;
   intelligence_markdown: string;
 }
 
@@ -51,6 +65,15 @@ export interface Park {
   coordinates: Coordinates;
   chain: string;
   has_water_park: boolean;
+  website_url: string;
+  operating_season: string;
+  seasonal_events: string[];
+  skip_the_line_name: string;
+  loose_article_policy: LooseArticlePolicy;
+  loose_article_note: string;
+  parking_note: string;
+  shade_rating?: ShadeRating;
+  topography: ParkTopography;
   freshness: ParkFreshness;
   intelligence_markdown: string;
   coasters: Coaster[];

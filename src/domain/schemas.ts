@@ -6,6 +6,11 @@ export const CoordinatesSchema = z.object({
   longitude: z.number().min(-180).max(180),
 });
 
+export const ShadeRatingSchema = z.enum(['Excellent', 'Good', 'Moderate', 'Poor', 'Indoor']);
+export const ParkTopographySchema = z.enum(['Flat', 'Rolling Hills', 'Steep / Mountain']);
+export const LooseArticlePolicySchema = z.enum(['bins', 'free_lockers', 'paid_lockers', 'mixed']);
+export const NightRideTierSchema = z.enum(['legendary', 'great', 'standard']);
+
 export const CoasterSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
@@ -22,6 +27,12 @@ export const CoasterSchema = z.object({
   length_ft: z.number().nonnegative().nullable().optional(),
   consensus_rating: z.number().min(0).max(5).nullable().optional(),
   thrill_intensity: z.number().min(1).max(5).nullable().optional(),
+  manufacturer: z.string().min(1).optional(),
+  opened_year: z.number().int().min(1880).max(2035).nullable().optional(),
+  closed_year: z.number().int().min(1880).max(2035).nullable().optional(),
+  is_indoor: z.boolean().default(false),
+  restraint_type: z.string().min(1).optional(),
+  night_ride_tier: NightRideTierSchema.default('standard'),
   intelligence_markdown: z.string().default(''),
 });
 
@@ -43,6 +54,15 @@ export const ParkSchema = z.object({
   coordinates: CoordinatesSchema,
   chain: z.string().min(1),
   has_water_park: z.boolean(),
+  website_url: z.string().default(''),
+  operating_season: z.string().default(''),
+  seasonal_events: z.array(z.string()).default([]),
+  skip_the_line_name: z.string().default(''),
+  loose_article_policy: LooseArticlePolicySchema.default('mixed'),
+  loose_article_note: z.string().default(''),
+  parking_note: z.string().default(''),
+  shade_rating: ShadeRatingSchema.optional(),
+  topography: ParkTopographySchema.default('Rolling Hills'),
   freshness: ParkFreshnessSchema,
   intelligence_markdown: z.string().default(''),
   coasters: z.array(CoasterSchema),

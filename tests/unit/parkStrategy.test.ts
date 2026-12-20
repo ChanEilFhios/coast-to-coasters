@@ -22,18 +22,40 @@ describe('domain/parkStrategy', () => {
     for (const park of PARKS) {
       const intel = parseParkIntel(park.intelligence_markdown);
       expect(intel.vibeMarkdown.length).toBeGreaterThan(0);
+      expect(intel.ropeDropMarkdown.length).toBeGreaterThan(0);
       expect(intel.shadeMarkdown.length).toBeGreaterThan(0);
       expect(intel.shadeRatingTier).not.toBeNull();
       expect(intel.diningMarkdown.length).toBeGreaterThan(0);
+      expect(intel.lodgingMarkdown.length).toBeGreaterThan(0);
       expect(intel.shadeMarkdown).not.toMatch(/Visit Classification/i);
       expect(intel.catalogClassification).not.toBeNull();
+
+      expect(park.operating_season.length).toBeGreaterThan(0);
+      expect(park.skip_the_line_name.length).toBeGreaterThan(0);
+      expect(park.parking_note.length).toBeGreaterThan(0);
+      expect(park.shade_rating).toBeDefined();
+      expect(park.topography).toBeDefined();
+      expect(park.website_url).toMatch(/^https:\/\//);
     }
+
+    const worldsOfFun = PARKS.find((p) => p.slug === 'worlds-of-fun');
+    const bgw = PARKS.find((p) => p.slug === 'bgw');
+    const knoebels = PARKS.find((p) => p.slug === 'knoebels');
+    const sfstl = PARKS.find((p) => p.slug === 'sfstl');
+    expect(worldsOfFun?.chain).toBe('Enchanted Parks');
+    expect(sfstl?.chain).toBe('Enchanted Parks');
+    expect(sfstl?.name).toBe('Mid America Adventure');
+    expect(bgw?.chain).toBe('United Parks');
+    expect(knoebels?.former_names).toEqual([]);
 
     expect(KINGS_ISLAND).toBeDefined();
     expect(CEDAR_POINT).toBeDefined();
     expect(HOLIDAY_WORLD).toBeDefined();
     if (!KINGS_ISLAND || !CEDAR_POINT || !HOLIDAY_WORLD) return;
 
+    expect(KINGS_ISLAND.seasonal_events).toContain('WinterFest');
+    expect(KINGS_ISLAND.coasters.find((c) => c.name === 'Flight of Fear')?.is_indoor).toBe(true);
+    expect(KINGS_ISLAND.coasters.find((c) => c.name === 'The Beast')?.night_ride_tier).toBe('legendary');
     expect(parseParkIntel(KINGS_ISLAND.intelligence_markdown).shadeRatingTier).toBe('Moderate');
     expect(parseParkIntel(CEDAR_POINT.intelligence_markdown).shadeRatingTier).toBe('Poor');
     expect(parseParkIntel(HOLIDAY_WORLD.intelligence_markdown).diningMarkdown).toContain(
@@ -41,13 +63,15 @@ describe('domain/parkStrategy', () => {
     );
   });
 
-  it('preserves extra ### sections and plain-text markdown fallbacks', () => {
+  it('preserves rope-drop, lodging, extra ### sections, and plain-text markdown fallbacks', () => {
     const custom = parseParkIntel(
-      '### Overview & Vibe\nFast lines.\n\n### Rope Drop Order\n- Hit **Orion** first.'
+      '### Overview & Vibe\nFast lines.\n\n### Rope Drop Order\n- Hit **Orion** first.\n\n### Lodging & Nearby Area\nStay in Mason.\n\n### Rainy Day Notes\nDuck into Flight of Fear.'
     );
     expect(custom.vibeMarkdown).toBe('Fast lines.');
+    expect(custom.ropeDropMarkdown).toBe('- Hit **Orion** first.');
+    expect(custom.lodgingMarkdown).toBe('Stay in Mason.');
     expect(custom.extraSections).toEqual([
-      { heading: 'Rope Drop Order', markdown: '- Hit **Orion** first.' },
+      { heading: 'Rainy Day Notes', markdown: 'Duck into Flight of Fear.' },
     ]);
 
     const plain = parseParkIntel('Simple unformatted park note.');

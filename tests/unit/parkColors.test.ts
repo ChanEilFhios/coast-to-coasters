@@ -77,10 +77,12 @@ describe('parkColors', () => {
     const legend = buildChainLegend(parks);
 
     expect(legend.map((entry) => ({ label: entry.label, count: entry.count }))).toEqual([
-      { label: 'Independent', count: 23 },
-      { label: 'Six Flags', count: 13 },
+      { label: 'Independent', count: 22 },
+      { label: 'Six Flags', count: 10 },
       { label: 'Herschend', count: 8 },
+      { label: 'Enchanted Parks', count: 3 },
       { label: 'IB Parks', count: 2 },
+      { label: 'United Parks', count: 1 },
     ]);
 
     const total = legend.reduce((sum, entry) => sum + entry.count, 0);

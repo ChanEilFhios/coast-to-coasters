@@ -1,0 +1,554 @@
+{
+  "kings-island::The Beast": {
+    "manufacturer": "Kings Island (in-house)",
+    "opened_year": 1979,
+    "restraint_type": "Lap Bar",
+    "night_ride_tier": "legendary"
+  },
+  "kings-island::Orion": {
+    "manufacturer": "Bolliger & Mabillard",
+    "opened_year": 2020,
+    "restraint_type": "Clamshell Lap Bar",
+    "night_ride_tier": "great"
+  },
+  "kings-island::Diamondback": {
+    "manufacturer": "Bolliger & Mabillard",
+    "opened_year": 2009,
+    "restraint_type": "Clamshell Lap Bar",
+    "night_ride_tier": "great"
+  },
+  "kings-island::Mystic Timbers": {
+    "manufacturer": "Great Coasters International",
+    "opened_year": 2017,
+    "restraint_type": "Lap Bar",
+    "night_ride_tier": "legendary"
+  },
+  "kings-island::Banshee": {
+    "manufacturer": "Bolliger & Mabillard",
+    "opened_year": 2014,
+    "restraint_type": "Vest OTSR",
+    "night_ride_tier": "great"
+  },
+  "kings-island::The Racer": {
+    "manufacturer": "Philadelphia Toboggan Coasters",
+    "opened_year": 1972,
+    "restraint_type": "Buzz Bar / Ratcheting Lap Bar"
+  },
+  "kings-island::Flight of Fear": {
+    "manufacturer": "Premier Rides",
+    "opened_year": 1996,
+    "is_indoor": true,
+    "restraint_type": "Lap Bar"
+  },
+  "kings-island::Invertigo": {
+    "manufacturer": "Vekoma",
+    "opened_year": 1999,
+    "restraint_type": "Hard OTSR"
+  },
+  "kings-island::The Bat": {
+    "manufacturer": "Arrow Dynamics",
+    "opened_year": 1993,
+    "restraint_type": "Hard OTSR"
+  },
+  "kings-island::Adventure Express": {
+    "manufacturer": "Arrow Dynamics",
+    "opened_year": 1991,
+    "restraint_type": "Lap Bar"
+  },
+  "kings-island::Queen City Stunt Coaster": {
+    "manufacturer": "Premier Rides",
+    "opened_year": 2005,
+    "restraint_type": "Lap Bar"
+  },
+  "kings-island::Son of Beast": {
+    "manufacturer": "Roller Coaster Corporation of America",
+    "opened_year": 2000
+  },
+  "kings-island::Vortex": {
+    "manufacturer": "Arrow Dynamics",
+    "opened_year": 1987,
+    "restraint_type": "Hard OTSR"
+  },
+  "kings-island::Firehawk": {
+    "manufacturer": "Vekoma",
+    "opened_year": 2007,
+    "restraint_type": "Flying Harness"
+  },
+  "holiday-world::The Voyage": {
+    "manufacturer": "The Gravity Group",
+    "opened_year": 2006,
+    "restraint_type": "Lap Bar",
+    "night_ride_tier": "legendary"
+  },
+  "holiday-world::Thunderbird": {
+    "manufacturer": "Bolliger & Mabillard",
+    "opened_year": 2015,
+    "restraint_type": "Vest OTSR",
+    "night_ride_tier": "great"
+  },
+  "holiday-world::The Legend": {
+    "manufacturer": "Custom Coasters International",
+    "opened_year": 2000,
+    "restraint_type": "Lap Bar",
+    "night_ride_tier": "great"
+  },
+  "holiday-world::The Raven": {
+    "manufacturer": "Custom Coasters International",
+    "opened_year": 1995,
+    "restraint_type": "Lap Bar",
+    "night_ride_tier": "great"
+  },
+  "holiday-world::Good Gravy!": {
+    "manufacturer": "Vekoma",
+    "opened_year": 2024,
+    "restraint_type": "Lap Bar"
+  },
+  "cedar-point::Steel Vengeance": {
+    "manufacturer": "Rocky Mountain Construction",
+    "opened_year": 2018,
+    "restraint_type": "Lap Bar + Shin Guards",
+    "night_ride_tier": "legendary"
+  },
+  "cedar-point::Millennium Force": {
+    "manufacturer": "Intamin",
+    "opened_year": 2000,
+    "restraint_type": "T-Bar Lap Bar",
+    "night_ride_tier": "legendary"
+  },
+  "cedar-point::Maverick": {
+    "manufacturer": "Intamin",
+    "opened_year": 2007,
+    "restraint_type": "Soft-Strap OTSR",
+    "night_ride_tier": "great"
+  },
+  "cedar-point::Top Thrill 2": {
+    "manufacturer": "Zamperla",
+    "opened_year": 2024,
+    "restraint_type": "Lap Bar"
+  },
+  "cedar-point::Siren's Curse": {
+    "manufacturer": "Vekoma",
+    "opened_year": 2025,
+    "restraint_type": "Vest OTSR"
+  },
+  "cedar-point::Magnum XL-200": {
+    "manufacturer": "Arrow Dynamics",
+    "opened_year": 1989,
+    "restraint_type": "Lap Bar",
+    "night_ride_tier": "great"
+  },
+  "cedar-point::GateKeeper": {
+    "manufacturer": "Bolliger & Mabillard",
+    "opened_year": 2013,
+    "restraint_type": "Vest OTSR"
+  },
+  "cedar-point::Valravn": {
+    "manufacturer": "Bolliger & Mabillard",
+    "opened_year": 2016,
+    "restraint_type": "Vest OTSR"
+  },
+  "cedar-point::Raptor": {
+    "manufacturer": "Bolliger & Mabillard",
+    "opened_year": 1994,
+    "restraint_type": "Hard OTSR"
+  },
+  "cedar-point::Disaster Transport": {
+    "manufacturer": "Intamin",
+    "opened_year": 1985,
+    "is_indoor": true
+  },
+  "kentucky-kingdom::Storm Chaser": {
+    "manufacturer": "Rocky Mountain Construction",
+    "opened_year": 2016,
+    "restraint_type": "Lap Bar + Shin Guards",
+    "night_ride_tier": "great"
+  },
+  "kentucky-kingdom::Lightning Run": {
+    "manufacturer": "Chance Rides",
+    "opened_year": 2014,
+    "restraint_type": "Lap Bar"
+  },
+  "kentucky-kingdom::Kentucky Flyer": {
+    "manufacturer": "The Gravity Group",
+    "opened_year": 2019,
+    "restraint_type": "Lap Bar"
+  },
+  "beech-bend::Kentucky Rumbler": {
+    "manufacturer": "Great Coasters International",
+    "opened_year": 2006,
+    "restraint_type": "Lap Bar",
+    "night_ride_tier": "great"
+  },
+  "kennywood::Phantom's Revenge": {
+    "manufacturer": "D. H. Morgan Manufacturing",
+    "opened_year": 2001,
+    "restraint_type": "Lap Bar",
+    "night_ride_tier": "legendary"
+  },
+  "kennywood::Exterminator": {
+    "manufacturer": "Reverchon",
+    "opened_year": 1999,
+    "is_indoor": true,
+    "restraint_type": "Lap Bar"
+  },
+  "kennywood::Jack Rabbit": {
+    "manufacturer": "Harry C. Baker",
+    "opened_year": 1920,
+    "restraint_type": "Seat Belt Only"
+  },
+  "kennywood::Thunderbolt": {
+    "manufacturer": "Andy Vettel / John Miller",
+    "opened_year": 1968,
+    "restraint_type": "Lap Bar"
+  },
+  "kennywood::Steel Curtain": {
+    "manufacturer": "S&S - Sansei Technologies",
+    "opened_year": 2019,
+    "restraint_type": "Lap Bar"
+  },
+  "dollywood::Lightning Rod": {
+    "manufacturer": "Rocky Mountain Construction",
+    "opened_year": 2016,
+    "restraint_type": "Lap Bar + Shin Guards",
+    "night_ride_tier": "legendary"
+  },
+  "dollywood::Thunderhead": {
+    "manufacturer": "Great Coasters International",
+    "opened_year": 2004,
+    "restraint_type": "Lap Bar",
+    "night_ride_tier": "great"
+  },
+  "dollywood::Big Bear Mountain": {
+    "manufacturer": "Vekoma",
+    "opened_year": 2023,
+    "restraint_type": "Lap Bar"
+  },
+  "dollywood::Blazing Fury": {
+    "manufacturer": "Dollywood (in-house)",
+    "opened_year": 1978,
+    "is_indoor": true,
+    "restraint_type": "Lap Bar"
+  },
+  "dollywood::Mystery Mine": {
+    "manufacturer": "Gerstlauer",
+    "opened_year": 2007,
+    "restraint_type": "Hard OTSR"
+  },
+  "dollywood::Wild Eagle": {
+    "manufacturer": "Bolliger & Mabillard",
+    "opened_year": 2012,
+    "restraint_type": "Vest OTSR"
+  },
+  "dollywood::Tennessee Tornado": {
+    "manufacturer": "Arrow Dynamics",
+    "opened_year": 1999,
+    "restraint_type": "Hard OTSR"
+  },
+  "waldameer::Ravine Flyer II": {
+    "manufacturer": "The Gravity Group",
+    "opened_year": 2008,
+    "restraint_type": "Lap Bar",
+    "night_ride_tier": "legendary"
+  },
+  "michigans-adventure::Shivering Timbers": {
+    "manufacturer": "Custom Coasters International",
+    "opened_year": 1998,
+    "restraint_type": "Lap Bar",
+    "night_ride_tier": "legendary"
+  },
+  "sfgam::Goliath": {
+    "manufacturer": "Rocky Mountain Construction",
+    "opened_year": 2014,
+    "restraint_type": "Lap Bar + Shin Guards",
+    "night_ride_tier": "great"
+  },
+  "sfgam::Raging Bull": {
+    "manufacturer": "Bolliger & Mabillard",
+    "opened_year": 1999,
+    "restraint_type": "Clamshell Lap Bar",
+    "night_ride_tier": "great"
+  },
+  "sfgam::Wrath of Rakshasa": {
+    "manufacturer": "Bolliger & Mabillard",
+    "opened_year": 2025,
+    "restraint_type": "Vest OTSR"
+  },
+  "sfgam::Maxx Force": {
+    "manufacturer": "S&S - Sansei Technologies",
+    "opened_year": 2019,
+    "restraint_type": "Lap Bar"
+  },
+  "sfgam::The Dark Knight Coaster": {
+    "manufacturer": "Mack Rides",
+    "opened_year": 2008,
+    "is_indoor": true,
+    "restraint_type": "Lap Bar"
+  },
+  "sfstl::Mr. Freeze: Reverse Blast": {
+    "manufacturer": "Premier Rides",
+    "opened_year": 1998,
+    "restraint_type": "Lap Bar"
+  },
+  "sfstl::American Thunder": {
+    "manufacturer": "Great Coasters International",
+    "opened_year": 2008,
+    "restraint_type": "Lap Bar",
+    "night_ride_tier": "great"
+  },
+  "sfstl::The Boss": {
+    "manufacturer": "Custom Coasters International",
+    "opened_year": 2000,
+    "restraint_type": "Lap Bar"
+  },
+  "carowinds::Fury 325": {
+    "manufacturer": "Bolliger & Mabillard",
+    "opened_year": 2015,
+    "restraint_type": "Clamshell Lap Bar",
+    "night_ride_tier": "great"
+  },
+  "carowinds::Copperhead Strike": {
+    "manufacturer": "Mack Rides",
+    "opened_year": 2019,
+    "restraint_type": "Lap Bar",
+    "night_ride_tier": "great"
+  },
+  "carowinds::Thunder Striker": {
+    "manufacturer": "Bolliger & Mabillard",
+    "opened_year": 2010,
+    "restraint_type": "Clamshell Lap Bar"
+  },
+  "carowinds::Afterburn": {
+    "manufacturer": "Bolliger & Mabillard",
+    "opened_year": 1999,
+    "restraint_type": "Hard OTSR"
+  },
+  "hersheypark::Wildcat's Revenge": {
+    "manufacturer": "Rocky Mountain Construction",
+    "opened_year": 2023,
+    "restraint_type": "Lap Bar + Shin Guards",
+    "night_ride_tier": "great"
+  },
+  "hersheypark::Skyrush": {
+    "manufacturer": "Intamin",
+    "opened_year": 2012,
+    "restraint_type": "Lap Bar",
+    "night_ride_tier": "great"
+  },
+  "hersheypark::Candymonium": {
+    "manufacturer": "Bolliger & Mabillard",
+    "opened_year": 2020,
+    "restraint_type": "Clamshell Lap Bar"
+  },
+  "hersheypark::Storm Runner": {
+    "manufacturer": "Intamin",
+    "opened_year": 2004,
+    "restraint_type": "Soft-Strap OTSR"
+  },
+  "hersheypark::Laff Trakk": {
+    "manufacturer": "Maurer Rides",
+    "opened_year": 2015,
+    "is_indoor": true,
+    "restraint_type": "Lap Bar"
+  },
+  "knoebels::Phoenix": {
+    "manufacturer": "Philadelphia Toboggan Coasters",
+    "opened_year": 1985,
+    "restraint_type": "Buzz Bar",
+    "night_ride_tier": "legendary"
+  },
+  "knoebels::Twister": {
+    "manufacturer": "Knoebels (in-house)",
+    "opened_year": 1999,
+    "restraint_type": "Lap Bar",
+    "night_ride_tier": "great"
+  },
+  "knoebels::Black Diamond": {
+    "manufacturer": "Philadelphia Toboggan Coasters",
+    "opened_year": 2011,
+    "is_indoor": true,
+    "restraint_type": "Lap Bar"
+  },
+  "kings-dominion::Pantherian": {
+    "manufacturer": "Intamin",
+    "opened_year": 2010,
+    "restraint_type": "Soft-Strap OTSR",
+    "night_ride_tier": "great"
+  },
+  "kings-dominion::Twisted Timbers": {
+    "manufacturer": "Rocky Mountain Construction",
+    "opened_year": 2018,
+    "restraint_type": "Lap Bar + Shin Guards",
+    "night_ride_tier": "great"
+  },
+  "kings-dominion::Rapterra": {
+    "manufacturer": "Bolliger & Mabillard",
+    "opened_year": 2025,
+    "restraint_type": "Vest OTSR"
+  },
+  "kings-dominion::Flight of Fear": {
+    "manufacturer": "Premier Rides",
+    "opened_year": 1996,
+    "is_indoor": true,
+    "restraint_type": "Lap Bar"
+  },
+  "kings-dominion::Grizzly": {
+    "manufacturer": "Taft Broadcasting",
+    "opened_year": 1982,
+    "restraint_type": "Lap Bar",
+    "night_ride_tier": "great"
+  },
+  "bgw::Pantheon": {
+    "manufacturer": "Intamin",
+    "opened_year": 2022,
+    "restraint_type": "Lap Bar",
+    "night_ride_tier": "great"
+  },
+  "bgw::Apollo's Chariot": {
+    "manufacturer": "Bolliger & Mabillard",
+    "opened_year": 1999,
+    "restraint_type": "Clamshell Lap Bar",
+    "night_ride_tier": "great"
+  },
+  "bgw::Alpengeist": {
+    "manufacturer": "Bolliger & Mabillard",
+    "opened_year": 1997,
+    "restraint_type": "Hard OTSR",
+    "night_ride_tier": "great"
+  },
+  "bgw::Verbolten": {
+    "manufacturer": "Zierer",
+    "opened_year": 2012,
+    "restraint_type": "Lap Bar",
+    "night_ride_tier": "great"
+  },
+  "bgw::DarKoaster": {
+    "manufacturer": "Intamin",
+    "opened_year": 2023,
+    "is_indoor": true,
+    "restraint_type": "Lap Bar"
+  },
+  "sfgadv::El Toro": {
+    "manufacturer": "Intamin",
+    "opened_year": 2006,
+    "restraint_type": "T-Bar Lap Bar",
+    "night_ride_tier": "legendary"
+  },
+  "sfgadv::Nitro": {
+    "manufacturer": "Bolliger & Mabillard",
+    "opened_year": 2001,
+    "restraint_type": "Clamshell Lap Bar",
+    "night_ride_tier": "great"
+  },
+  "sfgadv::Jersey Devil Coaster": {
+    "manufacturer": "Rocky Mountain Construction",
+    "opened_year": 2021,
+    "restraint_type": "Lap Bar"
+  },
+  "sfgadv::Skull Mountain": {
+    "manufacturer": "Intamin",
+    "opened_year": 1996,
+    "is_indoor": true,
+    "restraint_type": "Lap Bar"
+  },
+  "sfgadv::The Dark Knight Coaster": {
+    "manufacturer": "Mack Rides",
+    "opened_year": 2008,
+    "is_indoor": true,
+    "restraint_type": "Lap Bar"
+  },
+  "sfgadv::Kingda Ka": {
+    "manufacturer": "Intamin",
+    "opened_year": 2005,
+    "restraint_type": "Soft-Strap OTSR"
+  },
+  "silver-dollar-city::Time Traveler": {
+    "manufacturer": "Mack Rides",
+    "opened_year": 2018,
+    "restraint_type": "Lap Bar",
+    "night_ride_tier": "great"
+  },
+  "silver-dollar-city::Outlaw Run": {
+    "manufacturer": "Rocky Mountain Construction",
+    "opened_year": 2013,
+    "restraint_type": "Lap Bar + Shin Guards",
+    "night_ride_tier": "legendary"
+  },
+  "silver-dollar-city::Fire In The Hole": {
+    "manufacturer": "Rocky Mountain Construction",
+    "opened_year": 2024,
+    "is_indoor": true,
+    "restraint_type": "Lap Bar"
+  },
+  "worlds-of-fun::Prowler": {
+    "manufacturer": "Great Coasters International",
+    "opened_year": 2009,
+    "restraint_type": "Lap Bar",
+    "night_ride_tier": "great"
+  },
+  "worlds-of-fun::Mamba": {
+    "manufacturer": "D. H. Morgan Manufacturing",
+    "opened_year": 1998,
+    "restraint_type": "Lap Bar"
+  },
+  "worlds-of-fun::Zambezi Zinger": {
+    "manufacturer": "Great Coasters International",
+    "opened_year": 2023,
+    "restraint_type": "Lap Bar"
+  },
+  "nickelodeon-universe-nj::TMNT Shellraiser": {
+    "manufacturer": "Gerstlauer",
+    "opened_year": 2019,
+    "is_indoor": true,
+    "restraint_type": "Lap Bar"
+  },
+  "nickelodeon-universe-nj::The Shredder": {
+    "manufacturer": "Gerstlauer",
+    "opened_year": 2019,
+    "is_indoor": true,
+    "restraint_type": "Lap Bar"
+  },
+  "nickelodeon-universe-nj::Sandy's Blasting Bronco": {
+    "manufacturer": "Intamin",
+    "opened_year": 2020,
+    "is_indoor": true,
+    "restraint_type": "Lap Bar"
+  },
+  "nickelodeon-universe-nj::Timmy's Half-Pipe Havoc": {
+    "manufacturer": "Intamin",
+    "opened_year": 2019,
+    "is_indoor": true,
+    "restraint_type": "Over-the-Shoulder Lap Bar"
+  },
+  "nickelodeon-universe-nj::Slime Streak": {
+    "manufacturer": "Chance Rides",
+    "opened_year": 2019,
+    "is_indoor": true,
+    "restraint_type": "Lap Bar"
+  },
+  "mt-olympus::Hades 360": {
+    "manufacturer": "The Gravity Group",
+    "opened_year": 2005,
+    "restraint_type": "Lap Bar",
+    "night_ride_tier": "great"
+  },
+  "bay-beach::Zippin Pippin": {
+    "manufacturer": "The Gravity Group",
+    "opened_year": 2011,
+    "restraint_type": "Lap Bar"
+  },
+  "strickers-grove::Tornado": {
+    "manufacturer": "Al Collins / Stricker's Grove",
+    "opened_year": 1993,
+    "restraint_type": "Lap Bar"
+  },
+  "strickers-grove::Teddy Bear": {
+    "manufacturer": "Al Collins / Stricker's Grove",
+    "opened_year": 1996,
+    "restraint_type": "Lap Bar"
+  },
+  "alabama-adventure::Rampage": {
+    "manufacturer": "Custom Coasters International",
+    "opened_year": 1998,
+    "restraint_type": "Lap Bar"
+  }
+}

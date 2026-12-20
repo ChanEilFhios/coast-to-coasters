@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight, Gauge, Moon, Star, Zap } from 'lucide-react';
+import { Building2, ChevronDown, ChevronRight, Gauge, Moon, Star, Zap } from 'lucide-react';
 import { useMemo } from 'react';
 import {
   getCoasterHouseholdSummary,
@@ -69,6 +69,18 @@ export default function CoasterCard({
   if (typeof coaster.min_height_inches === 'number') {
     secondarySpecs.push({ label: 'Min Height', value: `${coaster.min_height_inches}"` });
   }
+  if (coaster.manufacturer) {
+    secondarySpecs.push({ label: 'Manufacturer', value: coaster.manufacturer });
+  }
+  if (typeof coaster.opened_year === 'number') {
+    secondarySpecs.push({ label: 'Opened', value: String(coaster.opened_year) });
+  }
+  if (typeof coaster.closed_year === 'number') {
+    secondarySpecs.push({ label: 'Closed', value: String(coaster.closed_year) });
+  }
+  if (coaster.restraint_type) {
+    secondarySpecs.push({ label: 'Restraints', value: coaster.restraint_type });
+  }
 
   return (
     <article
@@ -134,10 +146,18 @@ export default function CoasterCard({
               <span>{coaster.consensus_rating.toFixed(1)}</span>
             </span>
           )}
+          {coaster.is_indoor && (
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/35 text-[10px] font-medium text-cyan-200">
+              <Building2 className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
+              <span>Indoor</span>
+            </span>
+          )}
           {profile.isNightRideNotable && (
             <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-indigo-500/15 border border-indigo-400/35 text-[10px] font-medium text-indigo-200">
               <Moon className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
-              <span>Night Ride</span>
+              <span>
+                {profile.nightRideTier === 'legendary' ? 'Legendary Night Ride' : 'Night Ride'}
+              </span>
             </span>
           )}
           {coaster.capacity_tier === 'Low' && (

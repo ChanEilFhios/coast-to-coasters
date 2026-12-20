@@ -1,7 +1,7 @@
 # Project Status Tracker (`STATUS.md`)
 
 **Current Phase**: `Slice 2A Complete — Read-Only Park Strategy Sheet & MarkdownBlock Port`  
-**Last Updated**: 2026-12-07
+**Last Updated**: 2026-12-20
 
 ---
 
@@ -59,11 +59,14 @@
   * Polish pass: fixed clipped native focus outlines on filter & sister-radius `<select>` dropdowns (`outline-none focus:border-amber-400 focus:ring-1 focus:ring-inset focus:ring-amber-400` + `py-0.5` track padding) and consolidated Drive, Est. Visit, and Pass & Perks into a single compact `ParkQuickFactsStrip.tsx` (`~95.5px`).
   * Responsive vertical split: converted `ParkIntelSection.tsx` and extracted `SisterParksSection.tsx` into collapsed-by-default accordions inside a two-zone vertical split (`[data-zone="park-info"]` capped above independently scrollable `[data-zone="coaster-list"]` on desktop `lg:` & mobile `Full Sheet`, with a single-scroll fallback on shorter `840x700` Fold & mobile map+sheet splits).
   * Chain monogram map pins: added North American chain monograms (`SF`, `EP` Enchanted Parks, `H`, `IB`, `UP`, `D`, `U`, `LL` + deterministic 2-letter initials/palette fallback for future regional chains, keeping `Independent` as `14px` dots) in `parkColors.ts`, `mapDom.ts`, `ParkMap.tsx`, `MapOverlays.tsx`, and `ParkStrategySheet.tsx` so chain identity stays legible across all `Color By` modes.
+  * Catalog schema & seed enrichment: expanded `ParkSchema`/`CoasterSchema` (`website_url`, `operating_season`, `seasonal_events`, `skip_the_line_name`, `loose_article_policy`/`note`, `parking_note`, `shade_rating`, `topography`; coaster `manufacturer`, `opened_year`, `closed_year`, `is_indoor`, `restraint_type`, `night_ride_tier`), switched `scripts/compileSeedCatalog.js` to slug-keyed overrides (`seed_data/park_enrichment.json` + `seed_data/coaster_enrichment.json`) fixing legacy ID bugs (`Knoebels`/`Hersheypark` `former_names`, `beech-bend`/`holiday-world`/`indiana-beach` timezones, water-park flags) and 2026 chains (`Enchanted Parks`: `Worlds of Fun`, `Michigan's Adventure`, `Mid America Adventure` [`sfstl`]; `United Parks`: `Busch Gardens Williamsburg`), compiled `initialCatalog.json` (46 parks, 328 coasters, 17 indoor, 12 legendary night rides), and surfaced the new fields in `ParkIntelSection.tsx` and `CoasterCard.tsx`.
 
 ## Pending Decisions Noted for Upcoming Slices
 * **Slice 2B Auth / Member Model (Brendan's Choice — Option B)**: Gate credit/trip writes behind real Google sign-in; show strictly signed-in real household members with multi-select user checkboxes/chips (no placeholder members and no "Log Both" button).
 * **Slice 2B One-Time Parks Seeding & Live Master Catalog**: `src/data/initialCatalog.json` (46 parks) is strictly a one-time initial seed into Firebase `/parks` (plus read-only signed-out local demo fallback). Wait for a server-confirmed empty `/parks` collection (`!fromCache`) before atomic batch seeding once; afterward Firebase is the sole master catalog and updates to one park document never touch or replace any other park. Deferred until Slice 2B so seeding can be tested live against Firebase.
 * **Slice 2B Separated Per-Member Cloud Records**: Keep one shared household settings document (`home_base`, `active_season_passes`, `preferences`, `gemini_api_key`) and split each real signed-in household member's profile and ride log (`displayName`, `email`, `credits`) into its own document under `/households/{householdId}/members/{memberUid}` with matching `firestore.rules` allowing both verified household emails read/write access (preserving one-phone His-and-Hers logging while eliminating cross-phone write collisions). Deferred until Slice 2B alongside Google Sign-In. Also guard cloud writes (`logCredit`, `updateHouseholdSettings`, etc.) against racing ahead of initial server-confirmed household bootstrap so partial writes never create an incomplete household document.
+* **Slice 2B Minimal Ride Logging Model (Confirmed)**: Keep credit logging intentionally simple and optional — `Date`, `Night Ride` toggle (`time_of_day: 'day' | 'night'`), `Never Again` toggle, and freeform `Notes` (no complex tag taxonomy).
+* **Slice 4B AI Catalog Maintenance**: Wire `add_park` / `enrich_park` Gemini tools backed by the expanded `ParkSchema`/`CoasterSchema` + Google Search grounding so the in-app AI validates and proposes rich new parks/updates via `[Approve] / [Reject]` cards.
 * **Slice 4A Folded-Mobile AI Context UX**: Full-screen `#/ai` hides the active park/trip context on `< 768px`; evaluate adding an explicit context pill at the top of `#/ai` vs a collapsible bottom mini-chat overlay once real AI prompts and Strategy/Trip panes exist.
 
 ## Preserved Existing Assets
