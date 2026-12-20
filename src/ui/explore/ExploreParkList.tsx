@@ -149,6 +149,11 @@ export default function ExploreParkList({
             </button>
           );
         })}
+
+        <p className="px-1 pt-1 text-[10px] text-slate-500 leading-snug">
+          Park & ride details are AI-gathered from public web sources and may be inaccurate or
+          outdated — verify directly with each park before visiting.
+        </p>
       </div>
     </section>
   );

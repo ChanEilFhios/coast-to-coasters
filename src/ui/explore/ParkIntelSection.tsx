@@ -252,9 +252,10 @@ export default function ParkIntelSection({
             </div>
           ))}
 
-          <div className="text-[10px] text-slate-500 text-right">
-            Catalog verified {park.freshness.last_verified_at}
-          </div>
+          <p className="text-[10px] text-slate-500 leading-snug pt-1 border-t border-slate-800/70">
+            AI-gathered from public web sources ({park.freshness.last_verified_at}) and may be
+            inaccurate or outdated — verify hours, ride status, and policies directly with the park.
+          </p>
         </div>
       )}
     </section>
