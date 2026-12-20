@@ -80,8 +80,14 @@ export default function ExploreParkList({
                     }}
                   />
                   <span className="text-sm font-bold text-white truncate">
-                    {item.park.name}{' '}
-                    <span className="font-normal text-slate-400">({item.park.chain})</span>
+                    {item.park.name}
+                    {item.park.chain.trim().length > 0 &&
+                      item.park.chain.trim().toLowerCase() !== 'independent' && (
+                        <>
+                          {' '}
+                          <span className="font-normal text-slate-400">({item.park.chain})</span>
+                        </>
+                      )}
                   </span>
                 </div>
                 {typeof item.park.consensus_rating === 'number' && (

@@ -144,7 +144,10 @@ describe('domain/tripAudit', () => {
 
     const result = auditTrip(threeParkTrip, householdWithSkip, PARKS_BY_ID);
     expect(result.warnings.some((w) => w.type === 'DOUBLE_HEADER_TRANSIT_EXCEEDED')).toBe(true);
-    const fullStandbyHours = calculateParkBaselineHours(KINGS_ISLAND).durationHours;
+    const fullStandbyHours = calculateParkBaselineHours(KINGS_ISLAND, {
+      touringStyle: DEFAULT_HOUSEHOLD.preferences.default_pacing_style,
+      partyPace: DEFAULT_HOUSEHOLD.preferences.party_transit_pace,
+    }).durationHours;
     const kiMetric = result.dayMetrics[0]?.parkClassifications[0];
     expect(kiMetric?.durationHours).toBeGreaterThan(0);
     expect(kiMetric?.durationHours).toBeLessThan(fullStandbyHours);

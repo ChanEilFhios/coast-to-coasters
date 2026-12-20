@@ -246,7 +246,7 @@ export const DEFAULT_HOUSEHOLD: Household = {
     sister_park_cluster_radius_miles: 85,
     max_en_route_detour_minutes: 35,
     default_pacing_style: 'balanced',
-    party_transit_pace: 'agile_adults',
+    party_transit_pace: 'relaxed_cruisers',
     max_combined_day_hours: 12.5,
     brand_blacklist: ["Buc-ee's"],
     default_stay_until_close: true,
