@@ -7,6 +7,7 @@ import {
   resolveSelectedParkItem,
 } from '../../domain/exploreFilters';
 import { buildDriveRingSpecs, findSisterParksWithinRadius } from '../../domain/geoMath';
+import { formatVisitDaysLabel } from '../../domain/pacingMath';
 import { buildMapLegend, getParkChainColor, resolveParkPinColor } from '../../domain/parkColors';
 import type { MapColorMode, UrlState } from '../../domain/types';
 import { useCatalogStore, useHouseholdStore } from '../../state/sync/syncStores';
@@ -81,6 +82,9 @@ export default function ExploreWorkspace({ urlState, onNavigate }: ExploreWorksp
         stroke: spec.stroke,
         textColor: spec.textColor,
         monogram,
+        visitLabel: formatVisitDaysLabel(item.effectiveVisitDays),
+        operatingCoasterCount: item.operatingCoasterCount,
+        worldClassCount: item.worldClassCount,
       };
     });
     if (selectedItem && isSelectedOutsideFilter) {
@@ -93,6 +97,9 @@ export default function ExploreWorkspace({ urlState, onNavigate }: ExploreWorksp
         textColor: spec.textColor,
         monogram,
         outsideFilter: true,
+        visitLabel: formatVisitDaysLabel(selectedItem.effectiveVisitDays),
+        operatingCoasterCount: selectedItem.operatingCoasterCount,
+        worldClassCount: selectedItem.worldClassCount,
       });
     }
     return basePins;

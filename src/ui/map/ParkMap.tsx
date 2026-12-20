@@ -180,7 +180,7 @@ export default function ParkMap({
         entry.dot.classList.toggle('c2c-pin-dot-outside-filter', Boolean(pin.outsideFilter));
         entry.marker.setLatLng([pin.park.coordinates.latitude, pin.park.coordinates.longitude]);
         entry.marker.options.alt = pinLabel;
-        entry.marker.setTooltipContent(dom.buildTooltipElement(pinLabel));
+        entry.marker.setTooltipContent(dom.buildParkTooltipElement(pin));
         dom.setMarkerAccessibleLabel(entry.marker.getElement(), pinLabel);
       }
       return;
@@ -198,7 +198,7 @@ export default function ParkMap({
       });
       const icon = L.divIcon({ className: 'c2c-pin-icon c2c-park-pin', html: dot, ...ICON_GEOMETRY });
       const marker = L.marker([pin.park.coordinates.latitude, pin.park.coordinates.longitude], { icon, alt: pinLabel })
-        .bindTooltip(dom.buildTooltipElement(pinLabel), { direction: 'top' })
+        .bindTooltip(dom.buildParkTooltipElement(pin), { direction: 'top', className: 'c2c-park-tooltip-wrap' })
         .on('click', (event) => handleMarkerClickRef.current(pin.park.slug, marker.getLatLng(), event))
         .addTo(parkLayer);
       dom.setMarkerAccessibleLabel(marker.getElement(), pinLabel);

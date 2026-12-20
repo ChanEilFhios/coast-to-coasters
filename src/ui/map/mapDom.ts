@@ -1,6 +1,6 @@
 import type { DriveRingSpec } from '../../domain/geoMath';
 import type { MapLegendEntry } from '../../domain/parkColors';
-import type { Coordinates, HomeBase, Park } from '../../domain/types';
+import type { Coordinates, HomeBase, Park, SimpleVisitDuration } from '../../domain/types';
 
 export interface MapPinData {
   park: Park;
@@ -9,6 +9,9 @@ export interface MapPinData {
   textColor?: string;
   monogram?: string;
   outsideFilter?: boolean;
+  visitLabel: SimpleVisitDuration;
+  operatingCoasterCount: number;
+  worldClassCount: number;
 }
 
 export interface SisterParkLink {
@@ -85,10 +88,76 @@ export function buildPinDotElement(options: PinDotOptions): HTMLSpanElement {
   return dot;
 }
 
+const TOOLTIP_DURATION_CLASS: Record<SimpleVisitDuration, string> = {
+  '1/2 Day': 'c2c-tooltip-days-half',
+  'Full Day': 'c2c-tooltip-days-full',
+  '2 Days': 'c2c-tooltip-days-two',
+  '3 Days': 'c2c-tooltip-days-three',
+};
+
 export function buildTooltipElement(text: string): HTMLElement {
   const span = document.createElement('span');
   span.textContent = text;
   return span;
+}
+
+export function buildParkTooltipElement(pin: MapPinData): HTMLElement {
+  const root = document.createElement('div');
+  root.className = 'c2c-park-tooltip';
+
+  const header = document.createElement('div');
+  header.className = 'c2c-tooltip-header';
+
+  const title = document.createElement('span');
+  title.className = 'c2c-tooltip-title';
+  title.textContent = pin.park.name;
+  header.appendChild(title);
+
+  if (typeof pin.park.consensus_rating === 'number') {
+    const rating = document.createElement('span');
+    rating.className = 'c2c-tooltip-rating';
+    rating.textContent = `★ ${pin.park.consensus_rating.toFixed(1)}`;
+    header.appendChild(rating);
+  }
+  root.appendChild(header);
+
+  const meta = document.createElement('div');
+  meta.className = 'c2c-tooltip-meta';
+
+  const days = document.createElement('span');
+  days.className = `c2c-tooltip-pill c2c-tooltip-days ${TOOLTIP_DURATION_CLASS[pin.visitLabel]}`;
+  days.textContent = pin.visitLabel;
+  meta.appendChild(days);
+
+  const coasters = document.createElement('span');
+  coasters.className = 'c2c-tooltip-coasters';
+  coasters.textContent = `${pin.operatingCoasterCount} coasters`;
+  meta.appendChild(coasters);
+
+  if (pin.worldClassCount > 0) {
+    const worldClass = document.createElement('span');
+    worldClass.className = 'c2c-tooltip-pill c2c-tooltip-worldclass';
+    worldClass.textContent = `${pin.worldClassCount} World-Class`;
+    meta.appendChild(worldClass);
+  }
+  root.appendChild(meta);
+
+  const overviewText = pin.park.overview.trim();
+  if (overviewText.length > 0) {
+    const overview = document.createElement('p');
+    overview.className = 'c2c-tooltip-overview';
+    overview.textContent = overviewText;
+    root.appendChild(overview);
+  }
+
+  if (pin.outsideFilter) {
+    const outside = document.createElement('div');
+    outside.className = 'c2c-tooltip-outside';
+    outside.textContent = 'Outside active filters';
+    root.appendChild(outside);
+  }
+
+  return root;
 }
 
 export function buildRingLabelElement(text: string): HTMLSpanElement {

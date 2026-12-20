@@ -1,11 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  buildParkTooltipElement,
   buildPinDotElement,
   buildPinLabel,
   buildRingLabelElement,
   buildTooltipElement,
   setMarkerAccessibleLabel,
+  type MapPinData,
 } from '../../src/ui/map/mapDom';
+import type { Park } from '../../src/domain/types';
 
 interface FakeElement {
   tagName: string;
@@ -13,21 +16,29 @@ interface FakeElement {
   textContent: string | null;
   style: { backgroundColor: string; borderColor: string; color: string };
   attributes: Record<string, string>;
+  children: FakeElement[];
   setAttribute(name: string, value: string): void;
+  appendChild(child: FakeElement): FakeElement;
 }
 
 function makeFakeDocument() {
   return {
     createElement(tag: string): FakeElement {
       const attrs: Record<string, string> = {};
+      const children: FakeElement[] = [];
       return {
         tagName: tag.toUpperCase(),
         className: '',
         textContent: null,
         style: { backgroundColor: '', borderColor: '', color: '' },
         attributes: attrs,
+        children,
         setAttribute(name: string, value: string) {
           attrs[name] = value;
+        },
+        appendChild(child: FakeElement) {
+          children.push(child);
+          return child;
         },
       };
     },
@@ -84,5 +95,83 @@ describe('ui/map/mapDom', () => {
       outsideFilter: true,
     });
     expect(outsideDot.className).toBe('c2c-pin-dot c2c-pin-dot-outside-filter');
+  });
+
+  it('builds rich park hover tooltips safely with rating, visit days, coaster counts, and overview', () => {
+    vi.stubGlobal('document', makeFakeDocument());
+
+    const makePin = (overrides: Partial<MapPinData> = {}, parkOverrides: Partial<Park> = {}): MapPinData => ({
+      park: {
+        id: 'prk_test',
+        slug: 'kings-island',
+        name: 'Kings Island',
+        former_names: [],
+        city: 'Mason',
+        state: 'OH',
+        country: 'USA',
+        timezone: 'America/New_York',
+        coordinates: { latitude: 39.3447, longitude: -84.2686 },
+        chain: 'Six Flags',
+        has_water_park: true,
+        consensus_rating: 4.7,
+        website_url: 'https://www.visitkingsisland.com',
+        operating_calendar: { summary: 'Daily in summer', daily_window: null, weekend_only_windows: null },
+        seasonal_events: [],
+        skip_the_line_name: 'Fast Lane',
+        recommended_days: 2,
+        reliability_and_weather_note: '',
+        loose_article_policy: 'mixed',
+        loose_article_note: '',
+        parking_note: '',
+        topography: 'Rolling Hills',
+        overview: 'Classic Midwest park <script>alert(1)</script> with strong ops.',
+        beyond_coasters: [],
+        notable_flat_rides: [],
+        lineup_summary: '',
+        rope_drop_strategy: '',
+        shade_and_heat_notes: '',
+        dining: { overview: '', must_eats: [], best_times_and_tips: '' },
+        lodging_and_area: '',
+        other_notes: '',
+        freshness: { last_verified_at: '2026-12-20', verification_source: 'test', status_notes: '' },
+        coasters: [],
+        ...parkOverrides,
+      },
+      fill: '#2563eb',
+      stroke: '#93c5fd',
+      visitLabel: '2 Days',
+      operatingCoasterCount: 15,
+      worldClassCount: 5,
+      ...overrides,
+    });
+
+    const collectText = (node: FakeElement): string[] => [
+      ...(node.textContent ? [node.textContent] : []),
+      ...node.children.flatMap(collectText),
+    ];
+
+    const fullEl = buildParkTooltipElement(makePin()) as unknown as FakeElement;
+    expect(fullEl.className).toBe('c2c-park-tooltip');
+    const fullText = collectText(fullEl);
+    expect(fullText).toEqual([
+      'Kings Island',
+      '★ 4.7',
+      '2 Days',
+      '15 coasters',
+      '5 World-Class',
+      'Classic Midwest park <script>alert(1)</script> with strong ops.',
+    ]);
+    const metaEl = fullEl.children[1];
+    expect(metaEl?.children[0]?.className).toContain('c2c-tooltip-days-two');
+
+    const minimalEl = buildParkTooltipElement(
+      makePin(
+        { visitLabel: '1/2 Day', operatingCoasterCount: 2, worldClassCount: 0, outsideFilter: true },
+        { consensus_rating: null, overview: '   ' }
+      )
+    ) as unknown as FakeElement;
+    const minText = collectText(minimalEl);
+    expect(minText).toEqual(['Kings Island', '1/2 Day', '2 coasters', 'Outside active filters']);
+    expect(minimalEl.children[1]?.children[0]?.className).toContain('c2c-tooltip-days-half');
   });
 });
