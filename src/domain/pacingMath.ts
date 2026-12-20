@@ -13,8 +13,11 @@ import type {
   Park,
   PartyComposition,
   PartyPace,
+  RecommendedVisitDays,
+  SimpleVisitDuration,
   TouringStyle,
   TypicalWaitTier,
+  VisitLengthFilter,
 } from './types';
 
 const TYPICAL_WAIT_MINUTES: Record<TypicalWaitTier, number> = {
@@ -49,6 +52,38 @@ export interface BaselineCalculationOptions {
   partyComposition?: PartyComposition | null;
   neverAgainCoasterIds?: Set<string>;
   riddenCoasterIds?: Set<string>;
+}
+
+export function resolveEffectiveVisitDays(
+  recommendedDays: RecommendedVisitDays,
+  touringStyle: TouringStyle = 'balanced'
+): RecommendedVisitDays {
+  if (touringStyle === 'credit_run') {
+    if (recommendedDays === 3) return 2;
+    if (recommendedDays === 2) return 1;
+    return recommendedDays;
+  }
+  if (touringStyle === 'completionist') {
+    if (recommendedDays === 0.5) return 1;
+    if (recommendedDays === 1) return 2;
+    if (recommendedDays === 2) return 3;
+    return 3;
+  }
+  return recommendedDays;
+}
+
+export function formatVisitDaysLabel(days: RecommendedVisitDays): SimpleVisitDuration {
+  if (days === 0.5) return '1/2 Day';
+  if (days === 1) return 'Full Day';
+  if (days === 2) return '2 Days';
+  return '3 Days';
+}
+
+export function visitDaysToFilterTier(days: RecommendedVisitDays): VisitLengthFilter {
+  if (days === 0.5) return 'half_day';
+  if (days === 1) return 'full_day';
+  if (days === 2) return 'two_days';
+  return 'three_days';
 }
 
 export function classifyVisitDuration(durationHours: number): VisitClassification {

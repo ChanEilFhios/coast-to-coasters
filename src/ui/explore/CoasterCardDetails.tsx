@@ -1,6 +1,14 @@
 import type { CoasterHouseholdSummary, ParsedCoasterProfile } from '../../domain/parkStrategy';
-import type { Coaster } from '../../domain/types';
+import type { Coaster, CoasterLooseArticlePolicy } from '../../domain/types';
 import MarkdownBlock from '../shared/MarkdownBlock';
+
+const LOOSE_ARTICLE_LABELS: Record<CoasterLooseArticlePolicy, string> = {
+  bins: 'Station Bins',
+  zipper_pockets: 'Zipper Pockets OK',
+  free_lockers: 'Free Lockers',
+  paid_lockers: 'Paid Lockers',
+  metal_detector: 'Metal Detectors',
+};
 
 interface CoasterCardDetailsProps {
   coaster: Coaster;
@@ -40,6 +48,12 @@ export default function CoasterCardDetails({
   }
   if (coaster.restraint_type) {
     secondarySpecs.push({ label: 'Restraints', value: coaster.restraint_type });
+  }
+  if (coaster.loose_article_policy) {
+    secondarySpecs.push({
+      label: 'Loose Articles',
+      value: LOOSE_ARTICLE_LABELS[coaster.loose_article_policy],
+    });
   }
 
   const hasStructuredDetails = Boolean(

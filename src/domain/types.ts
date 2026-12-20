@@ -11,8 +11,13 @@ export type CapacityTier = 'High' | 'Medium' | 'Low';
 export type ShadeRating = 'Excellent' | 'Good' | 'Moderate' | 'Poor' | 'Indoor';
 export type ParkTopography = 'Flat' | 'Rolling Hills' | 'Steep / Mountain';
 export type LooseArticlePolicy = 'bins' | 'free_lockers' | 'paid_lockers' | 'mixed';
+export type CoasterLooseArticlePolicy = 'bins' | 'zipper_pockets' | 'free_lockers' | 'paid_lockers' | 'metal_detector';
+export type FlatRideCategory = 'thrill_flat' | 'dark_ride' | 'classic_flat' | 'water_ride' | 'observation';
+export type RecommendedVisitDays = 0.5 | 1 | 2 | 3;
 export type NightRideTier = 'legendary' | 'great' | 'standard';
 export type SimpleVisitDuration = '1/2 Day' | 'Full Day' | '2 Days' | '3 Days';
+
+export interface NotableFlatRide { name: string; category: FlatRideCategory; note: string; }
 
 export interface OperatingCalendar { summary: string; daily_window: string | null; weekend_only_windows: string | null; }
 export interface SeasonalEvent { name: string; when: string; description: string; }
@@ -42,6 +47,7 @@ export interface Coaster {
   closed_year?: number | null;
   is_indoor: boolean;
   restraint_type?: string;
+  loose_article_policy?: CoasterLooseArticlePolicy;
   night_ride_tier: NightRideTier;
   ride_profile: string;
   records_and_pedigree: string;
@@ -68,6 +74,8 @@ export interface Park {
   operating_calendar: OperatingCalendar;
   seasonal_events: SeasonalEvent[];
   skip_the_line_name: string;
+  recommended_days: RecommendedVisitDays;
+  reliability_and_weather_note: string;
   loose_article_policy: LooseArticlePolicy;
   loose_article_note: string;
   parking_note: string;
@@ -75,6 +83,7 @@ export interface Park {
   topography: ParkTopography;
   overview: string;
   beyond_coasters: string[];
+  notable_flat_rides: NotableFlatRide[];
   lineup_summary: string;
   rope_drop_strategy: string;
   shade_and_heat_notes: string;
@@ -213,7 +222,7 @@ export interface Trip {
 
 export type AppRoute = 'explore' | 'trips' | 'log' | 'ai' | 'settings';
 export type MapColorMode = 'chain' | 'duration' | 'visited';
-export type VisitLengthFilter = 'half_day' | 'single_day' | 'full_day' | 'multi_day';
+export type VisitLengthFilter = 'half_day' | 'full_day' | 'two_days' | 'three_days';
 
 export interface UrlState {
   route: AppRoute;

@@ -5,8 +5,10 @@ import {
   countOperatingCoasters,
   countWorldClassCoasters,
   getHouseholdNeverAgainIds,
+  resolveEffectiveVisitDays,
+  visitDaysToFilterTier,
 } from './pacingMath';
-import type { Coaster, Household, Park, VisitLengthFilter } from './types';
+import type { Coaster, Household, Park, RecommendedVisitDays, VisitLengthFilter } from './types';
 
 export interface ExploreFilters {
   q?: string;
@@ -24,6 +26,7 @@ export interface ExploreParkItem {
   park: Park;
   drive: RoadDriveEstimate;
   baseline: ParkBaselineResult;
+  effectiveVisitDays: RecommendedVisitDays;
   visitTier: VisitLengthFilter;
   operatingCoasterCount: number;
   worldClassCount: number;
@@ -35,9 +38,9 @@ export interface ExploreParkItem {
 
 export function getVisitLengthTier(durationHours: number): VisitLengthFilter {
   if (durationHours <= 4.5) return 'half_day';
-  if (durationHours <= 8.5) return 'single_day';
   if (durationHours <= 12.0) return 'full_day';
-  return 'multi_day';
+  if (durationHours <= 20.0) return 'two_days';
+  return 'three_days';
 }
 
 export function buildExploreParkItems(parks: Park[], household: Household): ExploreParkItem[] {
@@ -53,6 +56,10 @@ export function buildExploreParkItems(parks: Park[], household: Household): Expl
         neverAgainCoasterIds,
       });
 
+      const effectiveVisitDays = resolveEffectiveVisitDays(
+        park.recommended_days,
+        household.preferences.default_pacing_style
+      );
       const operatingCount = countOperatingCoasters(park);
       const worldClassCount = countWorldClassCoasters(park);
       const operatingCoasters = park.coasters.filter((c) => c.status === 'operating');
@@ -74,7 +81,8 @@ export function buildExploreParkItems(parks: Park[], household: Household): Expl
         park,
         drive,
         baseline,
-        visitTier: getVisitLengthTier(baseline.durationHours),
+        effectiveVisitDays,
+        visitTier: visitDaysToFilterTier(effectiveVisitDays),
         operatingCoasterCount: operatingCount,
         worldClassCount,
         bothRiddenCount,

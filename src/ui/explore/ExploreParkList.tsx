@@ -1,7 +1,7 @@
 import { MapPin, Star } from 'lucide-react';
 import type { ExploreParkItem } from '../../domain/exploreFilters';
 import { resolveParkPinColor } from '../../domain/parkColors';
-import { formatSimpleVisitDays } from '../../domain/parkStrategy';
+import { formatVisitDaysLabel } from '../../domain/pacingMath';
 import type { MapColorMode, SimpleVisitDuration } from '../../domain/types';
 
 interface ExploreParkListProps {
@@ -57,7 +57,7 @@ export default function ExploreParkList({
         {items.map((item) => {
           const pinColor = resolveParkPinColor(item, colorBy);
           const isSelected = item.park.slug === selectedParkSlug;
-          const simpleDuration = formatSimpleVisitDays(item.baseline.durationHours);
+          const simpleDuration = formatVisitDaysLabel(item.effectiveVisitDays);
 
           return (
             <button

@@ -5,7 +5,10 @@ import {
   calculateUnriddenYield,
   classifyVisitDuration,
   computeCreditStats,
+  formatVisitDaysLabel,
   getHouseholdNeverAgainIds,
+  resolveEffectiveVisitDays,
+  visitDaysToFilterTier,
 } from '../../src/domain/pacingMath';
 import { DEFAULT_HOUSEHOLD, ParkSchema } from '../../src/domain/schemas';
 import type { Household, Park } from '../../src/domain/types';
@@ -208,5 +211,32 @@ describe('domain/pacingMath', () => {
     const wcResult = calculateParkBaselineHours(worldClassLowWait);
     const fillerResult = calculateParkBaselineHours(fillerHighWait);
     expect(wcResult.durationMinutes).toBeLessThan(fillerResult.durationMinutes);
+  });
+
+  it('shifts recommended_days across touring styles and maps labels and filter tiers', () => {
+    expect(resolveEffectiveVisitDays(3, 'credit_run')).toBe(2);
+    expect(resolveEffectiveVisitDays(2, 'credit_run')).toBe(1);
+    expect(resolveEffectiveVisitDays(1, 'credit_run')).toBe(1);
+    expect(resolveEffectiveVisitDays(0.5, 'credit_run')).toBe(0.5);
+
+    expect(resolveEffectiveVisitDays(3, 'balanced')).toBe(3);
+    expect(resolveEffectiveVisitDays(2, 'balanced')).toBe(2);
+    expect(resolveEffectiveVisitDays(1, 'balanced')).toBe(1);
+    expect(resolveEffectiveVisitDays(0.5, 'balanced')).toBe(0.5);
+
+    expect(resolveEffectiveVisitDays(0.5, 'completionist')).toBe(1);
+    expect(resolveEffectiveVisitDays(1, 'completionist')).toBe(2);
+    expect(resolveEffectiveVisitDays(2, 'completionist')).toBe(3);
+    expect(resolveEffectiveVisitDays(3, 'completionist')).toBe(3);
+
+    expect(formatVisitDaysLabel(0.5)).toBe('1/2 Day');
+    expect(formatVisitDaysLabel(1)).toBe('Full Day');
+    expect(formatVisitDaysLabel(2)).toBe('2 Days');
+    expect(formatVisitDaysLabel(3)).toBe('3 Days');
+
+    expect(visitDaysToFilterTier(0.5)).toBe('half_day');
+    expect(visitDaysToFilterTier(1)).toBe('full_day');
+    expect(visitDaysToFilterTier(2)).toBe('two_days');
+    expect(visitDaysToFilterTier(3)).toBe('three_days');
   });
 });

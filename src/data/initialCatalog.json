@@ -98,7 +98,8 @@
         "records_and_pedigree": "Guinness World Record: Longest wooden roller coaster on Earth (7,361 ft); ACE Landmark",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk010002",
@@ -127,7 +128,8 @@
         "records_and_pedigree": "One of only three B&M Giga coasters built (and among roughly eight giga coasters worldwide)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk010003",
@@ -156,7 +158,8 @@
         "records_and_pedigree": "First B&M coaster in the world with an integrated splashdown brake pool",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk010004",
@@ -185,7 +188,8 @@
         "records_and_pedigree": "Amusement Today Golden Ticket: Best New Ride of 2017",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk010005",
@@ -214,7 +218,8 @@
         "records_and_pedigree": "Guinness World Record: Longest inverted roller coaster on Earth (4,124 ft)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk010006",
@@ -243,7 +248,8 @@
         "records_and_pedigree": "Sparked the Second Golden Age of Roller Coasters (1972); ACE Landmark",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk010007",
@@ -272,7 +278,8 @@
         "records_and_pedigree": "One of Arrow Dynamics' most acclaimed terrain mine train installations (1991)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk010008",
@@ -303,7 +310,8 @@
         "records_and_pedigree": "World's first LIM-launched coaster (tied with Kings Dominion sister ride, 1996)",
         "operations_notes": "Moderate reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk010009",
@@ -335,7 +343,8 @@
         "records_and_pedigree": "One of fewer than 5 operating Arrow suspended swinging coasters globally",
         "operations_notes": "Moderate reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk010010",
@@ -366,7 +375,8 @@
         "records_and_pedigree": "One of few surviving Vekoma Invertigo installations in North America",
         "operations_notes": "Moderate reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk010011",
@@ -398,7 +408,8 @@
         "records_and_pedigree": "Formerly Italian Job: Stunt Track / Backlot Stunt Coaster (rebranded 2025)",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk010012",
@@ -424,7 +435,8 @@
         "records_and_pedigree": "Camp Snoopy expansion centerpiece (opened 2024)",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk010013",
@@ -450,7 +462,8 @@
         "records_and_pedigree": "ACE Coaster Classic; John C. Allen 1972 opening year design",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk010014",
@@ -476,7 +489,8 @@
         "records_and_pedigree": "World's first inverted roller coaster designed specifically for children (2001)",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk010015",
@@ -502,7 +516,8 @@
         "records_and_pedigree": "Operating continuously since 1992 in Planet Snoopy",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk010016",
@@ -619,6 +634,40 @@
         "operations_notes": "Moderate reliability; Medium queue capacity.",
         "status_note": "Closed in 2001.",
         "other_notes": ""
+      }
+    ],
+    "recommended_days": 2,
+    "reliability_and_weather_note": "Consistently top-tier 3-train dispatches keep lines moving even on busy days; summer pop-up thunderstorms pause outdoor coasters, though indoor Flight of Fear and Phantom Theater keep running.",
+    "notable_flat_rides": [
+      {
+        "name": "Phantom Theater: Opening Nightmare",
+        "category": "dark_ride",
+        "note": "Opened April 2026 — Sally Dark Rides interactive revival replacing Boo Blasters."
+      },
+      {
+        "name": "Delirium",
+        "category": "thrill_flat",
+        "note": "Giant Huss Frisbee swinging 115 ft above Action Zone."
+      },
+      {
+        "name": "Drop Tower",
+        "category": "thrill_flat",
+        "note": "315-ft gyro drop with rotating panoramic ascent."
+      },
+      {
+        "name": "WindSeeker",
+        "category": "observation",
+        "note": "301-ft swinging tower ride with sweeping park views."
+      },
+      {
+        "name": "Monster",
+        "category": "classic_flat",
+        "note": "Fast-spinning classic Eyerly octopus flat ride."
+      },
+      {
+        "name": "Eiffel Tower",
+        "category": "observation",
+        "note": "1/3-scale icon offering views of the entire park."
       }
     ]
   },
@@ -751,7 +800,10 @@
         "status_note": "",
         "other_notes": ""
       }
-    ]
+    ],
+    "recommended_days": 0.5,
+    "reliability_and_weather_note": "Private picnic grove open to the general public only ~4 days per year (plus select family events) — confirm exact public dates before planning a visit.",
+    "notable_flat_rides": []
   },
   {
     "id": "prk_01hk000003",
@@ -871,7 +923,10 @@
         "status_note": "",
         "other_notes": ""
       }
-    ]
+    ],
+    "recommended_days": 1,
+    "reliability_and_weather_note": "",
+    "notable_flat_rides": []
   },
   {
     "id": "prk_01hk000004",
@@ -964,7 +1019,8 @@
         "records_and_pedigree": "First coaster in North America with a barrel roll drop directly off lift hill",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk040002",
@@ -993,7 +1049,8 @@
         "records_and_pedigree": "The prototype and only Chance Rides Hyper GT-X model ever manufactured",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk040003",
@@ -1019,7 +1076,8 @@
         "records_and_pedigree": "Curtis Summers / Dinn Corp 1990 classic; Herschend retracked",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk040004",
@@ -1048,7 +1106,8 @@
         "records_and_pedigree": "The Gravity Group family wooden design (2019)",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk040005",
@@ -1074,7 +1133,22 @@
         "records_and_pedigree": "Vekoma 207m junior model",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
+      }
+    ],
+    "recommended_days": 0.5,
+    "reliability_and_weather_note": "Compact layout makes quick pivots easy around summer storms; occasional single-train ops outside peak weekends.",
+    "notable_flat_rides": [
+      {
+        "name": "FearFALL",
+        "category": "thrill_flat",
+        "note": "130-ft ARM drop tower with sudden freefall."
+      },
+      {
+        "name": "Giant Wheel",
+        "category": "observation",
+        "note": "150-ft Ferris wheel overlooking the Louisville skyline."
       }
     ]
   },
@@ -1211,6 +1285,20 @@
         "status_note": "",
         "other_notes": ""
       }
+    ],
+    "recommended_days": 0.5,
+    "reliability_and_weather_note": "",
+    "notable_flat_rides": [
+      {
+        "name": "Haunted House",
+        "category": "dark_ride",
+        "note": "Classic 1950s Pretzel dark ride preserved in original form."
+      },
+      {
+        "name": "Whip",
+        "category": "classic_flat",
+        "note": "Vintage classic Whip flat ride."
+      }
     ]
   },
   {
@@ -1344,7 +1432,10 @@
         "status_note": "",
         "other_notes": ""
       }
-    ]
+    ],
+    "recommended_days": 0.5,
+    "reliability_and_weather_note": "",
+    "notable_flat_rides": []
   },
   {
     "id": "prk_01hk000007",
@@ -1578,6 +1669,25 @@
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
         "other_notes": ""
+      }
+    ],
+    "recommended_days": 1,
+    "reliability_and_weather_note": "Intense southern Indiana heat and humidity plus afternoon storms can close wooden coasters and water park slides temporarily; early summer mornings are most reliable.",
+    "notable_flat_rides": [
+      {
+        "name": "Gobbler Getaway",
+        "category": "dark_ride",
+        "note": "Charming interactive turkey-themed Sally Dark Ride."
+      },
+      {
+        "name": "Liberty Launch",
+        "category": "thrill_flat",
+        "note": "Punchy family-thrill S&S drop/launch tower."
+      },
+      {
+        "name": "Frightful Falls",
+        "category": "water_ride",
+        "note": "Classic wooded log flume in the Halloween section."
       }
     ]
   },
@@ -1815,6 +1925,25 @@
         "status_note": "",
         "other_notes": ""
       }
+    ],
+    "recommended_days": 0.5,
+    "reliability_and_weather_note": "Compact boardwalk park where rides sometimes open on staggered schedules or close intermittently for staffing/maintenance; lakeside winds can briefly affect taller rides.",
+    "notable_flat_rides": [
+      {
+        "name": "Den of Lost Thieves",
+        "category": "dark_ride",
+        "note": "Classic interactive shooting dark ride on the boardwalk."
+      },
+      {
+        "name": "Fascination",
+        "category": "classic_flat",
+        "note": "Rare surviving vintage arcade parlor on the midway."
+      },
+      {
+        "name": "Double Shot",
+        "category": "thrill_flat",
+        "note": "Compact lakeside S&S launch tower."
+      }
     ]
   },
   {
@@ -1913,7 +2042,8 @@
         "records_and_pedigree": "Broke 10 world records; most airtime on Earth (27.2 seconds)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "metal_detector"
       },
       {
         "id": "cst_01hk090002",
@@ -1942,7 +2072,8 @@
         "records_and_pedigree": "World's first Giga Coaster (2000); 10-time Golden Ticket #1 Steel Coaster",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk090003",
@@ -1973,7 +2104,8 @@
         "records_and_pedigree": "World's tallest and fastest triple-launch coaster (420 ft, 120 mph)",
         "operations_notes": "Vulnerable reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "metal_detector"
       },
       {
         "id": "cst_01hk090004",
@@ -2002,7 +2134,8 @@
         "records_and_pedigree": "Pioneered the modern Blitz layout with mid-course launch in 2007",
         "operations_notes": "Moderate reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk090005",
@@ -2031,7 +2164,8 @@
         "records_and_pedigree": "Tallest, fastest, and longest tilt coaster in North America",
         "operations_notes": "Moderate reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "free_lockers"
       },
       {
         "id": "cst_01hk090006",
@@ -2060,7 +2194,8 @@
         "records_and_pedigree": "World's first full-circuit hypercoaster (1989); ACE Roller Coaster Landmark",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk090007",
@@ -2089,7 +2224,8 @@
         "records_and_pedigree": "Broke records for highest inversion and longest track on a wing coaster upon debut",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk090008",
@@ -2118,7 +2254,8 @@
         "records_and_pedigree": "Tallest, fastest, and longest dive coaster on Earth upon 2016 debut",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk090009",
@@ -2147,7 +2284,8 @@
         "records_and_pedigree": "First inverted roller coaster with a cobra roll element (1994)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk090010",
@@ -2173,7 +2311,8 @@
         "records_and_pedigree": "Tallest and fastest coaster in the world when opened in 1978",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk090011",
@@ -2199,7 +2338,8 @@
         "records_and_pedigree": "Cedar Point's oldest operating coaster (1964); ACE Roller Coaster Landmark",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk090012",
@@ -2225,7 +2365,8 @@
         "records_and_pedigree": "Opened in 1987; one of only a few operating Arrow suspended swingers",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk090013",
@@ -2253,7 +2394,8 @@
         "records_and_pedigree": "Converted from stand-up coaster Mantis in 2015",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk090014",
@@ -2279,7 +2421,8 @@
         "records_and_pedigree": "First coaster in the world with 3 inversions (1976)",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk090015",
@@ -2305,7 +2448,8 @@
         "records_and_pedigree": "One of the earliest surviving Arrow Dynamics runaway mine trains (1969)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk090016",
@@ -2331,7 +2475,8 @@
         "records_and_pedigree": "Boardwalk centerpiece opened in 2023",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk090017",
@@ -2357,7 +2502,8 @@
         "records_and_pedigree": "Vekoma junior coaster in Camp Snoopy",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk090018",
@@ -2383,7 +2529,8 @@
         "records_and_pedigree": "Intamin kiddie coaster operating since 1979 (formerly Jr. Gemini)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk090019",
@@ -2468,6 +2615,35 @@
         "status_note": "Closed in 2012.",
         "other_notes": ""
       }
+    ],
+    "recommended_days": 3,
+    "reliability_and_weather_note": "Exposed Lake Erie peninsula causes frequent wind holds on tall coasters and towers; Top Thrill 2, Steel Vengeance, Maverick, and Millennium Force experience notable mechanical downtime — budget extra day(s) for flexibility.",
+    "notable_flat_rides": [
+      {
+        "name": "Skyhawk",
+        "category": "thrill_flat",
+        "note": "Massive S&S Screamin’ Swing with soaring airtime."
+      },
+      {
+        "name": "maXair",
+        "category": "thrill_flat",
+        "note": "Giant Huss Frisbee overlooking the front midway."
+      },
+      {
+        "name": "Power Tower",
+        "category": "thrill_flat",
+        "note": "Dual shot-up and turbo-drop 240-ft tower complex."
+      },
+      {
+        "name": "Cedar Downs Racing Derby",
+        "category": "classic_flat",
+        "note": "Rare historic Prior & Church high-speed racing carousel."
+      },
+      {
+        "name": "Giant Wheel",
+        "category": "observation",
+        "note": "Midway Ferris wheel framing Lake Erie sunsets."
+      }
     ]
   },
   {
@@ -2546,7 +2722,10 @@
         "status_note": "",
         "other_notes": ""
       }
-    ]
+    ],
+    "recommended_days": 0.5,
+    "reliability_and_weather_note": "",
+    "notable_flat_rides": []
   },
   {
     "id": "prk_01hk000011",
@@ -2641,7 +2820,8 @@
         "records_and_pedigree": "Legendary 2001 Morgan rebuild of Steel Phantom; unique second drop larger than first",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk110002",
@@ -2670,7 +2850,8 @@
         "records_and_pedigree": "Operating continuously since 1920 (centenarian); ACE Roller Coaster Landmark",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk110003",
@@ -2699,7 +2880,8 @@
         "records_and_pedigree": "ACE Roller Coaster Landmark; historic John A. Miller / Andy Vettel terrain classic",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk110004",
@@ -2725,7 +2907,8 @@
         "records_and_pedigree": "1927 John A. Miller masterpiece; one of only three operating Moebius loop coasters on Earth",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk110005",
@@ -2754,7 +2937,8 @@
         "records_and_pedigree": "Tallest inversion in North America (197 ft dive drop); most inversions in the United States (9)",
         "operations_notes": "Vulnerable reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk110006",
@@ -2780,7 +2964,8 @@
         "records_and_pedigree": "Premier Rides launch coaster (2010)",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk110007",
@@ -2809,7 +2994,8 @@
         "records_and_pedigree": "Reverchon enclosed spinning mouse",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk110008",
@@ -2835,7 +3021,37 @@
         "records_and_pedigree": "Molina & Son's vintage kiddie coaster",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
+      }
+    ],
+    "recommended_days": 1,
+    "reliability_and_weather_note": "Steel Curtain has a checkered reliability history (check current operating status before traveling); classic ride operations and terrain can be idiosyncratic.",
+    "notable_flat_rides": [
+      {
+        "name": "Noah's Ark",
+        "category": "dark_ride",
+        "note": "Last surviving classic walkthrough funhouse of its kind in America."
+      },
+      {
+        "name": "The Old Mill",
+        "category": "dark_ride",
+        "note": "Restored historic boat dark ride dating to 1901."
+      },
+      {
+        "name": "Turtle",
+        "category": "classic_flat",
+        "note": "Last operating Tumble Bug flat ride in the United States."
+      },
+      {
+        "name": "Kangaroo",
+        "category": "classic_flat",
+        "note": "Rare restored flying-coaster/hopping flat ride classic."
+      },
+      {
+        "name": "Black Widow",
+        "category": "thrill_flat",
+        "note": "Giant spinning pendulum perched over the ravine."
       }
     ]
   },
@@ -3175,6 +3391,30 @@
         "status_note": "",
         "other_notes": ""
       }
+    ],
+    "recommended_days": 2,
+    "reliability_and_weather_note": "Afternoon Smoky Mountain thunderstorms routinely halt outdoor coasters for 30–90 minutes; steep mountain walkways reward pacing across two relaxed days.",
+    "notable_flat_rides": [
+      {
+        "name": "Dollywood Express",
+        "category": "classic_flat",
+        "note": "Historic coal-fired steam train climbing into the Smokies."
+      },
+      {
+        "name": "Barnstormer",
+        "category": "thrill_flat",
+        "note": "S&S Screamin’ Swing tucked into Owen’s Farm."
+      },
+      {
+        "name": "Drop Line",
+        "category": "thrill_flat",
+        "note": "230-ft rotating drop tower with mountain views."
+      },
+      {
+        "name": "Daredevil Falls",
+        "category": "water_ride",
+        "note": "Themed sawmill boat ride ending in a 60-ft splashdown."
+      }
     ]
   },
   {
@@ -3288,6 +3528,20 @@
         "status_note": "",
         "other_notes": ""
       }
+    ],
+    "recommended_days": 0.5,
+    "reliability_and_weather_note": "",
+    "notable_flat_rides": [
+      {
+        "name": "Story Book Forest",
+        "category": "classic_flat",
+        "note": "Whimsical classic walkthrough area with live fairytale scenes."
+      },
+      {
+        "name": "Whip",
+        "category": "classic_flat",
+        "note": "Historic family flat ride tucked into the shaded park."
+      }
     ]
   },
   {
@@ -3398,7 +3652,10 @@
         "status_note": "SBNO — Closed alongside Lakemont Park’s amusement ride operations pending park reopening plans.",
         "other_notes": ""
       }
-    ]
+    ],
+    "recommended_days": 0.5,
+    "reliability_and_weather_note": "Both historic wooden coasters (Leap-The-Dips and Skyliner) are currently SBNO; verify operating status before making a special detour.",
+    "notable_flat_rides": []
   },
   {
     "id": "prk_01hk000015",
@@ -3478,7 +3735,10 @@
         "status_note": "",
         "other_notes": ""
       }
-    ]
+    ],
+    "recommended_days": 0.5,
+    "reliability_and_weather_note": "",
+    "notable_flat_rides": []
   },
   {
     "id": "prk_01hk000016",
@@ -3640,6 +3900,20 @@
         "status_note": "",
         "other_notes": ""
       }
+    ],
+    "recommended_days": 0.5,
+    "reliability_and_weather_note": "",
+    "notable_flat_rides": [
+      {
+        "name": "Whacky Shack",
+        "category": "dark_ride",
+        "note": "Classic Bill Tracy two-story wooden dark ride."
+      },
+      {
+        "name": "Pirate's Cove",
+        "category": "dark_ride",
+        "note": "Nostalgic Bill Tracy walkthrough funhouse."
+      }
     ]
   },
   {
@@ -3770,6 +4044,20 @@
         "status_note": "",
         "other_notes": ""
       }
+    ],
+    "recommended_days": 0.5,
+    "reliability_and_weather_note": "",
+    "notable_flat_rides": [
+      {
+        "name": "Boat Chute",
+        "category": "water_ride",
+        "note": "Oldest operating mill chute ride in the United States (1927)."
+      },
+      {
+        "name": "Oh-Zone!",
+        "category": "thrill_flat",
+        "note": "Drop tower perched over the lakeside midway."
+      }
     ]
   },
   {
@@ -3868,7 +4156,8 @@
         "records_and_pedigree": "World records upon 2014 debut: Steepest drop (85°), fastest speed (72 mph), tallest drop (180 ft) on wood",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk180002",
@@ -3897,7 +4186,8 @@
         "records_and_pedigree": "World Record: Steepest beyond-vertical drop on a dive coaster (107.5°, debut 2025)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk180003",
@@ -3926,7 +4216,8 @@
         "records_and_pedigree": "World's first B&M Hyper Twister (1999)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk180004",
@@ -3955,7 +4246,8 @@
         "records_and_pedigree": "World Record: Fastest inversion on Earth (60 mph); 0-78 mph in 1.8 seconds",
         "operations_notes": "Moderate reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk180005",
@@ -3981,7 +4273,8 @@
         "records_and_pedigree": "World's first inverted roller coaster (1992); ACE Roller Coaster Landmark",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk180006",
@@ -4007,7 +4300,8 @@
         "records_and_pedigree": "Opening day 1976 classic; ACE Landmark; one of the last operating in the world",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk180007",
@@ -4033,7 +4327,8 @@
         "records_and_pedigree": "B&M Wing Coaster (opened 2012)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk180008",
@@ -4059,7 +4354,8 @@
         "records_and_pedigree": "Built in-house by Six Flags (1995); modeled after the Coney Island Cyclone",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk180009",
@@ -4085,7 +4381,8 @@
         "records_and_pedigree": "Curtis Summers / Intamin 1981 classic; massive twin wooden structure",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk180010",
@@ -4111,7 +4408,8 @@
         "records_and_pedigree": "B&M prototype flying coaster layout (2003)",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk180011",
@@ -4137,7 +4435,8 @@
         "records_and_pedigree": "Intamin LIM impulse shuttle",
         "operations_notes": "Moderate reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk180012",
@@ -4163,7 +4462,8 @@
         "records_and_pedigree": "Opening day 1976 Arrow looper upgraded with demon rock theme",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk180013",
@@ -4192,7 +4492,8 @@
         "records_and_pedigree": "Mack enclosed wild mouse",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk180014",
@@ -4218,7 +4519,8 @@
         "records_and_pedigree": "Allan Herschell 1950 classic relocated from Kiddieland; ACE Coaster Classic",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk180015",
@@ -4244,7 +4546,8 @@
         "records_and_pedigree": "Vekoma 207m junior coaster in Camp Cartoon",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk180016",
@@ -4326,6 +4629,30 @@
         "operations_notes": "Vulnerable reliability; Low queue capacity.",
         "status_note": "Closed in 2007.",
         "other_notes": ""
+      }
+    ],
+    "recommended_days": 2,
+    "reliability_and_weather_note": "Well-run legacy Six Flags operations overall, though Maxx Force and Goliath see intermittent downtime and Chicago-area summer crowds spike on weekends.",
+    "notable_flat_rides": [
+      {
+        "name": "Sky Striker",
+        "category": "thrill_flat",
+        "note": "Massive 172-ft Zamperla Giga Discovery pendulum."
+      },
+      {
+        "name": "Justice League: Battle for Metropolis",
+        "category": "dark_ride",
+        "note": "4D interactive Sally Dark Ride with physical sets and screens."
+      },
+      {
+        "name": "Giant Drop",
+        "category": "thrill_flat",
+        "note": "227-ft Intamin freefall drop tower."
+      },
+      {
+        "name": "Columbia Carousel",
+        "category": "classic_flat",
+        "note": "Iconic double-decker carousel anchoring the entrance plaza."
       }
     ]
   },
@@ -4572,7 +4899,10 @@
         "status_note": "",
         "other_notes": ""
       }
-    ]
+    ],
+    "recommended_days": 1,
+    "reliability_and_weather_note": "Lake Michigan coastal weather cools peak heat, though thunderstorms roll through occasionally; steady but relaxed ride ops.",
+    "notable_flat_rides": []
   },
   {
     "id": "prk_01hk000020",
@@ -4876,6 +5206,20 @@
         "status_note": "",
         "other_notes": ""
       }
+    ],
+    "recommended_days": 1,
+    "reliability_and_weather_note": "Midwest summer heat and storms occasionally delay rides; dispatch consistency varies outside peak summer weekends.",
+    "notable_flat_rides": [
+      {
+        "name": "Justice League: Battle for Metropolis",
+        "category": "dark_ride",
+        "note": "Acclaimed 4D interactive Sally Dark Ride."
+      },
+      {
+        "name": "Catwoman Whip",
+        "category": "thrill_flat",
+        "note": "High-speed rotating whip thrill flat ride."
+      }
     ]
   },
   {
@@ -4972,7 +5316,8 @@
         "records_and_pedigree": "Tallest, fastest, and longest non-launched Giga Coaster in North America; multi-time Golden Ticket #1 Steel Coaster",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk210002",
@@ -5001,7 +5346,8 @@
         "records_and_pedigree": "Mack Rides custom double-launch coaster (opened 2019)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk210003",
@@ -5032,7 +5378,8 @@
         "records_and_pedigree": "B&M hyper powerhouse; re-themed from Intimidator in 2024",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk210004",
@@ -5061,7 +5408,8 @@
         "records_and_pedigree": "Top Gun / Afterburn (B&M Invert, 1999)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk210005",
@@ -5087,7 +5435,8 @@
         "records_and_pedigree": "International Coasters Inc. 1994 classic",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk210006",
@@ -5113,7 +5462,8 @@
         "records_and_pedigree": "First roller coaster in the world with four inversions upon 1980 debut (Arrow)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk210007",
@@ -5139,7 +5489,8 @@
         "records_and_pedigree": "Carowinds' original coaster operating since 1973 opening day",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk210008",
@@ -5165,7 +5516,8 @@
         "records_and_pedigree": "Vekoma Boomerang upgraded with MK1212 vest-restraint trains",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk210009",
@@ -5191,7 +5543,8 @@
         "records_and_pedigree": "Mack Rides wild mouse",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk210010",
@@ -5217,7 +5570,8 @@
         "records_and_pedigree": "Vekoma junior inverted coaster (formerly Flying Ace Aerial Chase)",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk210011",
@@ -5243,7 +5597,8 @@
         "records_and_pedigree": "1975 John C. Allen / PTC classic; ACE Coaster Classic",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk210012",
@@ -5269,7 +5624,32 @@
         "records_and_pedigree": "ART Engineering family launch coaster in Camp Snoopy",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
+      }
+    ],
+    "recommended_days": 1,
+    "reliability_and_weather_note": "Summer afternoon thunderstorms pause outdoor coasters across the park; weekday visits generally see smooth B&M operations.",
+    "notable_flat_rides": [
+      {
+        "name": "Electro-Spin",
+        "category": "thrill_flat",
+        "note": "Chaotic Mondial Top Scan inverting flat ride."
+      },
+      {
+        "name": "Air Racers",
+        "category": "thrill_flat",
+        "note": "Interactive aviation-themed Aeronautica Landing thrill ride."
+      },
+      {
+        "name": "Drop Tower",
+        "category": "thrill_flat",
+        "note": "160-ft freefall drop tower near the state line."
+      },
+      {
+        "name": "Boo Blasters on Boo Hill",
+        "category": "dark_ride",
+        "note": "Family interactive laser-tag haunted house dark ride."
       }
     ]
   },
@@ -5426,7 +5806,10 @@
         "status_note": "",
         "other_notes": ""
       }
-    ]
+    ],
+    "recommended_days": 0.5,
+    "reliability_and_weather_note": "",
+    "notable_flat_rides": []
   },
   {
     "id": "prk_01hk000023",
@@ -5722,7 +6105,10 @@
         "status_note": "Closed in 1999.",
         "other_notes": ""
       }
-    ]
+    ],
+    "recommended_days": 1,
+    "reliability_and_weather_note": "Lake-effect winds and variable staffing can trigger occasional temporary closures or single-train ops.",
+    "notable_flat_rides": []
   },
   {
     "id": "prk_01hk000024",
@@ -5820,7 +6206,8 @@
         "records_and_pedigree": "World's largest underflip inversion (opened 2023); Golden Ticket Best New Coaster of 2023",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "free_lockers"
       },
       {
         "id": "cst_01hk240002",
@@ -5849,7 +6236,8 @@
         "records_and_pedigree": "Intamin high-speed cable lift; upgraded in 2024 with upgraded comfortable lap restraints",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "free_lockers"
       },
       {
         "id": "cst_01hk240003",
@@ -5878,7 +6266,8 @@
         "records_and_pedigree": "Tallest, fastest, and longest coaster in Hersheypark history (opened 2020)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "free_lockers"
       },
       {
         "id": "cst_01hk240004",
@@ -5907,7 +6296,8 @@
         "records_and_pedigree": "Intamin hydraulic launch prototype (2004); first coaster with Flying Snake Dive",
         "operations_notes": "Moderate reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk240005",
@@ -5933,7 +6323,8 @@
         "records_and_pedigree": "Custom B&M invert engineering navigating protected Spring Creek wetlands (1998)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk240006",
@@ -5959,7 +6350,8 @@
         "records_and_pedigree": "Intamin 97° beyond-vertical drop landmark (2008)",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk240007",
@@ -5985,7 +6377,8 @@
         "records_and_pedigree": "GCI dueling masterpiece (opened 2000)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk240008",
@@ -6011,7 +6404,8 @@
         "records_and_pedigree": "1946 Herbert Schmeck / PTC classic; ACE Coaster Landmark",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk240009",
@@ -6037,7 +6431,8 @@
         "records_and_pedigree": "First modern looping roller coaster on the East Coast (1977); ACE Landmark",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk240010",
@@ -6066,7 +6461,8 @@
         "records_and_pedigree": "First indoor spinning glow-coaster in the United States (Maurer, 2015)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk240011",
@@ -6092,7 +6488,8 @@
         "records_and_pedigree": "Formerly Sidewinder (1991); fully overhauled with Jolly Rancher sensory theming in 2022",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk240012",
@@ -6118,7 +6515,8 @@
         "records_and_pedigree": "Maurer Rides standard wild mouse (opened 1999)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk240013",
@@ -6144,7 +6542,8 @@
         "records_and_pedigree": "1974 Arrow Dynamics runaway mine train classic",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk240014",
@@ -6170,7 +6569,8 @@
         "records_and_pedigree": "Zamperla family kiddie coaster (opened 2014)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk240015",
@@ -6225,6 +6625,30 @@
         "operations_notes": "Moderate reliability; Low queue capacity.",
         "status_note": "Closed in 2012.",
         "other_notes": ""
+      }
+    ],
+    "recommended_days": 2,
+    "reliability_and_weather_note": "Hilly, sprawling layout causes backtracking; dispatches can lag on peak weekends, and heavy summer crowds build quickly at Wildcat’s Revenge, Skyrush, and Candymonium.",
+    "notable_flat_rides": [
+      {
+        "name": "Reese's Cupfusion",
+        "category": "dark_ride",
+        "note": "High-energy interactive shooting dark ride."
+      },
+      {
+        "name": "Triple Tower",
+        "category": "thrill_flat",
+        "note": "Trio of S&S towers in three height tiers."
+      },
+      {
+        "name": "Kissing Tower",
+        "category": "observation",
+        "note": "Rotating 330-ft cabin with views of Hershey town and hills."
+      },
+      {
+        "name": "Coal Cracker",
+        "category": "water_ride",
+        "note": "Beloved classic Arrow hydro-flume with a sneaky bunny hop."
       }
     ]
   },
@@ -6370,7 +6794,10 @@
         "status_note": "",
         "other_notes": ""
       }
-    ]
+    ],
+    "recommended_days": 0.5,
+    "reliability_and_weather_note": "",
+    "notable_flat_rides": []
   },
   {
     "id": "prk_01hk000026",
@@ -6477,7 +6904,10 @@
         "status_note": "",
         "other_notes": ""
       }
-    ]
+    ],
+    "recommended_days": 0.5,
+    "reliability_and_weather_note": "",
+    "notable_flat_rides": []
   },
   {
     "id": "prk_01hk000027",
@@ -6555,7 +6985,10 @@
         "status_note": "",
         "other_notes": ""
       }
-    ]
+    ],
+    "recommended_days": 0.5,
+    "reliability_and_weather_note": "",
+    "notable_flat_rides": []
   },
   {
     "id": "prk_01hk000028",
@@ -6738,6 +7171,20 @@
         "status_note": "Closed in 2003.",
         "other_notes": ""
       }
+    ],
+    "recommended_days": 0.5,
+    "reliability_and_weather_note": "",
+    "notable_flat_rides": [
+      {
+        "name": "Carousel",
+        "category": "classic_flat",
+        "note": "Classic family carousel anchoring the shaded midway."
+      },
+      {
+        "name": "Log Flume",
+        "category": "water_ride",
+        "note": "Traditional lakeside log flume ride."
+      }
     ]
   },
   {
@@ -6831,7 +7278,8 @@
         "records_and_pedigree": "World Record: Most inversions on any launched roller coaster in North America (9; debut 2025/2026)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk290002",
@@ -6857,7 +7305,8 @@
         "records_and_pedigree": "B&M's very first Giga coaster (2012); tallest and fastest roller coaster in Canada",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk290003",
@@ -6883,7 +7332,8 @@
         "records_and_pedigree": "Tallest, fastest, and longest dive coaster on Earth upon debut; only dive coaster with a 360° vertical loop",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk290004",
@@ -6909,7 +7359,8 @@
         "records_and_pedigree": "B&M Hyper airtime powerhouse (opened 2008)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk290005",
@@ -6935,7 +7386,8 @@
         "records_and_pedigree": "Fastest Arrow suspended swinging coaster in operation (1991)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk290006",
@@ -6961,7 +7413,8 @@
         "records_and_pedigree": "Opening day 1981 classic; modeled after the historic Coney Island Wildcat",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk290007",
@@ -6987,7 +7440,8 @@
         "records_and_pedigree": "Opening day 1981 Curtis Summers / Taft design",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk290008",
@@ -7013,7 +7467,8 @@
         "records_and_pedigree": "Opening day 1981 Arrow classic",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk290009",
@@ -7041,7 +7496,8 @@
         "records_and_pedigree": "Premier Rides triple-launch family coaster (2005)",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk290010",
@@ -7070,7 +7526,8 @@
         "records_and_pedigree": "Vekoma Boomerang model (opened 1987)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk290011",
@@ -7096,7 +7553,8 @@
         "records_and_pedigree": "Vekoma SLC standard (opened 1995 as Top Gun)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk290012",
@@ -7122,7 +7580,8 @@
         "records_and_pedigree": "Zamperla Volare flying coaster (opened 2004 as Tomb Raider: The Ride)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk290013",
@@ -7148,7 +7607,8 @@
         "records_and_pedigree": "Mack large-scale wild mouse (opened 1999)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk290014",
@@ -7174,7 +7634,8 @@
         "records_and_pedigree": "Vekoma junior inverted coaster in KidZville (opened 2001)",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk290015",
@@ -7200,7 +7661,8 @@
         "records_and_pedigree": "Opening day 1981 Herbert Schmeck / PTC classic; ACE Coaster Classic",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk290016",
@@ -7226,7 +7688,8 @@
         "records_and_pedigree": "ART Engineering launch coaster added to Planet Snoopy in 2023",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk290017",
@@ -7252,7 +7715,8 @@
         "records_and_pedigree": "E&F Miler kiddie coaster in KidZville",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk290018",
@@ -7280,6 +7744,35 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "Closed in 2014.",
         "other_notes": ""
+      }
+    ],
+    "recommended_days": 2,
+    "reliability_and_weather_note": "Heavy Greater Toronto Area crowds and high-wind holds on Leviathan and Yukon Striker frequently push wait times up on summer weekends.",
+    "notable_flat_rides": [
+      {
+        "name": "Sledge Hammer",
+        "category": "thrill_flat",
+        "note": "Rare one-of-a-kind Huss Jump² bouncing over water."
+      },
+      {
+        "name": "Tundra Twister",
+        "category": "thrill_flat",
+        "note": "High-intensity Mondial Avalanche spinning arm ride."
+      },
+      {
+        "name": "Skyhawk",
+        "category": "thrill_flat",
+        "note": "Interactive Gerstlauer Sky Roller where riders spin their own wings."
+      },
+      {
+        "name": "Psyclone",
+        "category": "thrill_flat",
+        "note": "Giant swinging pendulum with strong crest airtime."
+      },
+      {
+        "name": "Shockwave",
+        "category": "thrill_flat",
+        "note": "Aggressive Mondial Top Scan looping high above the midway."
       }
     ]
   },
@@ -7380,7 +7873,8 @@
         "records_and_pedigree": "Intamin Giga benchmark (formerly Intimidator 305 / Project 305)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk300002",
@@ -7409,7 +7903,8 @@
         "records_and_pedigree": "World's tallest and longest launched wing coaster (opened 2025)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk300003",
@@ -7440,7 +7935,8 @@
         "records_and_pedigree": "RMC conversion of Hurler (opened 2018)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "metal_detector"
       },
       {
         "id": "cst_01hk300004",
@@ -7468,7 +7964,8 @@
         "records_and_pedigree": "World's longest floorless roller coaster (4,210 ft; relocated from Geauga Lake)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk300005",
@@ -7497,7 +7994,8 @@
         "records_and_pedigree": "1982 Curtis Summers classic; comprehensively reprofiled by The Gravity Group in 2023",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk300006",
@@ -7523,7 +8021,8 @@
         "records_and_pedigree": "Opening day 1975 John C. Allen / PTC classic (formerly Rebel Yell); ACE Landmark",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk300007",
@@ -7554,7 +8053,8 @@
         "records_and_pedigree": "World's first LIM-launched roller coaster (tied with Kings Island sister ride, 1996)",
         "operations_notes": "Moderate reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk300008",
@@ -7580,7 +8080,8 @@
         "records_and_pedigree": "One of only a few remaining Mack Rides bobsled coasters operating globally (formerly Avalanche)",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk300009",
@@ -7606,7 +8107,8 @@
         "records_and_pedigree": "S&S 4D Free Spin centerpiece of Jungle X-Pedition (opened 2022)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk300010",
@@ -7634,7 +8136,8 @@
         "records_and_pedigree": "Premier Rides triple-launch family coaster (2006)",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk300011",
@@ -7660,7 +8163,8 @@
         "records_and_pedigree": "Mack Rides large-scale wild mouse (formerly Ricochet, opened 2002)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk300012",
@@ -7686,7 +8190,8 @@
         "records_and_pedigree": "1975 John C. Allen / PTC classic (formerly Scooby-Doo); ACE Coaster Classic",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk300013",
@@ -7712,7 +8217,8 @@
         "records_and_pedigree": "E&F Miler children's coaster in Planet Snoopy",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk300014",
@@ -7767,6 +8273,30 @@
         "operations_notes": "Vulnerable reliability; Low queue capacity.",
         "status_note": "Closed in 2007.",
         "other_notes": ""
+      }
+    ],
+    "recommended_days": 1,
+    "reliability_and_weather_note": "Humid mid-Atlantic summers can trigger afternoon storms; Pantherian and Flight of Fear see occasional technical delays.",
+    "notable_flat_rides": [
+      {
+        "name": "Delirium",
+        "category": "thrill_flat",
+        "note": "Giant Huss Frisbee swinging across Candy Apple Grove."
+      },
+      {
+        "name": "Drop Tower",
+        "category": "thrill_flat",
+        "note": "305-ft gyro drop tower."
+      },
+      {
+        "name": "WindSeeker",
+        "category": "observation",
+        "note": "301-ft swing tower overlooking the skyline."
+      },
+      {
+        "name": "Bad Apple",
+        "category": "classic_flat",
+        "note": "Classic wheel-style inverting flat ride with standout night lighting."
       }
     ]
   },
@@ -7997,6 +8527,35 @@
         "status_note": "",
         "other_notes": ""
       }
+    ],
+    "recommended_days": 1,
+    "reliability_and_weather_note": "Pay-per-ride/wristband operations are impressively efficient, though heavy rain can suspend classic coasters and the valley sits on a historic flood plain.",
+    "notable_flat_rides": [
+      {
+        "name": "Haunted Mansion",
+        "category": "dark_ride",
+        "note": "Legendary old-school Pretzel-style dark ride with jump scares."
+      },
+      {
+        "name": "Flyer",
+        "category": "classic_flat",
+        "note": "Iconic Bisch-Rocco flying scooters famous for snapping cables."
+      },
+      {
+        "name": "Grand Carousel",
+        "category": "classic_flat",
+        "note": "1913 Dentzel carousel with a working brass ring machine."
+      },
+      {
+        "name": "Skooter Bumper Cars",
+        "category": "classic_flat",
+        "note": "Hard-hitting historic wooden-floor Lusse bumper cars."
+      },
+      {
+        "name": "Power Surge",
+        "category": "thrill_flat",
+        "note": "High-energy tumbling Zamperla flat ride."
+      }
     ]
   },
   {
@@ -8211,7 +8770,10 @@
         "status_note": "Closed in 2007.",
         "other_notes": ""
       }
-    ]
+    ],
+    "recommended_days": 0.5,
+    "reliability_and_weather_note": "Frequent single-train operations and variable dispatch speeds stretch waits on Hades 360 and Zeus during peak Dells summer weeks.",
+    "notable_flat_rides": []
   },
   {
     "id": "prk_01hk000033",
@@ -8291,6 +8853,25 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": ""
+      }
+    ],
+    "recommended_days": 0.5,
+    "reliability_and_weather_note": "",
+    "notable_flat_rides": [
+      {
+        "name": "Giant Slide",
+        "category": "classic_flat",
+        "note": "Beloved retro park slide staple."
+      },
+      {
+        "name": "Tilt-A-Whirl",
+        "category": "classic_flat",
+        "note": "Classic budget-friendly midway spinner."
+      },
+      {
+        "name": "Scrambler",
+        "category": "classic_flat",
+        "note": "Timeless three-arm spinning family flat."
       }
     ]
   },
@@ -8374,7 +8955,8 @@
         "records_and_pedigree": "Northeast's premier modern dive coaster (opened 2024)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk340002",
@@ -8400,7 +8982,8 @@
         "records_and_pedigree": "D.H. Morgan Manufacturing hypercoaster benchmark (1997)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk340003",
@@ -8426,7 +9009,8 @@
         "records_and_pedigree": "Custom B&M invert layout (opened 2001)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk340004",
@@ -8452,7 +9036,8 @@
         "records_and_pedigree": "Only coaster in the world with a pre-lift Jo-Jo roll (B&M, 2005)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk340005",
@@ -8478,7 +9063,8 @@
         "records_and_pedigree": "Intamin LIM impulse shuttle (formerly Voodoo)",
         "operations_notes": "Moderate reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk340006",
@@ -8504,7 +9090,8 @@
         "records_and_pedigree": "Centenarian operating since 1923; Herbert Schmeck / PTC classic; ACE Roller Coaster Landmark",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk340007",
@@ -8530,7 +9117,8 @@
         "records_and_pedigree": "Zamperla kiddie coaster (opened 2000)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk340008",
@@ -8585,6 +9173,20 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "Closed in 2008.",
         "other_notes": ""
+      }
+    ],
+    "recommended_days": 1,
+    "reliability_and_weather_note": "Clean, steady operations where the water park pulls heavy summer crowds away from dry-park coasters.",
+    "notable_flat_rides": [
+      {
+        "name": "Demon Drop",
+        "category": "thrill_flat",
+        "note": "Rare surviving Intamin first-generation freefall tower."
+      },
+      {
+        "name": "Dominator",
+        "category": "thrill_flat",
+        "note": "200-ft twin S&S Space Shot / Turbo Drop towers."
       }
     ]
   },
@@ -8675,7 +9277,8 @@
         "records_and_pedigree": "Acclaimed B&M Hypercoaster layout (2006)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk350002",
@@ -8701,7 +9304,8 @@
         "records_and_pedigree": "RMC conversion of Georgia Cyclone (2018)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk350003",
@@ -8727,7 +9331,8 @@
         "records_and_pedigree": "Schwarzkopf masterpiece (1978); ACE Roller Coaster Landmark",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk350004",
@@ -8753,7 +9358,8 @@
         "records_and_pedigree": "B&M Invert mirrored layout",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk350005",
@@ -8779,7 +9385,8 @@
         "records_and_pedigree": "Prototype B&M Flying coaster layout (2002)",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk350006",
@@ -8805,7 +9412,8 @@
         "records_and_pedigree": "Regarded as smoothest B&M stand-up coaster ever built (1999)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk350007",
@@ -8831,7 +9439,8 @@
         "records_and_pedigree": "1973 John C. Allen / PTC classic; ACE Roller Coaster Landmark",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk350008",
@@ -8857,7 +9466,8 @@
         "records_and_pedigree": "Gerstlauer Euro-Fighter with lap bars",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk350009",
@@ -8883,7 +9493,8 @@
         "records_and_pedigree": "Opening day 1967 Arrow mine train classic",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk350010",
@@ -8909,7 +9520,8 @@
         "records_and_pedigree": "Chance Rides family coaster in DC Super Hero plaza",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk350011",
@@ -8935,7 +9547,27 @@
         "records_and_pedigree": "Skyline Attractions twin racing design (2023)",
         "operations_notes": "Moderate reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
+      }
+    ],
+    "recommended_days": 1,
+    "reliability_and_weather_note": "Historically slower dispatches and periodic single-train operations can stretch standby waits significantly on busy Saturdays.",
+    "notable_flat_rides": [
+      {
+        "name": "Monster Mansion",
+        "category": "dark_ride",
+        "note": "Beloved classic animatronic boat dark ride — a true park jewel."
+      },
+      {
+        "name": "Acrophobia",
+        "category": "thrill_flat",
+        "note": "Intense floorless stand-up tilt drop tower."
+      },
+      {
+        "name": "Pandemonium",
+        "category": "thrill_flat",
+        "note": "Giant swinging pendulum towering over the midway."
       }
     ]
   },
@@ -9047,7 +9679,10 @@
         "status_note": "",
         "other_notes": ""
       }
-    ]
+    ],
+    "recommended_days": 0.5,
+    "reliability_and_weather_note": "",
+    "notable_flat_rides": []
   },
   {
     "id": "prk_01hk000037",
@@ -9150,7 +9785,8 @@
         "records_and_pedigree": "Marketed as world's fastest multi-launch coaster upon 2022 debut",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk370002",
@@ -9179,7 +9815,8 @@
         "records_and_pedigree": "World's first B&M Hypercoaster (1999); established modern floater airtime benchmark",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk370003",
@@ -9208,7 +9845,8 @@
         "records_and_pedigree": "Tallest and fastest complete-circuit inverted coaster on Earth upon debut (1997)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk370004",
@@ -9234,7 +9872,8 @@
         "records_and_pedigree": "World's first floorless dive coaster (B&M, 2007)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk370005",
@@ -9263,7 +9902,8 @@
         "records_and_pedigree": "Pioneering indoor vertical track-drop mechanism in North America (Zierer, 2012)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk370006",
@@ -9289,7 +9929,8 @@
         "records_and_pedigree": "World's only remaining interlocking loops (1978 Arrow classic; ACE Landmark; retracked 2024)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk370007",
@@ -9318,7 +9959,8 @@
         "records_and_pedigree": "All-weather indoor multi-launch straddle coaster (Intamin, opened 2023)",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk370008",
@@ -9344,7 +9986,8 @@
         "records_and_pedigree": "GCI family-thrill wooden twister (opened 2017)",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk370009",
@@ -9370,7 +10013,8 @@
         "records_and_pedigree": "Zierer family coaster in Sesame Street Forest of Fun",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk370010",
@@ -9425,6 +10069,30 @@
         "operations_notes": "Moderate reliability; High queue capacity.",
         "status_note": "Closed in 1998.",
         "other_notes": ""
+      }
+    ],
+    "recommended_days": 1,
+    "reliability_and_weather_note": "Coastal Virginia heat and afternoon thunderstorms regularly trigger temporary ride closures; deep ravine terrain adds extra walking time between themed villages.",
+    "notable_flat_rides": [
+      {
+        "name": "Finnegan's Flyer",
+        "category": "thrill_flat",
+        "note": "S&S Screamin’ Swing perched on the edge of the ravine."
+      },
+      {
+        "name": "Escape from Pompeii",
+        "category": "water_ride",
+        "note": "Theatrical shoot-the-chutes packed with indoor fire effects."
+      },
+      {
+        "name": "Le Scoot",
+        "category": "water_ride",
+        "note": "Scenic classic log flume through wooded terrain."
+      },
+      {
+        "name": "Skyride",
+        "category": "observation",
+        "note": "Triangular gondola loop linking three European villages."
       }
     ]
   },
@@ -9693,6 +10361,25 @@
         "status_note": "Closed in 2019.",
         "other_notes": ""
       }
+    ],
+    "recommended_days": 1,
+    "reliability_and_weather_note": "Generally steady regional operations; summer Midwest storms can pause outdoor coasters mid-afternoon.",
+    "notable_flat_rides": [
+      {
+        "name": "Underground",
+        "category": "dark_ride",
+        "note": "Quirky Iowa-famous indoor dark-ride/coaster hybrid."
+      },
+      {
+        "name": "Space Shot",
+        "category": "thrill_flat",
+        "note": "Classic S&S shot tower framing the midway."
+      },
+      {
+        "name": "Giant Sky Wheel",
+        "category": "observation",
+        "note": "Double Ferris wheel centerpiece visible across the park."
+      }
     ]
   },
   {
@@ -9789,7 +10476,8 @@
         "records_and_pedigree": "Steepest drop on a traditional-style wooden coaster upon debut (76°); Golden Ticket legend",
         "operations_notes": "Moderate reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "metal_detector"
       },
       {
         "id": "cst_01hk390002",
@@ -9818,7 +10506,8 @@
         "records_and_pedigree": "Pinnacle B&M hyper installation (opened 2001)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk390003",
@@ -9847,7 +10536,8 @@
         "records_and_pedigree": "World's longest and tallest single-rail coaster upon 2021 debut (RMC)",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk390004",
@@ -9875,7 +10565,8 @@
         "records_and_pedigree": "World's first floorless roller coaster (B&M, opened 1999)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk390005",
@@ -9901,7 +10592,8 @@
         "records_and_pedigree": "First Vekoma Super Boomerang in North America",
         "operations_notes": "Moderate reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk390006",
@@ -9927,7 +10619,8 @@
         "records_and_pedigree": "Classic high-G B&M invert installation",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk390007",
@@ -9953,7 +10646,8 @@
         "records_and_pedigree": "B&M Flying Coaster installation (2003)",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk390008",
@@ -9979,7 +10673,8 @@
         "records_and_pedigree": "S&S 4D Free Spin model",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk390009",
@@ -10008,7 +10703,8 @@
         "records_and_pedigree": "Intamin indoor coaster (opened 1996)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk390010",
@@ -10034,7 +10730,8 @@
         "records_and_pedigree": "Operating since 1974 opening day; Arrow classic; ACE Roller Coaster Landmark",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk390011",
@@ -10063,7 +10760,8 @@
         "records_and_pedigree": "Mack enclosed wild mouse",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk390012",
@@ -10089,7 +10787,8 @@
         "records_and_pedigree": "Zierer Tivoli Large model (opened 1999)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk390013",
@@ -10115,7 +10814,8 @@
         "records_and_pedigree": "Zamperla kiddie oval (opened 1999)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       },
       {
         "id": "cst_01hk390014",
@@ -10255,6 +10955,25 @@
         "status_note": "Closed in 2007.",
         "other_notes": ""
       }
+    ],
+    "recommended_days": 2,
+    "reliability_and_weather_note": "Operations and dispatch speeds can be inconsistent on peak weekends; open coastal plains mean wind holds occasionally affect taller coasters.",
+    "notable_flat_rides": [
+      {
+        "name": "Justice League: Battle for Metropolis",
+        "category": "dark_ride",
+        "note": "High-tech interactive 4D dark ride."
+      },
+      {
+        "name": "Wonder Woman Lasso of Truth",
+        "category": "thrill_flat",
+        "note": "Massive 172-ft Zamperla Giga Discovery pendulum."
+      },
+      {
+        "name": "Houdini's Great Escape",
+        "category": "dark_ride",
+        "note": "Rare North American Vekoma Madhouse optical-illusion ride."
+      }
     ]
   },
   {
@@ -10388,7 +11107,10 @@
         "status_note": "",
         "other_notes": ""
       }
-    ]
+    ],
+    "recommended_days": 0.5,
+    "reliability_and_weather_note": "Ocean breezes and coastal storms can pause boardwalk coasters; hours shift significantly outside peak summer.",
+    "notable_flat_rides": []
   },
   {
     "id": "prk_01hk000041",
@@ -10548,7 +11270,10 @@
         "status_note": "",
         "other_notes": ""
       }
-    ]
+    ],
+    "recommended_days": 0.5,
+    "reliability_and_weather_note": "Coastal wind and evening sea-breeze weather can briefly hold taller attractions; tight pier operating schedule in shoulder season.",
+    "notable_flat_rides": []
   },
   {
     "id": "prk_01hk000042",
@@ -10809,6 +11534,30 @@
         "status_note": "",
         "other_notes": ""
       }
+    ],
+    "recommended_days": 2,
+    "reliability_and_weather_note": "Ozark thunderstorms can pause outdoor rides; steep terrain, Marvel Cave tour waits, and craftsman stops make a rushed single day tight.",
+    "notable_flat_rides": [
+      {
+        "name": "Giant Barn Swing",
+        "category": "thrill_flat",
+        "note": "Punchy S&S Screamin’ Swing launching over the hillside."
+      },
+      {
+        "name": "Flooded Mine",
+        "category": "dark_ride",
+        "note": "Classic interactive prison-escape indoor boat ride."
+      },
+      {
+        "name": "Frisco Silver Dollar Line",
+        "category": "classic_flat",
+        "note": "Narrated Ozarks steam train excursion."
+      },
+      {
+        "name": "American Plunge",
+        "category": "water_ride",
+        "note": "Scenic log flume winding through forested hills."
+      }
     ]
   },
   {
@@ -10890,7 +11639,8 @@
         "records_and_pedigree": "Guinness World Record: Steepest roller coaster drop on Earth (121.5°)",
         "operations_notes": "Moderate reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk430002",
@@ -10919,7 +11669,8 @@
         "records_and_pedigree": "World Record: Longest free-spinning roller coaster in the world (2,240 ft)",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk430003",
@@ -10948,7 +11699,8 @@
         "records_and_pedigree": "Intamin launch shuttle with innovative turntable mechanism",
         "operations_notes": "Moderate reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "paid_lockers"
       },
       {
         "id": "cst_01hk430004",
@@ -10977,7 +11729,8 @@
         "records_and_pedigree": "Intamin Half-Pipe model",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "zipper_pockets"
       },
       {
         "id": "cst_01hk430005",
@@ -11006,9 +11759,13 @@
         "records_and_pedigree": "Chance Rides family coaster",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "loose_article_policy": "bins"
       }
-    ]
+    ],
+    "recommended_days": 0.5,
+    "reliability_and_weather_note": "Fully indoor and weatherproof year-round, though individual headliners (Shellraiser, Sandy’s Blasting Bronco) experience periodic unscheduled maintenance closures.",
+    "notable_flat_rides": []
   },
   {
     "id": "prk_01hk000044",
@@ -11289,6 +12046,20 @@
         "status_note": "Closed in 2003.",
         "other_notes": ""
       }
+    ],
+    "recommended_days": 1,
+    "reliability_and_weather_note": "Hot Kansas City summers and occasional storms; generally manageable waits outside Saturday evenings and Halloween Haunt.",
+    "notable_flat_rides": [
+      {
+        "name": "Detonator",
+        "category": "thrill_flat",
+        "note": "Punchy twin S&S launch/drop tower."
+      },
+      {
+        "name": "Fury of the Nile",
+        "category": "water_ride",
+        "note": "Long, heavily wooded river rapids ride."
+      }
     ]
   },
   {
@@ -11527,6 +12298,25 @@
         "status_note": "",
         "other_notes": ""
       }
+    ],
+    "recommended_days": 1,
+    "reliability_and_weather_note": "Oceanfront winds occasionally pause taller coasters across the three piers, and individual pier hours vary by day and shoulder season.",
+    "notable_flat_rides": [
+      {
+        "name": "Ghost Ship",
+        "category": "dark_ride",
+        "note": "Acclaimed walkthrough haunted attraction on Mariner’s Pier."
+      },
+      {
+        "name": "Giant Wheel",
+        "category": "observation",
+        "note": "156-ft icon overlooking the Atlantic beach and boardwalk."
+      },
+      {
+        "name": "it",
+        "category": "thrill_flat",
+        "note": "Thrilling KMG Freak Out pendulum swinging over the pier."
+      }
     ]
   },
   {
@@ -11723,6 +12513,9 @@
         "status_note": "",
         "other_notes": ""
       }
-    ]
+    ],
+    "recommended_days": 1,
+    "reliability_and_weather_note": "South Georgia heat, humidity, and frequent afternoon thunderstorms interrupt coaster operations during summer months.",
+    "notable_flat_rides": []
   }
 ]

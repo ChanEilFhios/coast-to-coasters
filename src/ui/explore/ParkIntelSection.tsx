@@ -5,6 +5,7 @@ import {
   ChevronRight,
   Compass,
   ExternalLink,
+  FerrisWheel,
   Info,
   Sparkles,
   Sun,
@@ -14,10 +15,18 @@ import {
 import { useMemo, useState } from 'react';
 import type { ExploreParkItem } from '../../domain/exploreFilters';
 import { resolveParkIntel } from '../../domain/parkStrategy';
-import type { Household, ShadeRating } from '../../domain/types';
+import type { FlatRideCategory, Household, ShadeRating } from '../../domain/types';
 import MarkdownBlock from '../shared/MarkdownBlock';
 import ParkDiningCard from './ParkDiningCard';
 import ParkLogisticsCard from './ParkLogisticsCard';
+
+const FLAT_CATEGORY_META: Record<FlatRideCategory, { label: string; className: string }> = {
+  thrill_flat: { label: 'Thrill Flat', className: 'bg-rose-500/15 border-rose-400/35 text-rose-200' },
+  dark_ride: { label: 'Dark Ride', className: 'bg-indigo-500/15 border-indigo-400/35 text-indigo-200' },
+  classic_flat: { label: 'Classic', className: 'bg-amber-500/15 border-amber-400/35 text-amber-200' },
+  water_ride: { label: 'Water Ride', className: 'bg-cyan-500/15 border-cyan-400/35 text-cyan-200' },
+  observation: { label: 'Observation', className: 'bg-emerald-500/15 border-emerald-400/35 text-emerald-200' },
+};
 
 interface ParkIntelSectionProps {
   item: ExploreParkItem;
@@ -89,6 +98,36 @@ export default function ParkIntelSection({
                   </li>
                 ))}
               </ul>
+            </div>
+          )}
+
+          {park.notable_flat_rides.length > 0 && (
+            <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-2.5 space-y-1.5 text-xs">
+              <div className="inline-flex items-center gap-1.5 font-bold text-cyan-300">
+                <FerrisWheel className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Notable Flat & Dark Rides</span>
+              </div>
+              <div className="space-y-1.5">
+                {park.notable_flat_rides.map((ride) => {
+                  const meta = FLAT_CATEGORY_META[ride.category];
+                  return (
+                    <div
+                      key={ride.name}
+                      className="rounded-lg bg-slate-900/90 border border-slate-800/90 px-2 py-1.5 space-y-0.5"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <span className="text-[11px] font-semibold text-slate-100">{ride.name}</span>
+                        <span
+                          className={`px-1.5 py-0.5 rounded-full border text-[10px] font-medium ${meta.className}`}
+                        >
+                          {meta.label}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-300 leading-snug">{ride.note}</p>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
 

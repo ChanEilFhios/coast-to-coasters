@@ -16,9 +16,9 @@ const VALID_COLOR_MODES: ReadonlySet<string> = new Set<MapColorMode>([
 
 const VALID_VISIT_LENGTHS: ReadonlySet<string> = new Set<VisitLengthFilter>([
   'half_day',
-  'single_day',
   'full_day',
-  'multi_day',
+  'two_days',
+  'three_days',
 ]);
 
 function isValidRoute(value: string): value is AppRoute {

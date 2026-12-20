@@ -9,6 +9,10 @@ export const CoordinatesSchema = z.object({
 export const ShadeRatingSchema = z.enum(['Excellent', 'Good', 'Moderate', 'Poor', 'Indoor']);
 export const ParkTopographySchema = z.enum(['Flat', 'Rolling Hills', 'Steep / Mountain']);
 export const LooseArticlePolicySchema = z.enum(['bins', 'free_lockers', 'paid_lockers', 'mixed']);
+export const CoasterLooseArticlePolicySchema = z.enum(['bins', 'zipper_pockets', 'free_lockers', 'paid_lockers', 'metal_detector']);
+export const FlatRideCategorySchema = z.enum(['thrill_flat', 'dark_ride', 'classic_flat', 'water_ride', 'observation']);
+export const RecommendedVisitDaysSchema = z.union([z.literal(0.5), z.literal(1), z.literal(2), z.literal(3)]);
+export const NotableFlatRideSchema = z.object({ name: z.string().min(1), category: FlatRideCategorySchema, note: z.string().min(1) });
 export const NightRideTierSchema = z.enum(['legendary', 'great', 'standard']);
 export const OperatingCalendarSchema = z.object({ summary: z.string().default(''), daily_window: z.string().nullable().default(null), weekend_only_windows: z.string().nullable().default(null) });
 export const SeasonalEventSchema = z.object({ name: z.string().min(1), when: z.string().min(1), description: z.string().min(1) });
@@ -41,6 +45,7 @@ export const CoasterSchema = z.object({
   closed_year: z.number().int().min(1880).max(2035).nullable().optional(),
   is_indoor: z.boolean().default(false),
   restraint_type: z.string().min(1).optional(),
+  loose_article_policy: CoasterLooseArticlePolicySchema.optional(),
   night_ride_tier: NightRideTierSchema.default('standard'),
   ride_profile: z.string().default(''),
   records_and_pedigree: z.string().default(''),
@@ -69,6 +74,8 @@ export const ParkSchema = z.object({
   operating_calendar: OperatingCalendarSchema.default({ summary: '', daily_window: null, weekend_only_windows: null }),
   seasonal_events: z.array(SeasonalEventSchema).default([]),
   skip_the_line_name: z.string().default(''),
+  recommended_days: RecommendedVisitDaysSchema.default(1),
+  reliability_and_weather_note: z.string().default(''),
   loose_article_policy: LooseArticlePolicySchema.default('mixed'),
   loose_article_note: z.string().default(''),
   parking_note: z.string().default(''),
@@ -76,6 +83,7 @@ export const ParkSchema = z.object({
   topography: ParkTopographySchema.default('Rolling Hills'),
   overview: z.string().default(''),
   beyond_coasters: z.array(z.string()).default([]),
+  notable_flat_rides: z.array(NotableFlatRideSchema).default([]),
   lineup_summary: z.string().default(''),
   rope_drop_strategy: z.string().default(''),
   shade_and_heat_notes: z.string().default(''),

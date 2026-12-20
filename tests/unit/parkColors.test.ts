@@ -163,10 +163,10 @@ describe('parkColors', () => {
       label: 'Visited',
       textColor: '#ffffff',
     });
-    expect(resolveParkPinColor(kiItem, 'duration').fill).toMatch(/^#[0-9a-f]{6}$/i);
-    expect(resolveParkPinColor(kiItem, 'duration').textColor).toBe(
-      kiItem.visitTier === 'multi_day' ? '#ffffff' : '#0f172a'
-    );
+    expect(resolveParkPinColor(kiItem, 'duration')).toMatchObject({
+      label: '2 Days',
+      textColor: '#0f172a',
+    });
 
     for (const mode of ['chain', 'duration', 'visited'] as const) {
       const legend = buildMapLegend(items, mode);

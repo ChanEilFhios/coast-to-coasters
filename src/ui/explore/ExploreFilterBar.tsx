@@ -189,10 +189,10 @@ export default function ExploreFilterBar({
           }`}
         >
           <option value="">Visit: Any</option>
-          <option value="half_day">Half-Day (≤ 4.5h)</option>
-          <option value="single_day">Single Day (5–8.5h)</option>
-          <option value="full_day">Full Day (9–12h)</option>
-          <option value="multi_day">Multi-Day (12h+)</option>
+          <option value="half_day">1/2 Day</option>
+          <option value="full_day">Full Day</option>
+          <option value="two_days">2 Days</option>
+          <option value="three_days">3 Days</option>
         </select>
 
         {hasActiveFilters && (

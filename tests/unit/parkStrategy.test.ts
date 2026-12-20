@@ -98,6 +98,23 @@ describe('domain/parkStrategy', () => {
     expect(KINGS_ISLAND.shade_rating).toBe('Moderate');
     expect(CEDAR_POINT.shade_rating).toBe('Poor');
     expect(HOLIDAY_WORLD.dining.must_eats.join(' ')).toContain('Thanksgiving Feast');
+
+    expect(CEDAR_POINT.recommended_days).toBe(3);
+    expect(KINGS_ISLAND.recommended_days).toBe(2);
+    expect(CEDAR_POINT.reliability_and_weather_note.length).toBeGreaterThan(0);
+    expect(KINGS_ISLAND.notable_flat_rides.some((r) => r.name.includes('Phantom Theater'))).toBe(
+      true
+    );
+    expect(
+      CEDAR_POINT.coasters.find((c) => c.name === 'Steel Vengeance')?.loose_article_policy
+    ).toBe('metal_detector');
+    expect(KINGS_ISLAND.coasters.find((c) => c.name === 'Orion')?.loose_article_policy).toBe(
+      'paid_lockers'
+    );
+    const hersheypark = PARKS.find((p) => p.slug === 'hersheypark');
+    expect(
+      hersheypark?.coasters.find((c) => c.name === "Wildcat's Revenge")?.loose_article_policy
+    ).toBe('free_lockers');
   });
 
   it('keeps legacy intelligence_markdown fallback working cleanly', () => {

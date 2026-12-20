@@ -13,7 +13,34 @@ import {
   getCoasterHouseholdSummary,
   parseCoasterProfile,
 } from '../../domain/parkStrategy';
-import type { Coaster, CoasterStatus, CoasterTier, Household } from '../../domain/types';
+import type {
+  Coaster,
+  CoasterLooseArticlePolicy,
+  CoasterStatus,
+  CoasterTier,
+  Household,
+} from '../../domain/types';
+
+const LOOSE_ARTICLE_PILLS: Partial<
+  Record<CoasterLooseArticlePolicy, { label: string; className: string }>
+> = {
+  metal_detector: {
+    label: 'Metal Detectors',
+    className: 'bg-rose-500/15 border-rose-500/40 text-rose-200',
+  },
+  paid_lockers: {
+    label: 'Paid Lockers',
+    className: 'bg-amber-500/15 border-amber-500/40 text-amber-200',
+  },
+  free_lockers: {
+    label: 'Free Lockers',
+    className: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200',
+  },
+  zipper_pockets: {
+    label: 'Zipper Pockets',
+    className: 'bg-sky-500/15 border-sky-500/40 text-sky-200',
+  },
+};
 import CoasterCardDetails from './CoasterCardDetails';
 
 const TIER_BADGES: Record<CoasterTier, { label: string; className: string }> = {
@@ -79,6 +106,9 @@ export default function CoasterCard({
   const tierMeta = TIER_BADGES[coaster.tier];
   const statusMeta =
     coaster.status === 'operating' ? null : NON_OPERATING_BADGES[coaster.status];
+  const looseArticlePill = coaster.loose_article_policy
+    ? LOOSE_ARTICLE_PILLS[coaster.loose_article_policy]
+    : undefined;
 
   return (
     <article
@@ -178,6 +208,13 @@ export default function CoasterCard({
             <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-500/35 text-[10px] font-medium text-rose-200">
               <Clock className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
               <span>Long Wait</span>
+            </span>
+          )}
+          {looseArticlePill && (
+            <span
+              className={`px-1.5 py-0.5 rounded border text-[10px] font-medium ${looseArticlePill.className}`}
+            >
+              {looseArticlePill.label}
             </span>
           )}
           {creditSummary.bothRidden && (

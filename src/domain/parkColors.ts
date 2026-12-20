@@ -154,10 +154,10 @@ const FALLBACK_CHAIN_PALETTE: Array<Pick<PinColorSpec, 'fill' | 'stroke' | 'text
 ];
 
 const DURATION_COLOR_SPECS: Record<VisitLengthFilter, PinColorSpec> = {
-  half_day: { label: 'Half-Day (≤ 4.5h)', fill: '#10b981', stroke: '#a7f3d0', textColor: '#0f172a' },
-  single_day: { label: 'Single Day (5–8.5h)', fill: '#0ea5e9', stroke: '#bae6fd', textColor: '#0f172a' },
-  full_day: { label: 'Full Day (9–12h)', fill: '#f59e0b', stroke: '#fde68a', textColor: '#0f172a' },
-  multi_day: { label: 'Multi-Day (12h+)', fill: '#f43f5e', stroke: '#fecdd3', textColor: '#ffffff' },
+  half_day: { label: '1/2 Day', fill: '#10b981', stroke: '#a7f3d0', textColor: '#0f172a' },
+  full_day: { label: 'Full Day', fill: '#0ea5e9', stroke: '#bae6fd', textColor: '#0f172a' },
+  two_days: { label: '2 Days', fill: '#f59e0b', stroke: '#fde68a', textColor: '#0f172a' },
+  three_days: { label: '3 Days', fill: '#f43f5e', stroke: '#fecdd3', textColor: '#ffffff' },
 };
 
 const VISITED_SPECS = {
@@ -262,9 +262,9 @@ export function buildMapLegend(items: ExploreParkItem[], colorBy: MapColorMode):
     colorBy === 'duration'
       ? [
           DURATION_COLOR_SPECS.half_day,
-          DURATION_COLOR_SPECS.single_day,
           DURATION_COLOR_SPECS.full_day,
-          DURATION_COLOR_SPECS.multi_day,
+          DURATION_COLOR_SPECS.two_days,
+          DURATION_COLOR_SPECS.three_days,
         ]
       : [VISITED_SPECS.complete, VISITED_SPECS.visited, VISITED_SPECS.unvisited];
 

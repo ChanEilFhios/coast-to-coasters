@@ -15,7 +15,7 @@ Coast to Coasters is a spatial theme-park strategy, road-trip loop planner, and 
 
 ## 2. Feature Priority Hierarchy
 
-1. **Park Strategy (Highest Priority)**: Baseline visit duration computed from Household Defaults (configured in `Settings`) as uniform standby estimates alongside park vibe, shade/heat strategy, signature dining gems, nearby sister-park clusters, and experience-first ride profiles (*why* a coaster is memorable—not raw stat spreadsheets).
+1. **Park Strategy (Highest Priority)**: Curated recommended visit days (`1/2 Day` / `Full Day` / `2 Days` / `3 Days`, shifted by Household `Touring Style` defaults) paired with reliability/weather notes, park vibe, shade/heat strategy, notable flat & dark ride highlights, signature dining gems, nearby sister-park clusters, park- and ride-level loose-article policies, and experience-first ride profiles (*why* a coaster is memorable—not raw stat spreadsheets).
 2. **Road Trips**: Spatial park clusters color-coded by chain, multi-day circular loops returning to Mason, OH, interactive Time-to-Conquer trip & day modeling (`Touring Style`, `Party Pace`, `Day/Crowds` tied to trip dates, and `Credit Scope`, seeded from Household Defaults), driving-cap and sister-park double-header feasibility rules, "on-the-way" corridor stepping-stones, day/hotel notes, and one-tap Google Maps leg handoff.
 3. **Credits & Ride Memory**: Shared His-and-Hers ride tracking, credit gaps ("one rode, other hasn't"), night rides, `never_again` flags, and personal ride notes that feed directly back into future return-trip planning.
 
@@ -43,7 +43,7 @@ Coast to Coasters is a spatial theme-park strategy, road-trip loop planner, and 
   * Interactive chain-colored park map (`Color By`: Chain / Visit Length / Visited).
   * Unified search bar matching both parks and coasters (e.g., searching a ride selects its park and highlights the ride).
   * Filter pills for chain, max drive time from home, visit duration tier, and unridden headliners; clicking a park reveals drive times from home and highlights nearby sister parks.
-  * Dual-mode Park Sheet (**Strategy Mode** off-site: destination overview with simplified duration badge, park intel including uniform standby estimate, sister parks, experience-first ride roster + His-and-Hers credit/note updates; **In-Park Mode** on-site: one-handed checklist at the top with quick ride/note/dining tabs).
+  * Dual-mode Park Sheet (**Strategy Mode** off-site: destination overview with curated visit-day badge, park intel including reliability/weather notes, notable flat & dark rides, sister parks, experience-first ride roster with per-ride loose-article badges + His-and-Hers credit/note updates; **In-Park Mode** on-site: one-handed checklist at the top with quick ride/note/dining tabs).
 * **`Trips` (Road Trip Loops & Feasibility)**:
   * Interactive route loops drawn on the map showing directed leg drive times, interactive Time-to-Conquer trip/day pacing & crowd controls (seeded from Household Defaults in `Settings`), corridor stepping-stone parks along highway arteries, `planningMath` constraint health badges (driving caps, double-header rules), day/hotel notes, and Google Maps handoff.
 * **`Log` (Shared Ride Memory & History — Wife-Friendly View)**:

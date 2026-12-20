@@ -2,8 +2,8 @@ import { ArrowLeft, Droplets, FilterX, Map as MapIcon, Maximize2, Star } from 'l
 import { useMemo } from 'react';
 import type { ExploreParkItem } from '../../domain/exploreFilters';
 import { getParkChainMonogram, resolveParkPinColor } from '../../domain/parkColors';
+import { formatVisitDaysLabel } from '../../domain/pacingMath';
 import {
-  formatSimpleVisitDays,
   resolveParkIntel,
   type SisterParkItem,
 } from '../../domain/parkStrategy';
@@ -54,7 +54,7 @@ export default function ParkStrategySheet({
   const headerDotColor = resolveParkPinColor(item, colorBy);
   const headerMonogram = getParkChainMonogram(item.park.chain);
   const intel = useMemo(() => resolveParkIntel(item.park), [item.park]);
-  const simpleDuration = formatSimpleVisitDays(item.baseline.durationHours);
+  const simpleDuration = formatVisitDaysLabel(item.effectiveVisitDays);
   const isMobileFullSheet = mobileExploreMode === 'list';
 
   const sheetContainerClasses = isMobileFullSheet

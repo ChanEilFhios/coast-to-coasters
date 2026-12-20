@@ -71,9 +71,10 @@ describe('domain/exploreFilters', () => {
 
   it('classifies visit length tiers and lists chains sorted by frequency', () => {
     expect(getVisitLengthTier(4.5)).toBe('half_day');
-    expect(getVisitLengthTier(8.5)).toBe('single_day');
+    expect(getVisitLengthTier(8.5)).toBe('full_day');
     expect(getVisitLengthTier(12.0)).toBe('full_day');
-    expect(getVisitLengthTier(12.5)).toBe('multi_day');
+    expect(getVisitLengthTier(15.0)).toBe('two_days');
+    expect(getVisitLengthTier(22.0)).toBe('three_days');
 
     const chains = getAvailableChains(parks);
     expect(chains[0]).toBe('Independent');

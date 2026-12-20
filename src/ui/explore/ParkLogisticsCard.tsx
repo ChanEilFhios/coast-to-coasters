@@ -1,7 +1,7 @@
 import { Calendar, ExternalLink } from 'lucide-react';
 import { useMemo } from 'react';
 import type { ExploreParkItem } from '../../domain/exploreFilters';
-import { countOperatingCoasters } from '../../domain/pacingMath';
+import { countOperatingCoasters, formatVisitDaysLabel } from '../../domain/pacingMath';
 import type { Household, LooseArticlePolicy, PartyPace, TouringStyle } from '../../domain/types';
 
 interface ParkLogisticsCardProps {
@@ -32,7 +32,7 @@ export default function ParkLogisticsCard({
   item,
   household,
 }: ParkLogisticsCardProps) {
-  const { park, drive, baseline } = item;
+  const { park, drive, effectiveVisitDays } = item;
   const { operating_calendar: calendar } = park;
   const touringStyle = household.preferences.default_pacing_style;
   const partyPace = household.preferences.party_transit_pace;
@@ -68,16 +68,23 @@ export default function ParkLogisticsCard({
 
         <div>
           <dt className="text-slate-400">
-            Est. Visit ({STYLE_LABELS[touringStyle]} / {PACE_LABELS[partyPace]})
+            Recommended Visit ({STYLE_LABELS[touringStyle]} / {PACE_LABELS[partyPace]})
           </dt>
           <dd className="text-slate-200 font-semibold tabular-nums">
-            <span className="text-sky-300">{baseline.durationHours} hrs</span>
+            <span className="text-sky-300">{formatVisitDaysLabel(effectiveVisitDays)}</span>
             <span className="text-slate-400 font-normal">
               {' '}
-              · {baseline.activeCoasterCount}/{operatingCount} operating
+              · {operatingCount} operating coasters
             </span>
           </dd>
         </div>
+
+        {park.reliability_and_weather_note && (
+          <div className="col-span-2 space-y-0.5 pt-1 border-t border-slate-800/70">
+            <dt className="text-slate-400">Reliability & Weather</dt>
+            <dd className="text-slate-300 leading-snug">{park.reliability_and_weather_note}</dd>
+          </div>
+        )}
 
         {(calendar.summary || calendar.daily_window || calendar.weekend_only_windows) && (
           <div className="col-span-2 space-y-0.5 pt-1 border-t border-slate-800/70">
