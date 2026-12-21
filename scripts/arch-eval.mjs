@@ -273,11 +273,12 @@ function checkLayerGlobals(relPath, layer, codeOnly, errors) {
       }
     });
 
-    if (!allowFixed) {
-      for (const block of extractClassNameBlocks(codeOnly)) {
-        if (/(?:^|[\s"'`:])fixed(?=$|[\s"'`])/.test(block.text)) {
-          errors.push(`${relPath}:${block.line}: Tailwind 'fixed' banned in className outside modals`);
-        }
+    for (const block of extractClassNameBlocks(codeOnly)) {
+      if (!allowFixed && /(?:^|[\s"'`:])fixed(?=$|[\s"'`])/.test(block.text)) {
+        errors.push(`${relPath}:${block.line}: Tailwind 'fixed' banned in className outside modals`);
+      }
+      if (/(?:^|[\s"'`])[a-z0-9-]+:c2c-[a-z0-9-]+/.test(block.text)) {
+        errors.push(`${relPath}:${block.line}: Tailwind variant prefix on custom '.c2c-*' class silently fails unless registered via @utility`);
       }
     }
   }

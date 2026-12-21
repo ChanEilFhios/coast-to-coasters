@@ -21,3 +21,8 @@ description: >-
    - Standardize z-index on a 3-tier ladder: `z-10` (floating map pills), `z-20` (header / bottom bar), `z-30` (navigation rail / slide-over drawers).
    - Wrap interactive map containers in Tailwind `isolate` (`isolation: isolate`) so Leaflet's internal panes (`400-1000`) stay trapped inside the map cell.
    - Never use `fixed`, `z-[...]`, `!important`, or `pb-20` spacing workarounds in layout containers.
+
+4. **Tailwind v4 & Scroll Reflow Hygiene**:
+   - Use `.c2c-scroll-stable` (`scrollbar-gutter: stable`) on scrollable accordion/detail panes to prevent horizontal reflow when scrollbars appear.
+   - Never prefix custom `.c2c-*` classes with Tailwind variants (`md:`, `lg:`, `hover:`, etc.) unless explicitly declared with `@utility` in `src/index.css` — Tailwind v4 silently drops variants on plain CSS classes.
+   - Keep `color-scheme: dark` on `html` in `src/index.css` so native date inputs and scrollbars match the dark theme.

@@ -106,4 +106,4 @@
 * **Catalog Editorial Standards (Slice 4B AI Rules)**: [docs/CATALOG_EDITORIAL_STANDARDS.md](file:///home/bobrien/projects/coast-to-coasters/docs/CATALOG_EDITORIAL_STANDARDS.md)
 
 ## Next Action
-* Interactively sign in with Google once on `http://localhost:5173` to verify live one-time `/parks` Firestore seeding + per-member `/members/{memberUid}` ride logging, then proceed to **Slice 2C** (Automatic In-Park Mode: GPS geofence auto-focus + manual toggle + slimmed `GpsQuickLogBanner`).
+* Live Google Sign-In, `/households` re-bootstrap, and Loveland GPS Home Base are already verified. Proceed to **Slice 2C** (Automatic In-Park Mode: GPS geofence auto-focus + manual toggle + slimmed `GpsQuickLogBanner`). *(Optional: delete `/parks` once in Firebase Console and reload `http://localhost:5173` if you want live Firestore to re-seed the rewritten name-free `lineup_summary` text.)*
