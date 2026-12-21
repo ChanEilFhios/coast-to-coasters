@@ -1,5 +1,5 @@
 import type { SisterParkSummary } from './mathTypes';
-import type { Coaster, CoasterTier, Household, NightRideTier, Park, ShadeRating } from './types';
+import type { Coaster, CoasterTier, Household, NightRideTier, Park, RideEntry, ShadeRating } from './types';
 
 export interface SisterParkItem extends SisterParkSummary {
   slug: string;
@@ -39,9 +39,17 @@ export interface MemberCoasterCreditSummary {
   uid: string;
   displayName: string;
   rideCount: number;
+  rides: RideEntry[];
   hasNightRide: boolean;
   neverAgain: boolean;
   notes: string;
+}
+
+export function formatLocalDateIso(date: Date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 
 export interface CoasterHouseholdSummary {
@@ -160,6 +168,7 @@ export function getCoasterHouseholdSummary(
       uid: member.uid,
       displayName: member.displayName,
       rideCount: rides.length,
+      rides,
       hasNightRide: rides.some((r) => r.time_of_day === 'night'),
       neverAgain: Boolean(entry?.never_again),
       notes: entry?.notes?.trim() ?? '',

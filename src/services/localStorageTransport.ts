@@ -8,6 +8,7 @@ import type {
   CreditRemoveInput,
   Household,
   HouseholdSettingsPatch,
+  MemberDisplayNameInput,
   Trip,
 } from '../domain/types';
 import { applyDefinedPatch, type DataTransport, type DataTransportCallbacks, type StorageLike } from './dataTransport';
@@ -30,39 +31,24 @@ export function createMemoryStorage(): StorageLike {
 }
 
 function safeSetItem(storage: StorageLike, key: string, value: string): void {
-  try {
-    storage.setItem(key, value);
-  } catch {
-    // Ignore SecurityError / QuotaExceededError; in-memory state remains active.
-  }
+  try { storage.setItem(key, value); } catch { /* Ignore SecurityError / QuotaExceededError. */ }
 }
 
 function safeRemoveItem(storage: StorageLike, key: string): void {
-  try {
-    storage.removeItem(key);
-  } catch {
-    // Ignore storage access errors in restricted browsing contexts.
-  }
+  try { storage.removeItem(key); } catch { /* Ignore storage access errors. */ }
 }
 
 function resolveDefaultStorage(): StorageLike {
   try {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      return window.localStorage;
-    }
-  } catch {
-    // Accessing window.localStorage can throw SecurityError when storage is disabled.
-  }
+    if (typeof window !== 'undefined' && window.localStorage) return window.localStorage;
+  } catch { /* Accessing window.localStorage can throw SecurityError. */ }
   return createMemoryStorage();
 }
 
 export function writeStoredGeminiKey(apiKey: string, customStorage?: StorageLike): void {
   const storage = customStorage ?? resolveDefaultStorage();
-  if (apiKey) {
-    safeSetItem(storage, GEMINI_KEY_STORAGE_KEY, apiKey);
-  } else {
-    safeRemoveItem(storage, GEMINI_KEY_STORAGE_KEY);
-  }
+  if (apiKey) safeSetItem(storage, GEMINI_KEY_STORAGE_KEY, apiKey);
+  else safeRemoveItem(storage, GEMINI_KEY_STORAGE_KEY);
 }
 
 export function clearStoredGeminiKey(customStorage?: StorageLike): void {
@@ -183,6 +169,7 @@ export function createLocalStorageTransport(customStorage?: StorageLike): DataTr
       subscribers.add(callbacks);
       syncStorageListener();
       callbacks.onAuthChange(buildLocalUser(currentHousehold));
+      callbacks.onCloudReadyChange?.(true);
       callbacks.onParksSnapshot(seedParks);
       callbacks.onHouseholdSnapshot(currentHousehold);
       callbacks.onTripsSnapshot(currentTrips);
@@ -262,6 +249,17 @@ export function createLocalStorageTransport(customStorage?: StorageLike): DataTr
         preferences: mergedPreferences,
       };
       notifyHousehold(merged);
+    },
+
+    async updateMemberDisplayName(input: MemberDisplayNameInput) {
+      const trimmed = input.displayName.trim();
+      if (!trimmed) return;
+      const exists = currentHousehold.members.some((m) => m.uid === input.memberUid);
+      if (!exists) return;
+      const nextMembers = currentHousehold.members.map((m) =>
+        m.uid === input.memberUid ? { ...m, displayName: trimmed } : m
+      );
+      notifyHousehold({ ...currentHousehold, members: nextMembers });
     },
 
     async saveTrip(trip: Trip) {

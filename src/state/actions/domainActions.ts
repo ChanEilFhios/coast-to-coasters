@@ -3,6 +3,7 @@ import {
   CreditMetaUpdateInputSchema,
   CreditRemoveInputSchema,
   HouseholdSettingsPatchSchema,
+  MemberDisplayNameInputSchema,
   TripSchema,
 } from '../../domain/schemas';
 import type {
@@ -10,6 +11,7 @@ import type {
   CreditMetaUpdateInput,
   CreditRemoveInput,
   HouseholdSettingsPatch,
+  MemberDisplayNameInput,
   Trip,
 } from '../../domain/types';
 import { getDataTransport } from '../../services/transportRegistry';
@@ -91,6 +93,21 @@ export function updateHouseholdSettingsCommand(partial: HouseholdSettingsPatch):
   );
 }
 
+export function updateMemberDisplayNameCommand(input: MemberDisplayNameInput): void {
+  const parsed = MemberDisplayNameInputSchema.safeParse(input);
+  if (!parsed.success) {
+    actionStatusInternal.setError(
+      parsed.error.issues[0]?.message ?? 'Invalid display name.',
+      'member:name'
+    );
+    return;
+  }
+
+  runCommand(`member:name:${parsed.data.memberUid}`, () =>
+    getDataTransport().updateMemberDisplayName(parsed.data)
+  );
+}
+
 export function saveTripCommand(trip: Trip): void {
   const parsed = TripSchema.safeParse(trip);
   if (!parsed.success) {
@@ -122,6 +139,7 @@ export function signInWithGoogleCommand(): void {
 }
 
 export function signOutCommand(): void {
+  actionStatusInternal.clearError();
   runCommand('auth:signout', () => getDataTransport().signOut());
 }
 

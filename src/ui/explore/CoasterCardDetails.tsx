@@ -1,5 +1,6 @@
 import type { CoasterHouseholdSummary, ParsedCoasterProfile } from '../../domain/parkStrategy';
 import type { Coaster, CoasterLooseArticlePolicy } from '../../domain/types';
+import CoasterCreditPanel from './CoasterCreditPanel';
 
 const LOOSE_ARTICLE_LABELS: Record<CoasterLooseArticlePolicy, string> = {
   bins: 'Station Bins',
@@ -127,20 +128,7 @@ export default function CoasterCardDetails({
         </div>
       )}
 
-      {(creditSummary.anyRidden || creditSummary.hasAnyNotes || creditSummary.anyNeverAgain) && (
-        <div className="rounded-lg bg-slate-900/90 border border-slate-800 p-2 space-y-1 text-[11px]">
-          <div className="font-semibold text-slate-300">Household Credits (Read-Only)</div>
-          {creditSummary.members.map((member) => (
-            <div key={member.uid} className="text-slate-400">
-              <span className="font-medium text-slate-200">{member.displayName}:</span>{' '}
-              {member.rideCount > 0 ? `${member.rideCount} ride(s)` : 'Unridden'}
-              {member.hasNightRide ? ' · Night ride logged' : ''}
-              {member.neverAgain ? ' · Never Again' : ''}
-              {member.notes ? ` — "${member.notes}"` : ''}
-            </div>
-          ))}
-        </div>
-      )}
+      <CoasterCreditPanel coasterId={coaster.id} creditSummary={creditSummary} />
     </div>
   );
 }

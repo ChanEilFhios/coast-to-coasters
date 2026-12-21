@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { loadSeedCatalog } from '../../domain/seedCatalog';
-import { DEFAULT_HOUSEHOLD } from '../../domain/schemas';
+import { SIGNED_OUT_HOUSEHOLD } from '../../domain/schemas';
 import type { AuthUser, Household, Park, Trip } from '../../domain/types';
 
 export interface CatalogSyncState {
@@ -12,6 +12,8 @@ export interface CatalogSyncState {
 export interface HouseholdSyncState {
   readonly authUser: AuthUser | null;
   readonly isAuthReady: boolean;
+  readonly isCloudReady: boolean;
+  readonly transportMode: 'firestore' | 'local';
   readonly household: Household;
 }
 
@@ -45,7 +47,9 @@ const catalogStore = create<CatalogSyncState>(() => ({
 const householdStore = create<HouseholdSyncState>(() => ({
   authUser: null,
   isAuthReady: false,
-  household: DEFAULT_HOUSEHOLD,
+  isCloudReady: false,
+  transportMode: 'local',
+  household: SIGNED_OUT_HOUSEHOLD,
 }));
 
 const tripsStore = create<TripsSyncState>(() => initialTrips);
@@ -88,6 +92,14 @@ export const syncInternal = {
     householdStore.setState({ authUser, isAuthReady: true });
   },
 
+  setCloudReady(isCloudReady: boolean): void {
+    householdStore.setState({ isCloudReady });
+  },
+
+  setTransportMode(transportMode: 'firestore' | 'local'): void {
+    householdStore.setState({ transportMode });
+  },
+
   replaceHousehold(household: Household): void {
     householdStore.setState({ household });
   },
@@ -106,7 +118,9 @@ export const syncInternal = {
     householdStore.setState({
       authUser: null,
       isAuthReady: false,
-      household: DEFAULT_HOUSEHOLD,
+      isCloudReady: false,
+      transportMode: 'local',
+      household: SIGNED_OUT_HOUSEHOLD,
     });
     tripsStore.setState(sortAndIndexTrips([]));
   },

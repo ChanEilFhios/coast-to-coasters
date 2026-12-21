@@ -8,8 +8,10 @@ export function startDataSync(): () => void {
   activeUnsubscribe?.();
 
   const transport = getDataTransport();
+  syncInternal.setTransportMode(transport.mode);
   const unsub = transport.subscribe({
     onAuthChange: (user) => syncInternal.replaceAuth(user),
+    onCloudReadyChange: (ready) => syncInternal.setCloudReady(ready),
     onParksSnapshot: (parks) => syncInternal.replaceParks(parks),
     onHouseholdSnapshot: (household) => syncInternal.replaceHousehold(household),
     onTripsSnapshot: (trips) => syncInternal.replaceTrips(trips),

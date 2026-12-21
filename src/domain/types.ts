@@ -144,13 +144,20 @@ export interface HouseholdPreferences {
   max_vacation_days_per_month: number;
 }
 
-export interface Household {
+export interface HouseholdSettingsDoc {
   id: string;
   name: string;
   gemini_api_key: string;
-  members: HouseholdMember[];
   home_base: HomeBase;
   preferences: HouseholdPreferences;
+}
+
+export interface MemberRecord extends HouseholdMember {
+  credits: MemberCreditsMap;
+}
+
+export interface Household extends HouseholdSettingsDoc {
+  members: HouseholdMember[];
   credits: HouseholdCreditsMap;
 }
 
@@ -255,6 +262,11 @@ export interface CreditRemoveInput {
   memberUid: string;
   date: string;
   timeOfDay: TimeOfDay;
+}
+
+export interface MemberDisplayNameInput {
+  memberUid: string;
+  displayName: string;
 }
 
 export interface HouseholdSettingsPatch {

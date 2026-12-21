@@ -225,14 +225,24 @@ export default function CoasterCard({
               Clone
             </span>
           )}
-          {creditSummary.bothRidden && (
+          {creditSummary.members.length >= 2 && creditSummary.bothRidden && (
             <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-semibold text-emerald-300">
               Both Ridden
             </span>
           )}
-          {!creditSummary.bothRidden && creditSummary.anyRidden && (
+          {creditSummary.members.length === 1 && creditSummary.anyRidden && (
+            <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-semibold text-emerald-300">
+              Ridden
+            </span>
+          )}
+          {creditSummary.members.length >= 2 && creditSummary.anyRidden && !creditSummary.bothRidden && (
             <span className="px-1.5 py-0.5 rounded bg-violet-500/15 border border-violet-500/35 text-[10px] font-semibold text-violet-300">
               Credit Gap
+            </span>
+          )}
+          {creditSummary.anyNeverAgain && (
+            <span className="px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-500/35 text-[10px] font-semibold text-rose-300">
+              Never Again
             </span>
           )}
         </div>

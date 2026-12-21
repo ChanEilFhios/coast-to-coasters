@@ -8,33 +8,26 @@ import {
 import {
   arrayRemove,
   arrayUnion,
-  collection,
   deleteDoc,
   doc,
-  onSnapshot,
-  query,
   setDoc,
-  where,
+  writeBatch,
   type Firestore,
-  type Unsubscribe,
 } from 'firebase/firestore';
 import { loadSeedCatalog } from '../domain/seedCatalog';
-import { DEFAULT_HOUSEHOLD, HouseholdSchema, ParkSchema, TripSchema } from '../domain/schemas';
+import { DEFAULT_HOUSEHOLD, SIGNED_OUT_HOUSEHOLD } from '../domain/schemas';
 import type {
   CreditLogInput,
   CreditMetaUpdateInput,
   CreditRemoveInput,
   HouseholdSettingsPatch,
-  Park,
+  MemberDisplayNameInput,
   Trip,
 } from '../domain/types';
 import { stripUndefinedRecord, type DataTransport, type DataTransportCallbacks } from './dataTransport';
 import { getOrInitFirebase } from './firebaseApp';
-import {
-  clearStoredGeminiKey,
-  createLocalStorageTransport,
-  writeStoredGeminiKey,
-} from './localStorageTransport';
+import { attachFirestoreSession, type FirestoreSessionHandle } from './firestoreBootstrap';
+import { clearStoredGeminiKey, createLocalStorageTransport } from './localStorageTransport';
 
 function requestDurableStorage(): void {
   if (typeof navigator !== 'undefined' && typeof navigator.storage?.persist === 'function') {
@@ -43,7 +36,13 @@ function requestDurableStorage(): void {
 }
 
 export function createFirestoreTransport(): DataTransport {
-  const localFallback = createLocalStorageTransport();
+  let localFallbackInstance: DataTransport | null = null;
+  const getLocalFallback = (): DataTransport => {
+    if (!localFallbackInstance) {
+      localFallbackInstance = createLocalStorageTransport();
+    }
+    return localFallbackInstance;
+  };
   const firebaseConfig = {
     apiKey: import.meta.env.VITE_FIREBASE_API_KEY ?? '',
     authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN ?? '',
@@ -58,6 +57,7 @@ export function createFirestoreTransport(): DataTransport {
 
   let auth: Auth | null = null;
   let db: Firestore | null = null;
+  let activeSession: FirestoreSessionHandle | null = null;
 
   if (isConfigured) {
     const handles = getOrInitFirebase(firebaseConfig);
@@ -69,6 +69,24 @@ export function createFirestoreTransport(): DataTransport {
     return Boolean(isConfigured && auth?.currentUser && db);
   }
 
+  async function requireReadySession(): Promise<{ db: Firestore; session: FirestoreSessionHandle }> {
+    if (!hasLiveSession() || !db || !activeSession) {
+      throw new Error('Sign in with Google to save changes.');
+    }
+    const session = activeSession;
+    await session.awaitReady();
+    if (!hasLiveSession() || activeSession !== session) {
+      throw new Error('Sign in with Google to save changes.');
+    }
+    return { db, session };
+  }
+
+  function assertMemberExists(session: FirestoreSessionHandle, uid: string): void {
+    if (!session.hasMember(uid)) {
+      throw new Error('Cannot log rides for an unknown household member.');
+    }
+  }
+
   return {
     mode: isConfigured ? 'firestore' : 'local',
 
@@ -76,194 +94,130 @@ export function createFirestoreTransport(): DataTransport {
       requestDurableStorage();
 
       if (!isConfigured || !auth || !db) {
-        return localFallback.subscribe(callbacks);
+        return getLocalFallback().subscribe(callbacks);
       }
 
       const activeDb = db;
-      let localUnsub: (() => void) | null = null;
-      let firestoreUnsubs: Unsubscribe[] = [];
-
-      const detachFirestore = () => {
-        for (const unsub of firestoreUnsubs) unsub();
-        firestoreUnsubs = [];
-      };
-
-      const attachLocal = () => {
-        if (localUnsub) return;
-        localUnsub = localFallback.subscribe({
-          ...callbacks,
-          onAuthChange: () => {
-            // Preserve signed-out Firebase AuthUser (null) when Firebase is configured
-          },
-        });
-      };
-
-      const detachLocal = () => {
-        localUnsub?.();
-        localUnsub = null;
-      };
-
-      // Instant seed & cached paint before auth listener settles
       callbacks.onParksSnapshot(loadSeedCatalog());
 
       const unsubAuth = onAuthStateChanged(auth, (firebaseUser) => {
+        activeSession?.dispose();
+        activeSession = null;
+
+        // Always clear prior account's data immediately (including direct account switches).
+        callbacks.onCloudReadyChange?.(false);
+        callbacks.onHouseholdSnapshot(SIGNED_OUT_HOUSEHOLD);
+        callbacks.onTripsSnapshot([]);
+
         if (!firebaseUser) {
-          detachFirestore();
           callbacks.onAuthChange(null);
-          attachLocal();
+          callbacks.onParksSnapshot(loadSeedCatalog());
           return;
         }
 
-        detachLocal();
-        detachFirestore();
         callbacks.onAuthChange({
           uid: firebaseUser.uid,
           displayName: firebaseUser.displayName ?? 'Rider',
           email: firebaseUser.email ?? '',
         });
-
-        const householdRef = doc(activeDb, 'households', householdId);
-        let householdInitAttempted = false;
-        const unsubHousehold = onSnapshot(
-          householdRef,
-          (snapshot) => {
-            if (!snapshot.exists()) {
-              if (snapshot.metadata?.fromCache) {
-                return;
-              }
-              if (!householdInitAttempted) {
-                householdInitAttempted = true;
-                void setDoc(householdRef, DEFAULT_HOUSEHOLD, { merge: true }).catch(
-                  (err: unknown) => {
-                    callbacks.onError?.(
-                      err instanceof Error
-                        ? err.message
-                        : 'Failed to initialize household document.'
-                    );
-                  }
-                );
-              }
-              return;
-            }
-            const parsed = HouseholdSchema.safeParse({ id: snapshot.id, ...snapshot.data() });
-            if (parsed.success) {
-              callbacks.onHouseholdSnapshot(parsed.data);
-            } else {
-              callbacks.onError?.('Failed to parse synced household data.');
-            }
-          },
-          (err) => callbacks.onError?.(err.message)
-        );
-
-        const unsubParks = onSnapshot(
-          collection(activeDb, 'parks'),
-          (snapshot) => {
-            if (snapshot.empty) return;
-            const validParks: Park[] = [];
-            for (const d of snapshot.docs) {
-              const parsed = ParkSchema.safeParse({ id: d.id, ...d.data() });
-              if (parsed.success) validParks.push(parsed.data);
-            }
-            if (validParks.length > 0) callbacks.onParksSnapshot(validParks);
-          },
-          (err) => callbacks.onError?.(err.message)
-        );
-
-        const tripsQ = query(
-          collection(activeDb, 'trips'),
-          where('household_id', '==', householdId)
-        );
-        const unsubTrips = onSnapshot(
-          tripsQ,
-          (snapshot) => {
-            const validTrips: Trip[] = [];
-            for (const d of snapshot.docs) {
-              const parsed = TripSchema.safeParse({ id: d.id, ...d.data() });
-              if (parsed.success) validTrips.push(parsed.data);
-            }
-            callbacks.onTripsSnapshot(validTrips);
-          },
-          (err) => callbacks.onError?.(err.message)
-        );
-
-        firestoreUnsubs = [unsubHousehold, unsubParks, unsubTrips];
+        activeSession = attachFirestoreSession(activeDb, householdId, firebaseUser, callbacks);
       });
 
       return () => {
         unsubAuth();
-        detachLocal();
-        detachFirestore();
+        activeSession?.dispose();
+        activeSession = null;
       };
     },
 
     async logCredit(input: CreditLogInput) {
-      if (!hasLiveSession() || !db) return localFallback.logCredit(input);
-      const householdRef = doc(db, 'households', householdId);
-      const creditsPatch: Record<string, Record<string, Record<string, unknown>>> = {};
-      const rideEntry = { date: input.date, time_of_day: input.timeOfDay };
-
+      if (!isConfigured) return getLocalFallback().logCredit(input);
+      const { db: activeDb, session } = await requireReadySession();
       for (const uid of input.memberUids) {
-        const entryPatch: Record<string, unknown> = { rides: arrayUnion(rideEntry) };
-        if (typeof input.neverAgain === 'boolean') entryPatch.never_again = input.neverAgain;
-        if (typeof input.notes === 'string') entryPatch.notes = input.notes;
-        creditsPatch[uid] = { [input.coasterId]: entryPatch };
+        assertMemberExists(session, uid);
       }
-      await setDoc(householdRef, { credits: creditsPatch }, { merge: true });
+
+      const rideEntry = { date: input.date, time_of_day: input.timeOfDay };
+      const entryPatch: Record<string, unknown> = { rides: arrayUnion(rideEntry) };
+      if (typeof input.neverAgain === 'boolean') entryPatch.never_again = input.neverAgain;
+      if (typeof input.notes === 'string') entryPatch.notes = input.notes;
+
+      const batch = writeBatch(activeDb);
+      for (const uid of input.memberUids) {
+        const memberRef = doc(activeDb, 'households', householdId, 'members', uid);
+        batch.set(memberRef, { credits: { [input.coasterId]: entryPatch } }, { merge: true });
+      }
+      await batch.commit();
     },
 
     async removeCreditRide(input: CreditRemoveInput) {
-      if (!hasLiveSession() || !db) return localFallback.removeCreditRide(input);
+      if (!isConfigured) return getLocalFallback().removeCreditRide(input);
+      const { db: activeDb, session } = await requireReadySession();
+      assertMemberExists(session, input.memberUid);
+
       const rideEntry = { date: input.date, time_of_day: input.timeOfDay };
+      const memberRef = doc(activeDb, 'households', householdId, 'members', input.memberUid);
       await setDoc(
-        doc(db, 'households', householdId),
-        { credits: { [input.memberUid]: { [input.coasterId]: { rides: arrayRemove(rideEntry) } } } },
+        memberRef,
+        { credits: { [input.coasterId]: { rides: arrayRemove(rideEntry) } } },
         { merge: true }
       );
     },
 
     async updateCreditMeta(input: CreditMetaUpdateInput) {
-      if (!hasLiveSession() || !db) return localFallback.updateCreditMeta(input);
-      const householdRef = doc(db, 'households', householdId);
+      if (!isConfigured) return getLocalFallback().updateCreditMeta(input);
+      const { db: activeDb, session } = await requireReadySession();
+      assertMemberExists(session, input.memberUid);
+
       const entryPatch: Record<string, unknown> = {};
       if (typeof input.neverAgain === 'boolean') entryPatch.never_again = input.neverAgain;
       if (typeof input.notes === 'string') entryPatch.notes = input.notes;
-      if (Object.keys(entryPatch).length > 0) {
-        await setDoc(
-          householdRef,
-          { credits: { [input.memberUid]: { [input.coasterId]: entryPatch } } },
-          { merge: true }
-        );
-      }
+      if (Object.keys(entryPatch).length === 0) return;
+
+      const memberRef = doc(activeDb, 'households', householdId, 'members', input.memberUid);
+      await setDoc(memberRef, { credits: { [input.coasterId]: entryPatch } }, { merge: true });
     },
 
     async updateHouseholdSettings(partial: HouseholdSettingsPatch) {
-      if (!hasLiveSession() || !db) return localFallback.updateHouseholdSettings(partial);
-      if (typeof partial.gemini_api_key === 'string') {
-        writeStoredGeminiKey(partial.gemini_api_key);
-      }
-      const cleaned = stripUndefinedRecord(partial);
+      if (!isConfigured) return getLocalFallback().updateHouseholdSettings(partial);
+      const { db: activeDb } = await requireReadySession();
+
+      // Members live in /households/{householdId}/members/{memberUid}, never on the settings doc.
+      const { members: _ignoredMembers, ...settingsOnly } = partial;
+      const cleaned = stripUndefinedRecord(settingsOnly);
       if (Object.keys(cleaned).length > 0) {
-        await setDoc(doc(db, 'households', householdId), cleaned, { merge: true });
+        await setDoc(doc(activeDb, 'households', householdId), cleaned, { merge: true });
       }
     },
 
+    async updateMemberDisplayName(input: MemberDisplayNameInput) {
+      if (!isConfigured) return getLocalFallback().updateMemberDisplayName(input);
+      const { db: activeDb, session } = await requireReadySession();
+      assertMemberExists(session, input.memberUid);
+
+      const memberRef = doc(activeDb, 'households', householdId, 'members', input.memberUid);
+      await setDoc(memberRef, { displayName: input.displayName.trim() }, { merge: true });
+    },
+
     async saveTrip(trip: Trip) {
-      if (!hasLiveSession() || !db) return localFallback.saveTrip(trip);
+      if (!isConfigured) return getLocalFallback().saveTrip(trip);
+      const { db: activeDb } = await requireReadySession();
       const normalized: Trip = {
         ...trip,
         household_id: trip.household_id || householdId,
       };
-      await setDoc(doc(db, 'trips', normalized.id), stripUndefinedRecord(normalized));
+      await setDoc(doc(activeDb, 'trips', normalized.id), stripUndefinedRecord(normalized));
       return normalized;
     },
 
     async deleteTrip(tripId: string) {
-      if (!hasLiveSession() || !db) return localFallback.deleteTrip(tripId);
-      await deleteDoc(doc(db, 'trips', tripId));
+      if (!isConfigured) return getLocalFallback().deleteTrip(tripId);
+      const { db: activeDb } = await requireReadySession();
+      await deleteDoc(doc(activeDb, 'trips', tripId));
     },
 
     async signInWithGoogle() {
-      if (!isConfigured || !auth) return localFallback.signInWithGoogle();
+      if (!isConfigured || !auth) return getLocalFallback().signInWithGoogle();
       const result = await signInWithPopup(auth, new GoogleAuthProvider());
       return {
         uid: result.user.uid,
@@ -273,8 +227,9 @@ export function createFirestoreTransport(): DataTransport {
     },
 
     async signOut() {
+      // Defensive cleanup of any legacy localStorage Gemini key.
       clearStoredGeminiKey();
-      if (!isConfigured || !auth) return localFallback.signOut();
+      if (!isConfigured || !auth) return getLocalFallback().signOut();
       await firebaseSignOut(auth);
     },
   };

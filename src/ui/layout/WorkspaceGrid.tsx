@@ -1,4 +1,4 @@
-import { BookOpen, Settings, Sparkles } from 'lucide-react';
+import { BookOpen, Sparkles } from 'lucide-react';
 import { useMemo } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { computeCreditStats } from '../../domain/pacingMath';
@@ -6,6 +6,7 @@ import type { UrlState } from '../../domain/types';
 import { useCatalogStore, useHouseholdStore, useTripsStore } from '../../state/sync/syncStores';
 import { useUiStore } from '../../state/ui/uiStore';
 import ExploreWorkspace from '../explore/ExploreWorkspace';
+import SettingsView from '../settings/SettingsView';
 import { PaneErrorFallback } from '../shared/AppErrorFallback';
 import type { NavigateOptions } from '../shared/useUrlRoute';
 import DockedAiDrawer from './DockedAiDrawer';
@@ -64,19 +65,6 @@ export default function WorkspaceGrid({ urlState, onNavigate }: WorkspaceGridPro
     const outerSingleCols = effectiveAiOpen
       ? 'grid-cols-1 md:grid-cols-[minmax(0,1fr)_22rem]'
       : 'grid-cols-1 md:grid-cols-[minmax(0,1fr)_0rem]';
-    const viewMeta =
-      urlState.route === 'log'
-        ? {
-            title: 'Shared Ride Log & Memory',
-            subtitle: `Wife-friendly history, credit gaps, and personal return-trip notes (${stats.bothCount} shared / ${stats.totalOperatingCoasters} operating coasters).`,
-            icon: BookOpen,
-          }
-        : {
-            title: 'Household Settings',
-            subtitle: `Google Sign-In, Home Base (${household.home_base.city}, ${household.home_base.state}), and BYOK Gemini key.`,
-            icon: Settings,
-          };
-    const ViewIcon = viewMeta.icon;
 
     return (
       <main
@@ -84,12 +72,23 @@ export default function WorkspaceGrid({ urlState, onNavigate }: WorkspaceGridPro
       >
         <div className="p-3 md:p-4 min-w-0 min-h-0 overflow-hidden">
           <ErrorBoundary FallbackComponent={PaneErrorFallback}>
-            <PanePlaceholder title={viewMeta.title} subtitle={viewMeta.subtitle}>
-              <div className="flex items-center gap-2 text-xs text-slate-400">
-                <ViewIcon className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>Route #{urlState.route} active inside locked CSS Grid shell.</span>
-              </div>
-            </PanePlaceholder>
+            {urlState.route === 'settings' ? (
+              <SettingsView />
+            ) : (
+              <PanePlaceholder
+                title="Shared Ride Log & Memory"
+                subtitle={
+                  household.members.length >= 2
+                    ? `Wife-friendly history, credit gaps, and personal return-trip notes (${stats.bothCount} shared / ${stats.totalOperatingCoasters} operating coasters).`
+                    : `Ride history and personal return-trip notes (${stats.totalOperatingCoasters} operating coasters tracked).`
+                }
+              >
+                <div className="flex items-center gap-2 text-xs text-slate-400">
+                  <BookOpen className="w-4 h-4 text-amber-400 shrink-0" />
+                  <span>Route #log active inside locked CSS Grid shell.</span>
+                </div>
+              </PanePlaceholder>
+            )}
           </ErrorBoundary>
         </div>
 

@@ -210,6 +210,27 @@ function checkLayerGlobals(relPath, layer, codeOnly, errors) {
       if (/\b(window|document|localStorage|sessionStorage)\b/.test(line) || /\bfetch\s*\(/.test(line)) {
         errors.push(`${relPath}:${ln}: domain/ cannot reference browser globals or fetch()`);
       }
+      if (/\.toISOString\(\)\s*\.slice\(\s*0\s*,\s*10\s*\)/.test(line)) {
+        errors.push(`${relPath}:${ln}: use formatLocalDateIso() instead of UTC toISOString().slice(0, 10)`);
+      }
+    });
+  }
+
+  if (layer === 'services' && /^src\/services\/firestore/.test(relPath)) {
+    lines.forEach((line, idx) => {
+      const ln = idx + 1;
+      if (/\b(localStorage|sessionStorage|writeStoredGeminiKey)\b/.test(line)) {
+        errors.push(`${relPath}:${ln}: Firestore services must not write/read Web Storage or mirror Gemini keys`);
+      }
+    });
+  }
+
+  if (layer === 'state/sync' || layer === 'state/ui' || layer === 'state/actions' || layer === 'ui') {
+    lines.forEach((line, idx) => {
+      const ln = idx + 1;
+      if (/\bDEFAULT_HOUSEHOLD\b/.test(line)) {
+        errors.push(`${relPath}:${ln}: DEFAULT_HOUSEHOLD (placeholder members) banned in ${layer}/ (use SIGNED_OUT_HOUSEHOLD or DEFAULT_HOUSEHOLD_SETTINGS)`);
+      }
     });
   }
 
@@ -217,6 +238,9 @@ function checkLayerGlobals(relPath, layer, codeOnly, errors) {
     const allowFixed = UI_OVERLAY_ALLOWLIST.has(relPath);
     lines.forEach((line, idx) => {
       const ln = idx + 1;
+      if (/\.toISOString\(\)\s*\.slice\(\s*0\s*,\s*10\s*\)/.test(line)) {
+        errors.push(`${relPath}:${ln}: use formatLocalDateIso() instead of UTC toISOString().slice(0, 10)`);
+      }
       if (/\bfetch\s*\(/.test(line)) errors.push(`${relPath}:${ln}: ui/ cannot call fetch() directly`);
       if (/\bXMLHttpRequest\b/.test(line)) errors.push(`${relPath}:${ln}: ui/ cannot use XMLHttpRequest`);
       if (/\.then\s*\(/.test(line)) errors.push(`${relPath}:${ln}: ui/ cannot chain .then() promises`);

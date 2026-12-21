@@ -183,10 +183,6 @@ export default function CoasterRosterSection({
           )}
         </div>
       )}
-
-      <p className="text-[11px] text-slate-500 pt-1">
-        Read-only strategy dossier — live His-and-Hers credit logging arrives in Slice 2B.
-      </p>
     </section>
   );
 }

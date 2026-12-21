@@ -5,6 +5,7 @@ import type {
   CreditRemoveInput,
   Household,
   HouseholdSettingsPatch,
+  MemberDisplayNameInput,
   Park,
   Trip,
 } from '../domain/types';
@@ -17,6 +18,7 @@ export interface StorageLike {
 
 export interface DataTransportCallbacks {
   onAuthChange: (user: AuthUser | null) => void;
+  onCloudReadyChange?: (ready: boolean) => void;
   onParksSnapshot: (parks: Park[]) => void;
   onHouseholdSnapshot: (household: Household) => void;
   onTripsSnapshot: (trips: Trip[]) => void;
@@ -30,6 +32,7 @@ export interface DataTransport {
   removeCreditRide(input: CreditRemoveInput): Promise<void>;
   updateCreditMeta(input: CreditMetaUpdateInput): Promise<void>;
   updateHouseholdSettings(partial: HouseholdSettingsPatch): Promise<void>;
+  updateMemberDisplayName(input: MemberDisplayNameInput): Promise<void>;
   saveTrip(trip: Trip): Promise<Trip>;
   deleteTrip(tripId: string): Promise<void>;
   signInWithGoogle(): Promise<AuthUser | null>;

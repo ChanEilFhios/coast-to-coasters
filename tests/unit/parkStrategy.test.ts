@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import initialCatalog from '../../src/data/initialCatalog.json';
 import {
+  formatLocalDateIso,
   getCoasterHouseholdSummary,
   getHouseholdRiddenByAllIds,
   parseCoasterProfile,
@@ -297,6 +298,10 @@ describe('domain/parkStrategy', () => {
     expect(beastSummary.bothRidden).toBe(true);
     expect(beastSummary.hasAnyNotes).toBe(true);
     expect(beastSummary.members[0]?.hasNightRide).toBe(true);
+    expect(beastSummary.members[0]?.rides).toEqual([{ date: '2026-06-15', time_of_day: 'night' }]);
+
+    expect(formatLocalDateIso(new Date(2026, 0, 5))).toBe('2026-01-05');
+    expect(formatLocalDateIso(new Date(2026, 11, 20))).toBe('2026-12-20');
 
     const orionSummary = getCoasterHouseholdSummary(orion.id, household);
     expect(orionSummary.bothRidden).toBe(false);

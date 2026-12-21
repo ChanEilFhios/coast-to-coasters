@@ -248,11 +248,9 @@ describe('services/localStorageTransport', () => {
       onTripsSnapshot: () => {},
     });
 
-    await transport.updateHouseholdSettings({
-      members: [
-        { uid: 'usr_01hk000001', displayName: 'Alex', email: '' },
-        ...DEFAULT_HOUSEHOLD.members.slice(1),
-      ],
+    await transport.updateMemberDisplayName({
+      memberUid: 'usr_01hk000001',
+      displayName: 'Alex',
     });
 
     expect(seenNames).toEqual(['Brendan', 'Alex']);

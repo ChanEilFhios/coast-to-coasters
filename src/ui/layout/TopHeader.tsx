@@ -1,7 +1,9 @@
 import { useMemo } from 'react';
-import { Award, MapPin, Settings, ShieldAlert } from 'lucide-react';
+import { Award, LogIn, MapPin, Settings, ShieldAlert } from 'lucide-react';
 import { computeCreditStats } from '../../domain/pacingMath';
 import type { UrlState } from '../../domain/types';
+import { useActionStatus } from '../../state/actions/actionStatusStore';
+import { signInWithGoogleCommand } from '../../state/actions/domainActions';
 import { refreshLocationCommand } from '../../state/actions/locationActions';
 import { useCatalogStore, useHouseholdStore } from '../../state/sync/syncStores';
 import { useUiStore } from '../../state/ui/uiStore';
@@ -15,7 +17,9 @@ export default function TopHeader({ urlState, onNavigate }: TopHeaderProps) {
   const parks = useCatalogStore((s) => s.parks);
   const parksById = useCatalogStore((s) => s.parksById);
   const authUser = useHouseholdStore((s) => s.authUser);
+  const isAuthReady = useHouseholdStore((s) => s.isAuthReady);
   const household = useHouseholdStore((s) => s.household);
+  const isSigningIn = useActionStatus((s) => Boolean(s.pendingKeys['auth:signin']));
 
   const activeParkGeofenceId = useUiStore((s) => s.activeParkGeofenceId);
   const currentLocationLabel = useUiStore((s) => s.currentLocationLabel);
@@ -65,16 +69,29 @@ export default function TopHeader({ urlState, onNavigate }: TopHeaderProps) {
       </button>
 
       <div className="flex items-center gap-2 shrink-0">
-        <button
-          type="button"
-          onClick={() => onNavigate({ route: 'log' })}
-          title={`${displayName}'s Total Credits`}
-          className="min-h-10 cursor-pointer bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 rounded-lg px-2.5 py-1.5 flex items-center gap-1.5 text-xs md:text-sm font-semibold text-slate-200 transition-colors"
-        >
-          <Award className="w-4 h-4 text-amber-400 shrink-0" />
-          <span className="tabular-nums font-bold text-amber-400">{userCreditCount}</span>
-          <span className="text-slate-300 font-medium hidden sm:inline">{displayName}</span>
-        </button>
+        {authUser ? (
+          <button
+            type="button"
+            onClick={() => onNavigate({ route: 'log' })}
+            title={`${displayName}'s Total Credits`}
+            className="min-h-10 cursor-pointer bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 rounded-lg px-2.5 py-1.5 flex items-center gap-1.5 text-xs md:text-sm font-semibold text-slate-200 transition-colors"
+          >
+            <Award className="w-4 h-4 text-amber-400 shrink-0" />
+            <span className="tabular-nums font-bold text-amber-400">{userCreditCount}</span>
+            <span className="text-slate-300 font-medium hidden sm:inline">{displayName}</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={signInWithGoogleCommand}
+            disabled={!isAuthReady || isSigningIn}
+            title="Sign in with Google to sync and log rides"
+            className="min-h-10 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg px-3 py-1.5 flex items-center gap-1.5 text-xs md:text-sm font-bold transition-colors"
+          >
+            <LogIn className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{isSigningIn ? 'Signing in...' : 'Sign In'}</span>
+          </button>
+        )}
 
         {pendingApprovals.length > 0 && (
           <>

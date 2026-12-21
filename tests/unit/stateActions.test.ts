@@ -15,6 +15,7 @@ import {
   logCreditCommand,
   removeCreditRideCommand,
   updateHouseholdSettingsCommand,
+  updateMemberDisplayNameCommand,
 } from '../../src/state/actions/domainActions';
 import { startDataSync } from '../../src/state/actions/syncBootstrap';
 import { getHouseholdSnapshot, syncInternal } from '../../src/state/sync/syncStores';
@@ -298,5 +299,16 @@ describe('state/actions & store isolation', () => {
     });
     await flushMicrotasks();
     expect(getActionStatusSnapshot().lastError).toBeNull();
+  });
+
+  it('validates and updates member display name via updateMemberDisplayNameCommand', async () => {
+    const uid = DEFAULT_HOUSEHOLD.members[0]?.uid ?? 'usr_01hk000001';
+    updateMemberDisplayNameCommand({ memberUid: uid, displayName: '   ' });
+    expect(getActionStatusSnapshot().lastError).toContain('Display name');
+
+    updateMemberDisplayNameCommand({ memberUid: uid, displayName: '  Bren  ' });
+    await flushMicrotasks();
+    expect(getActionStatusSnapshot().lastError).toBeNull();
+    expect(getHouseholdSnapshot().household.members[0]?.displayName).toBe('Bren');
   });
 });

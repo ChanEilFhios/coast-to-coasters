@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import type { Household } from './types';
+export {
+  DEFAULT_HOUSEHOLD,
+  DEFAULT_HOUSEHOLD_SETTINGS,
+  SIGNED_OUT_HOUSEHOLD,
+} from './defaults';
 
 export const CoordinatesSchema = z.object({
   latitude: z.number().min(-90).max(90),
@@ -128,17 +132,27 @@ export const HouseholdPreferencesSchema = z.object({
   max_vacation_days_per_month: z.number().nonnegative(),
 });
 
-export const HouseholdSchema = z.object({
+export const HouseholdSettingsDocSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
   gemini_api_key: z.string().default(''),
-  members: z.array(HouseholdMemberSchema).min(1),
   home_base: z.object({
     city: z.string().min(1),
     state: z.string().min(1),
     coordinates: CoordinatesSchema,
   }),
   preferences: HouseholdPreferencesSchema,
+});
+
+export const MemberRecordSchema = z.object({
+  uid: z.string().min(1),
+  displayName: z.string().min(1),
+  email: z.string().default(''),
+  credits: z.record(z.string(), CoasterCreditSchema).default({}),
+});
+
+export const HouseholdSchema = HouseholdSettingsDocSchema.extend({
+  members: z.array(HouseholdMemberSchema).default([]),
   credits: z.record(z.string(), z.record(z.string(), CoasterCreditSchema)).default({}),
 });
 
@@ -218,6 +232,11 @@ export const CreditRemoveInputSchema = z.object({
   timeOfDay: z.enum(['day', 'night']),
 });
 
+export const MemberDisplayNameInputSchema = z.object({
+  memberUid: z.string().min(1),
+  displayName: z.string().trim().min(1, 'Display name is required.').max(40, 'Display name must be 40 characters or fewer.'),
+});
+
 export const HouseholdSettingsPatchSchema = z
   .object({
     name: z.string().min(1).optional(),
@@ -233,38 +252,3 @@ export const HouseholdSettingsPatchSchema = z
     preferences: HouseholdPreferencesSchema.partial().optional(),
   })
   .strict();
-
-export const DEFAULT_HOUSEHOLD: Household = {
-  id: 'hsh_01hk000001',
-  name: 'Brien Household',
-  gemini_api_key: '',
-  members: [
-    { uid: 'usr_01hk000001', displayName: 'Brendan', email: '' },
-    { uid: 'usr_01hk000002', displayName: 'Wife', email: '' },
-  ],
-  home_base: {
-    city: 'Mason',
-    state: 'OH',
-    coordinates: { latitude: 39.3601, longitude: -84.3099 },
-  },
-  preferences: {
-    max_drive_hours_park_day: 4.5,
-    max_drive_hours_travel_day: 7.5,
-    sister_park_cluster_radius_miles: 85,
-    max_en_route_detour_minutes: 35,
-    default_pacing_style: 'balanced',
-    party_transit_pace: 'relaxed_cruisers',
-    max_combined_day_hours: 12.5,
-    brand_blacklist: ["Buc-ee's"],
-    default_stay_until_close: true,
-    include_water_parks: false,
-    include_roadside_oddities: false,
-    avoid_tolls: true,
-    min_weeks_between_trips: 2,
-    max_vacation_days_per_month: 3,
-  },
-  credits: {
-    usr_01hk000001: {},
-    usr_01hk000002: {},
-  },
-};

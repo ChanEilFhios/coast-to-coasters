@@ -1,18 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Auth, User } from 'firebase/auth';
 import type { Firestore } from 'firebase/firestore';
-import { DEFAULT_HOUSEHOLD } from '../../src/domain/schemas';
-import type { Household, Trip } from '../../src/domain/types';
+import { DEFAULT_HOUSEHOLD, DEFAULT_HOUSEHOLD_SETTINGS } from '../../src/domain/schemas';
+import type { Household, Park, Trip } from '../../src/domain/types';
 
 const firebaseMocks = vi.hoisted(() => {
   type AuthCb = (user: User | null) => void;
   type SnapCb = (snap: unknown) => void;
-  type ErrCb = (err: Error) => void;
+  type ErrCb = (err: Error & { code?: string }) => void;
 
   return {
     authCallback: null as AuthCb | null,
     snapshotCbs: new Map<string, { onNext: SnapCb; onError?: ErrCb }>(),
     setDocCalls: [] as Array<{ path: string; data: unknown; options: unknown }>,
+    batchCommits: [] as Array<Array<{ path: string; data: unknown; options: unknown }>>,
     deleteDocCalls: [] as string[],
     mockAuth: { currentUser: null as User | null },
     mockDb: { kind: 'mock-db' },
@@ -20,6 +21,7 @@ const firebaseMocks = vi.hoisted(() => {
       this.authCallback = null;
       this.snapshotCbs.clear();
       this.setDocCalls = [];
+      this.batchCommits = [];
       this.deleteDocCalls = [];
       this.mockAuth.currentUser = null;
     },
@@ -35,7 +37,7 @@ vi.mock('firebase/auth', () => ({
     };
   }),
   signInWithPopup: vi.fn(async () => ({
-    user: { uid: 'uid_google_1', displayName: 'Brendan', email: 'member1@example.com' },
+    user: { uid: 'uid_google_1', displayName: 'Brendan O', email: 'member1@example.com' },
   })),
   signOut: vi.fn(async () => {}),
 }));
@@ -43,8 +45,8 @@ vi.mock('firebase/auth', () => ({
 vi.mock('firebase/firestore', () => ({
   arrayRemove: vi.fn((val: unknown) => ({ __op: 'arrayRemove', val })),
   arrayUnion: vi.fn((val: unknown) => ({ __op: 'arrayUnion', val })),
-  collection: vi.fn((_db: unknown, name: string) => ({ path: name })),
-  doc: vi.fn((_db: unknown, col: string, id: string) => ({ path: `${col}/${id}` })),
+  collection: vi.fn((_db: unknown, ...segments: string[]) => ({ path: segments.join('/') })),
+  doc: vi.fn((_db: unknown, ...segments: string[]) => ({ path: segments.join('/') })),
   query: vi.fn((colRef: { path: string }) => ({ path: `${colRef.path}:query` })),
   where: vi.fn(() => ({})),
   setDoc: vi.fn(async (ref: { path: string }, data: unknown, options: unknown) => {
@@ -53,8 +55,23 @@ vi.mock('firebase/firestore', () => ({
   deleteDoc: vi.fn(async (ref: { path: string }) => {
     firebaseMocks.deleteDocCalls.push(ref.path);
   }),
+  writeBatch: vi.fn(() => {
+    const ops: Array<{ path: string; data: unknown; options: unknown }> = [];
+    return {
+      set(ref: { path: string }, data: unknown, options: unknown) {
+        ops.push({ path: ref.path, data, options });
+      },
+      async commit() {
+        firebaseMocks.batchCommits.push(ops);
+      },
+    };
+  }),
   onSnapshot: vi.fn(
-    (ref: { path: string }, onNext: (snap: unknown) => void, onError?: (err: Error) => void) => {
+    (
+      ref: { path: string },
+      onNext: (snap: unknown) => void,
+      onError?: (err: Error & { code?: string }) => void
+    ) => {
       firebaseMocks.snapshotCbs.set(ref.path, { onNext, onError });
       return () => {
         firebaseMocks.snapshotCbs.delete(ref.path);
@@ -83,6 +100,36 @@ const SAMPLE_TRIP: Trip = {
   days: [],
 };
 
+const USER_1 = {
+  uid: 'uid_google_1',
+  displayName: 'Brendan O',
+  email: 'member1@example.com',
+} as User;
+
+const USER_2_DOC = {
+  uid: 'uid_google_2',
+  displayName: 'Wife',
+  email: 'member2@example.com',
+  credits: {},
+};
+
+function deliverReadySnapshots(): void {
+  firebaseMocks.snapshotCbs.get(`households/${DEFAULT_HOUSEHOLD.id}`)?.onNext({
+    id: DEFAULT_HOUSEHOLD.id,
+    exists: () => true,
+    metadata: { fromCache: false },
+    data: () => ({ ...DEFAULT_HOUSEHOLD_SETTINGS, name: 'Synced Brien Household' }),
+  });
+  firebaseMocks.snapshotCbs.get(`households/${DEFAULT_HOUSEHOLD.id}/members`)?.onNext({
+    empty: false,
+    metadata: { fromCache: false },
+    docs: [
+      { id: USER_1.uid, data: () => ({ uid: USER_1.uid, displayName: 'Brendan', email: USER_1.email, credits: {} }) },
+      { id: USER_2_DOC.uid, data: () => USER_2_DOC },
+    ],
+  });
+}
+
 describe('services/firestoreTransport', () => {
   beforeEach(() => {
     firebaseMocks.reset();
@@ -93,94 +140,245 @@ describe('services/firestoreTransport', () => {
 
   afterEach(() => {
     vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
   });
 
-  it('delegates to local fallback when signed out and attaches Firestore listeners on sign-in', async () => {
+  it('enforces Option B signed-out read-only mode with empty members and rejected writes', async () => {
     const transport = createFirestoreTransport();
-    expect(transport.mode).toBe('firestore');
-
-    const authEvents: Array<string | null> = [];
     const households: Household[] = [];
-    const tripsList: Trip[][] = [];
+    const readyStates: boolean[] = [];
+
+    const unsub = transport.subscribe({
+      onAuthChange: () => {},
+      onCloudReadyChange: (r) => readyStates.push(r),
+      onParksSnapshot: () => {},
+      onHouseholdSnapshot: (h) => households.push(h),
+      onTripsSnapshot: () => {},
+    });
+
+    firebaseMocks.authCallback?.(null);
+    expect(readyStates.at(-1)).toBe(false);
+    expect(households.at(-1)?.members).toEqual([]);
+    expect(households.at(-1)?.credits).toEqual({});
+
+    await expect(
+      transport.logCredit({
+        coasterId: 'cst_01hk010001',
+        memberUids: [USER_1.uid],
+        date: '2026-07-02',
+        timeOfDay: 'day',
+      })
+    ).rejects.toThrow('Sign in with Google to save changes.');
+
+    await expect(
+      transport.updateHouseholdSettings({ name: 'Unauthorized' })
+    ).rejects.toThrow('Sign in with Google to save changes.');
+
+    await expect(transport.saveTrip(SAMPLE_TRIP)).rejects.toThrow(
+      'Sign in with Google to save changes.'
+    );
+    await expect(
+      transport.removeCreditRide({
+        coasterId: 'cst_01hk010001',
+        memberUid: USER_1.uid,
+        date: '2026-07-02',
+        timeOfDay: 'day',
+      })
+    ).rejects.toThrow('Sign in with Google to save changes.');
+    await expect(
+      transport.updateCreditMeta({
+        coasterId: 'cst_01hk010001',
+        memberUid: USER_1.uid,
+        neverAgain: true,
+      })
+    ).rejects.toThrow('Sign in with Google to save changes.');
+    await expect(
+      transport.updateMemberDisplayName({
+        memberUid: USER_1.uid,
+        displayName: 'Brendan',
+      })
+    ).rejects.toThrow('Sign in with Google to save changes.');
+    await expect(transport.deleteTrip(SAMPLE_TRIP.id)).rejects.toThrow(
+      'Sign in with Google to save changes.'
+    );
+    unsub();
+  });
+
+  it('seeds /parks once via atomic writeBatch only on server-confirmed empty snapshot', async () => {
+    const transport = createFirestoreTransport();
+    const receivedParks: Park[][] = [];
+    const unsub = transport.subscribe({
+      onAuthChange: () => {},
+      onParksSnapshot: (p) => receivedParks.push(p),
+      onHouseholdSnapshot: () => {},
+      onTripsSnapshot: () => {},
+    });
+
+    firebaseMocks.mockAuth.currentUser = USER_1;
+    firebaseMocks.authCallback?.(USER_1);
+
+    const parksListener = firebaseMocks.snapshotCbs.get('parks');
+    expect(parksListener).toBeDefined();
+
+    // Cached empty snapshot must NOT trigger seeding
+    parksListener?.onNext({ empty: true, metadata: { fromCache: true }, docs: [] });
+    expect(firebaseMocks.batchCommits).toHaveLength(0);
+
+    // Server-confirmed empty snapshot triggers one atomic 46-park batch
+    parksListener?.onNext({ empty: true, metadata: { fromCache: false }, docs: [] });
+    await Promise.resolve();
+    expect(firebaseMocks.batchCommits).toHaveLength(1);
+    expect(firebaseMocks.batchCommits[0]).toHaveLength(46);
+    expect(firebaseMocks.batchCommits[0]?.[0]?.path).toMatch(/^parks\//);
+
+    // Second server-confirmed empty snapshot must NOT re-seed
+    parksListener?.onNext({ empty: true, metadata: { fromCache: false }, docs: [] });
+    await Promise.resolve();
+    expect(firebaseMocks.batchCommits).toHaveLength(1);
+
+    unsub();
+  });
+
+  it('bootstraps separated settings + member docs, guards early writes, and writes credits atomically per member', async () => {
+    const transport = createFirestoreTransport();
+    const households: Household[] = [];
+    const readyStates: boolean[] = [];
     const errors: string[] = [];
 
     const unsub = transport.subscribe({
-      onAuthChange: (user) => authEvents.push(user ? user.uid : null),
+      onAuthChange: () => {},
+      onCloudReadyChange: (r) => readyStates.push(r),
       onParksSnapshot: () => {},
       onHouseholdSnapshot: (h) => households.push(h),
-      onTripsSnapshot: (t) => tripsList.push(t),
+      onTripsSnapshot: () => {},
       onError: (msg) => errors.push(msg),
     });
 
-    // Signed out initially
-    firebaseMocks.authCallback?.(null);
-    expect(authEvents.at(-1)).toBeNull();
-    expect(households.length).toBeGreaterThanOrEqual(1);
+    firebaseMocks.mockAuth.currentUser = USER_1;
+    firebaseMocks.authCallback?.(USER_1);
+    expect(readyStates.at(-1)).toBe(false);
 
-    // Sign in with Google
-    const signedInUser = {
-      uid: 'uid_google_1',
-      displayName: 'Brendan',
-      email: 'member1@example.com',
-    } as User;
-    firebaseMocks.mockAuth.currentUser = signedInUser;
-    firebaseMocks.authCallback?.(signedInUser);
-    expect(authEvents.at(-1)).toBe('uid_google_1');
-
-    // Deliver valid household + trip snapshots
-    const householdSnap = firebaseMocks.snapshotCbs.get(`households/${DEFAULT_HOUSEHOLD.id}`);
-    expect(householdSnap).toBeDefined();
-    householdSnap?.onNext({
+    // Cached misses must NOT initialize either doc
+    firebaseMocks.snapshotCbs.get(`households/${DEFAULT_HOUSEHOLD.id}`)?.onNext({
       id: DEFAULT_HOUSEHOLD.id,
-      exists: () => true,
-      data: () => ({ ...DEFAULT_HOUSEHOLD, name: 'Synced Brien Household' }),
+      exists: () => false,
+      metadata: { fromCache: true },
+      data: () => undefined,
     });
-    expect(households.at(-1)?.name).toBe('Synced Brien Household');
+    firebaseMocks.snapshotCbs.get(`households/${DEFAULT_HOUSEHOLD.id}/members`)?.onNext({
+      empty: true,
+      metadata: { fromCache: true },
+      docs: [],
+    });
+    expect(firebaseMocks.setDocCalls).toHaveLength(0);
 
-    // Invalid household snapshot surfaces an error
-    householdSnap?.onNext({
+    // Start a write BEFORE bootstrap finishes — guard must wait until ready
+    const guardedWrite = transport.updateHouseholdSettings({ name: 'After Ready' });
+    await Promise.resolve();
+    expect(firebaseMocks.setDocCalls).toHaveLength(0);
+
+    // Server-confirmed misses initialize settings (no members/credits) and member doc
+    firebaseMocks.snapshotCbs.get(`households/${DEFAULT_HOUSEHOLD.id}`)?.onNext({
       id: DEFAULT_HOUSEHOLD.id,
-      exists: () => true,
-      data: () => ({ invalid: true }),
+      exists: () => false,
+      metadata: { fromCache: false },
+      data: () => undefined,
     });
-    expect(errors.at(-1)).toContain('Failed to parse synced household data');
-
-    const tripsSnap = firebaseMocks.snapshotCbs.get('trips:query');
-    tripsSnap?.onNext({
-      docs: [{ id: SAMPLE_TRIP.id, data: () => SAMPLE_TRIP }],
+    firebaseMocks.snapshotCbs.get(`households/${DEFAULT_HOUSEHOLD.id}/members`)?.onNext({
+      empty: true,
+      metadata: { fromCache: false },
+      docs: [],
     });
-    expect(tripsList.at(-1)).toHaveLength(1);
 
-    // Verify write methods target Firestore when signed in
+    const settingsInit = firebaseMocks.setDocCalls[0];
+    expect(settingsInit?.path).toBe(`households/${DEFAULT_HOUSEHOLD.id}`);
+    expect(Object.hasOwn(settingsInit?.data as object, 'members')).toBe(false);
+    expect(Object.hasOwn(settingsInit?.data as object, 'credits')).toBe(false);
+
+    const memberInit = firebaseMocks.setDocCalls[1];
+    expect(memberInit?.path).toBe(`households/${DEFAULT_HOUSEHOLD.id}/members/${USER_1.uid}`);
+    const memberInitData = memberInit?.data as { displayName: string } | undefined;
+    expect(memberInitData?.displayName).toBe('Brendan');
+
+    // Deliver ready snapshots -> releases guarded write and marks cloud ready
+    deliverReadySnapshots();
+    await guardedWrite;
+
+    expect(readyStates.at(-1)).toBe(true);
+    expect(households.at(-1)?.members).toHaveLength(2);
+    expect(firebaseMocks.setDocCalls.at(-1)?.path).toBe(`households/${DEFAULT_HOUSEHOLD.id}`);
+
+    // Log rides across 2 real members -> single atomic writeBatch targeting /members/{uid}
     await transport.logCredit({
       coasterId: 'cst_01hk010001',
-      memberUids: ['uid_google_1'],
+      memberUids: [USER_1.uid, USER_2_DOC.uid],
       date: '2026-07-02',
       timeOfDay: 'night',
       notes: 'Front row',
     });
+    const creditBatch = firebaseMocks.batchCommits.at(-1);
+    expect(creditBatch).toHaveLength(2);
+    expect(creditBatch?.map((op) => op.path)).toEqual([
+      `households/${DEFAULT_HOUSEHOLD.id}/members/${USER_1.uid}`,
+      `households/${DEFAULT_HOUSEHOLD.id}/members/${USER_2_DOC.uid}`,
+    ]);
+
+    // Reject unknown member UID
+    await expect(
+      transport.logCredit({
+        coasterId: 'cst_01hk010001',
+        memberUids: ['unknown_uid'],
+        date: '2026-07-02',
+        timeOfDay: 'day',
+      })
+    ).rejects.toThrow('Cannot log rides for an unknown household member.');
+
+    // removeCreditRide, updateCreditMeta, updateMemberDisplayName target /members/{uid}
     await transport.removeCreditRide({
       coasterId: 'cst_01hk010001',
-      memberUid: 'uid_google_1',
+      memberUid: USER_1.uid,
       date: '2026-07-02',
       timeOfDay: 'night',
     });
     await transport.updateCreditMeta({
       coasterId: 'cst_01hk010001',
-      memberUid: 'uid_google_1',
+      memberUid: USER_2_DOC.uid,
       neverAgain: true,
     });
-    await transport.saveTrip(SAMPLE_TRIP);
-    await transport.deleteTrip(SAMPLE_TRIP.id);
+    await transport.updateMemberDisplayName({
+      memberUid: USER_1.uid,
+      displayName: 'Brendan B.',
+    });
+    expect(firebaseMocks.setDocCalls.slice(-3).map((c) => c.path)).toEqual([
+      `households/${DEFAULT_HOUSEHOLD.id}/members/${USER_1.uid}`,
+      `households/${DEFAULT_HOUSEHOLD.id}/members/${USER_2_DOC.uid}`,
+      `households/${DEFAULT_HOUSEHOLD.id}/members/${USER_1.uid}`,
+    ]);
+    expect(firebaseMocks.setDocCalls.at(-1)?.data).toEqual({ displayName: 'Brendan B.' });
+    expect(firebaseMocks.setDocCalls.at(-2)?.data).toEqual({
+      credits: { cst_01hk010001: { never_again: true } },
+    });
+    expect(firebaseMocks.setDocCalls.at(-3)?.options).toEqual({ merge: true });
+    expect(creditBatch?.[0]?.data).toEqual({
+      credits: {
+        cst_01hk010001: {
+          rides: { __op: 'arrayUnion', val: { date: '2026-07-02', time_of_day: 'night' } },
+          notes: 'Front row',
+        },
+      },
+    });
 
-    expect(firebaseMocks.setDocCalls).toHaveLength(4);
-    expect(firebaseMocks.deleteDocCalls).toEqual([`trips/${SAMPLE_TRIP.id}`]);
+    // permission-denied maps to clear unauthorized household message
+    firebaseMocks.snapshotCbs.get(`households/${DEFAULT_HOUSEHOLD.id}`)?.onError?.(
+      Object.assign(new Error('Missing or insufficient permissions'), { code: 'permission-denied' })
+    );
+    expect(errors.at(-1)).toContain('not authorized for this household');
 
     unsub();
   });
 
-  it('waits for server confirmation before initializing household, replaces trips cleanly, strips undefined, and clears key on signOut', async () => {
-    const storageStore = new Map<string, string>();
+  it('keeps Gemini API key solely in Firestore (not localStorage), strips members/undefined, and clears stale local key on signOut', async () => {
+    const storageStore = new Map<string, string>([['c2c_gemini_api_key', 'legacyStaleKey']]);
     vi.stubGlobal('window', {
       localStorage: {
         getItem: (k: string) => storageStore.get(k) ?? null,
@@ -193,68 +391,118 @@ describe('services/firestoreTransport', () => {
       },
     });
 
-    try {
-      const transport = createFirestoreTransport();
-      const unsub = transport.subscribe({
-        onAuthChange: () => {},
-        onParksSnapshot: () => {},
-        onHouseholdSnapshot: () => {},
-        onTripsSnapshot: () => {},
-      });
+    const transport = createFirestoreTransport();
+    const unsub = transport.subscribe({
+      onAuthChange: () => {},
+      onParksSnapshot: () => {},
+      onHouseholdSnapshot: () => {},
+      onTripsSnapshot: () => {},
+    });
 
-      const signedInUser = {
-        uid: 'uid_google_1',
-        displayName: 'Brendan',
-        email: 'member1@example.com',
-      } as User;
-      firebaseMocks.mockAuth.currentUser = signedInUser;
-      firebaseMocks.authCallback?.(signedInUser);
+    firebaseMocks.mockAuth.currentUser = USER_1;
+    firebaseMocks.authCallback?.(USER_1);
+    deliverReadySnapshots();
 
-      const householdSnap = firebaseMocks.snapshotCbs.get(`households/${DEFAULT_HOUSEHOLD.id}`);
-      // Empty cache snapshot must NOT overwrite cloud household
-      householdSnap?.onNext({
-        id: DEFAULT_HOUSEHOLD.id,
-        exists: () => false,
-        metadata: { fromCache: true },
-        data: () => undefined,
-      });
-      expect(firebaseMocks.setDocCalls).toHaveLength(0);
+    await transport.updateHouseholdSettings({
+      name: undefined,
+      members: [{ uid: 'bad', displayName: 'Should Strip', email: '' }],
+      gemini_api_key: 'AIzaSyncedKey',
+    });
 
-      // Server-confirmed empty snapshot initializes once
-      householdSnap?.onNext({
-        id: DEFAULT_HOUSEHOLD.id,
-        exists: () => false,
-        metadata: { fromCache: false },
-        data: () => undefined,
-      });
-      expect(firebaseMocks.setDocCalls).toHaveLength(1);
-      expect(firebaseMocks.setDocCalls[0]?.path).toBe(`households/${DEFAULT_HOUSEHOLD.id}`);
+    // Must NOT mirror Gemini key to localStorage in Firestore mode
+    expect(storageStore.get('c2c_gemini_api_key')).toBe('legacyStaleKey');
 
-      // saveTrip replaces whole doc (no merge: true) and strips undefined
-      await transport.saveTrip({
-        ...SAMPLE_TRIP,
-        party_composition: undefined,
-      });
-      const tripCall = firebaseMocks.setDocCalls.at(-1);
-      expect(tripCall?.path).toBe(`trips/${SAMPLE_TRIP.id}`);
-      expect(tripCall?.options).toBeUndefined();
-      expect(Object.hasOwn(tripCall?.data as object, 'party_composition')).toBe(false);
+    const settingsCall = firebaseMocks.setDocCalls.at(-1);
+    expect(Object.hasOwn(settingsCall?.data as object, 'name')).toBe(false);
+    expect(Object.hasOwn(settingsCall?.data as object, 'members')).toBe(false);
+    const settingsCallData = settingsCall?.data as { gemini_api_key?: string } | undefined;
+    expect(settingsCallData?.gemini_api_key).toBe('AIzaSyncedKey');
 
-      // updateHouseholdSettings strips undefined and stores gemini_api_key once, cleared on signOut
-      await transport.updateHouseholdSettings({
-        name: undefined,
-        gemini_api_key: 'AIzaSyncedKey',
-      });
-      expect(storageStore.get('c2c_gemini_api_key')).toBe('AIzaSyncedKey');
-      const settingsCall = firebaseMocks.setDocCalls.at(-1);
-      expect(Object.hasOwn(settingsCall?.data as object, 'name')).toBe(false);
+    await transport.signOut();
+    expect(storageStore.has('c2c_gemini_api_key')).toBe(false);
 
-      await transport.signOut();
-      expect(storageStore.has('c2c_gemini_api_key')).toBe(false);
+    unsub();
+  });
 
-      unsub();
-    } finally {
-      vi.unstubAllGlobals();
-    }
+  it('refuses to overwrite an existing /members/{uid} doc that fails schema parse and recovers on valid snapshot', async () => {
+    const transport = createFirestoreTransport();
+    const readyStates: boolean[] = [];
+    const errors: string[] = [];
+
+    const unsub = transport.subscribe({
+      onAuthChange: () => {},
+      onCloudReadyChange: (r) => readyStates.push(r),
+      onParksSnapshot: () => {},
+      onHouseholdSnapshot: () => {},
+      onTripsSnapshot: () => {},
+      onError: (msg) => errors.push(msg),
+    });
+
+    firebaseMocks.mockAuth.currentUser = USER_1;
+    firebaseMocks.authCallback?.(USER_1);
+
+    firebaseMocks.snapshotCbs.get(`households/${DEFAULT_HOUSEHOLD.id}`)?.onNext({
+      id: DEFAULT_HOUSEHOLD.id,
+      exists: () => true,
+      metadata: { fromCache: false },
+      data: () => DEFAULT_HOUSEHOLD_SETTINGS,
+    });
+    firebaseMocks.snapshotCbs.get(`households/${DEFAULT_HOUSEHOLD.id}/members`)?.onNext({
+      empty: false,
+      metadata: { fromCache: false },
+      docs: [
+        {
+          id: USER_1.uid,
+          data: () => ({ uid: USER_1.uid, displayName: '', credits: { bad: { rides: 'not-array' } } }),
+        },
+      ],
+    });
+
+    expect(firebaseMocks.setDocCalls).toHaveLength(0);
+    expect(readyStates.at(-1)).toBe(false);
+    expect(errors.at(-1)).toContain('Refusing to overwrite');
+
+    // Subsequent valid snapshot recovers readiness cleanly
+    firebaseMocks.snapshotCbs.get(`households/${DEFAULT_HOUSEHOLD.id}/members`)?.onNext({
+      empty: false,
+      metadata: { fromCache: false },
+      docs: [
+        {
+          id: USER_1.uid,
+          data: () => ({ uid: USER_1.uid, displayName: 'Brendan', email: USER_1.email, credits: {} }),
+        },
+      ],
+    });
+    expect(readyStates.at(-1)).toBe(true);
+    unsub();
+  });
+
+  it('rejects in-flight guarded writes on sign-out and clears prior data on direct account switch', async () => {
+    const transport = createFirestoreTransport();
+    const households: Household[] = [];
+    const tripsList: Trip[][] = [];
+
+    const unsub = transport.subscribe({
+      onAuthChange: () => {},
+      onParksSnapshot: () => {},
+      onHouseholdSnapshot: (h) => households.push(h),
+      onTripsSnapshot: (t) => tripsList.push(t),
+    });
+
+    firebaseMocks.mockAuth.currentUser = USER_1;
+    firebaseMocks.authCallback?.(USER_1);
+
+    const pendingWrite = transport.updateHouseholdSettings({ name: 'Should Abort' });
+
+    // Direct switch to another user clears prior household/trips and rejects aborted write
+    const user2 = { uid: 'uid_google_2', displayName: 'Wife', email: 'member2@example.com' } as User;
+    firebaseMocks.mockAuth.currentUser = user2;
+    firebaseMocks.authCallback?.(user2);
+
+    await expect(pendingWrite).rejects.toThrow('Signed out before cloud sync finished.');
+    expect(households.at(-1)?.members).toEqual([]);
+    expect(tripsList.at(-1)).toEqual([]);
+    expect(firebaseMocks.setDocCalls).toHaveLength(0);
+    unsub();
   });
 });
