@@ -100,7 +100,7 @@ export const ParkSchema = z.object({
 
 export const RideEntrySchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  time_of_day: z.enum(['day', 'night']),
+  time_of_day: z.enum(['day', 'night', 'unspecified']),
 });
 
 export const CoasterCreditSchema = z.object({
@@ -213,7 +213,7 @@ export const CreditLogInputSchema = z.object({
   coasterId: z.string().min(1),
   memberUids: z.array(z.string().min(1)).min(1),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  timeOfDay: z.enum(['day', 'night']),
+  timeOfDay: z.enum(['day', 'night', 'unspecified']),
   notes: z.string().optional(),
   neverAgain: z.boolean().optional(),
 });
@@ -229,7 +229,7 @@ export const CreditRemoveInputSchema = z.object({
   coasterId: z.string().min(1),
   memberUid: z.string().min(1),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  timeOfDay: z.enum(['day', 'night']),
+  timeOfDay: z.enum(['day', 'night', 'unspecified']),
 });
 
 export const MemberDisplayNameInputSchema = z.object({

@@ -76,5 +76,13 @@ describe('domain/schemas', () => {
       timeOfDay: 'afternoon',
     });
     expect(badCredit.success).toBe(false);
+
+    const unspecifiedCredit = CreditLogInputSchema.safeParse({
+      coasterId: 'cst_01',
+      memberUids: ['uid_1'],
+      date: '2026-06-10',
+      timeOfDay: 'unspecified',
+    });
+    expect(unspecifiedCredit.success).toBe(true);
   });
 });

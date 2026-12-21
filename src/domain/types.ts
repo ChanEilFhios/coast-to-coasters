@@ -94,7 +94,7 @@ export interface Park {
   coasters: Coaster[];
 }
 
-export type TimeOfDay = 'day' | 'night';
+export type TimeOfDay = 'day' | 'night' | 'unspecified';
 
 export interface RideEntry {
   date: string;

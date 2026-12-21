@@ -309,10 +309,12 @@ describe('domain/parkStrategy', () => {
         { date: '2026-06-15', time_of_day: 'day' },
         { date: '2026-07-04', time_of_day: 'night' },
         { date: '2026-06-15', time_of_day: 'night' },
+        { date: '2025-08-20', time_of_day: 'unspecified' },
       ])
     ).toEqual([
-      { date: '2026-07-04', hasDay: false, hasNight: true },
-      { date: '2026-06-15', hasDay: true, hasNight: true },
+      { date: '2026-07-04', hasDay: false, hasNight: true, hasUnspecified: false },
+      { date: '2026-06-15', hasDay: true, hasNight: true, hasUnspecified: false },
+      { date: '2025-08-20', hasDay: false, hasNight: false, hasUnspecified: true },
     ]);
 
     const orionSummary = getCoasterHouseholdSummary(orion.id, household);

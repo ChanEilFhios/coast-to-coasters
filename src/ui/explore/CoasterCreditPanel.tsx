@@ -1,13 +1,11 @@
-import { Ban, Loader2, LogIn, Moon, Plus } from 'lucide-react';
+import { Ban, Loader2, LogIn } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
-  formatLocalDateIso,
   groupRidesByDate,
   type CoasterHouseholdSummary,
 } from '../../domain/parkStrategy';
 import { useActionStatus } from '../../state/actions/actionStatusStore';
 import {
-  logCreditCommand,
   signInWithGoogleCommand,
   updateCreditMetaCommand,
 } from '../../state/actions/domainActions';
@@ -32,8 +30,6 @@ export default function CoasterCreditPanel({
     authUid: '',
     memberUid: '',
   });
-  const [rideDate, setRideDate] = useState<string>(() => formatLocalDateIso());
-  const [isNightRide, setIsNightRide] = useState(false);
 
   const defaultMemberUid = authUser
     ? (creditSummary.members.some((m) => m.uid === authUser.uid)
@@ -55,13 +51,6 @@ export default function CoasterCreditPanel({
 
   const isMetaPending = useActionStatus((s) =>
     activeMember ? Boolean(s.pendingKeys[`meta:${coasterId}:${activeMember.uid}`]) : false
-  );
-  const timeOfDay = isNightRide ? 'night' : 'day';
-  const addPendingKey = activeMember
-    ? `credit:${coasterId}:${activeMember.uid}:${rideDate}:${timeOfDay}`
-    : '';
-  const isLogPending = useActionStatus((s) =>
-    addPendingKey ? Boolean(s.pendingKeys[addPendingKey]) : false
   );
 
   if (!authUser) {
@@ -94,17 +83,6 @@ export default function CoasterCreditPanel({
 
   const isReadOnly = activeMember.uid !== authUser.uid;
   const hasMultipleMembers = creditSummary.members.length >= 2;
-
-  const handleSubmit = (event: React.FormEvent) => {
-    event.preventDefault();
-    if (isReadOnly || !rideDate) return;
-    logCreditCommand({
-      coasterId,
-      memberUids: [activeMember.uid],
-      date: rideDate,
-      timeOfDay,
-    });
-  };
 
   return (
     <div className="rounded-lg bg-slate-900/90 border border-slate-800 p-2.5 space-y-2.5">
@@ -174,39 +152,6 @@ export default function CoasterCreditPanel({
         rows={rideRows}
         readOnly={isReadOnly}
       />
-
-      {!isReadOnly && (
-        <form onSubmit={handleSubmit} className="flex flex-wrap items-center gap-1.5">
-          <input
-            type="date"
-            value={rideDate}
-            onChange={(e) => setRideDate(e.target.value)}
-            aria-label="Ride date"
-            className="rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-[11px] text-slate-100 outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 tabular-nums"
-          />
-          <button
-            type="button"
-            aria-pressed={isNightRide}
-            onClick={() => setIsNightRide((prev) => !prev)}
-            className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-semibold transition-colors cursor-pointer ${
-              isNightRide
-                ? 'bg-indigo-500/25 border-indigo-400/70 text-indigo-100'
-                : 'bg-slate-950 border-slate-700 text-slate-300 hover:bg-slate-800'
-            }`}
-          >
-            <Moon className="w-3 h-3 shrink-0" aria-hidden="true" />
-            <span>Night Ride</span>
-          </button>
-          <button
-            type="submit"
-            disabled={!rideDate || isLogPending}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
-          >
-            <Plus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>{isLogPending ? 'Saving...' : 'Log Ride'}</span>
-          </button>
-        </form>
-      )}
 
       <AutoSaveNoteField
         key={`${coasterId}:${activeMember.uid}`}

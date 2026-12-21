@@ -49,6 +49,7 @@ export interface GroupedRideDateRow {
   date: string;
   hasDay: boolean;
   hasNight: boolean;
+  hasUnspecified: boolean;
 }
 
 export function groupRidesByDate(rides: RideEntry[]): GroupedRideDateRow[] {
@@ -57,12 +58,14 @@ export function groupRidesByDate(rides: RideEntry[]): GroupedRideDateRow[] {
     const existing = byDate.get(ride.date);
     if (existing) {
       if (ride.time_of_day === 'day') existing.hasDay = true;
-      else existing.hasNight = true;
+      else if (ride.time_of_day === 'night') existing.hasNight = true;
+      else existing.hasUnspecified = true;
     } else {
       byDate.set(ride.date, {
         date: ride.date,
         hasDay: ride.time_of_day === 'day',
         hasNight: ride.time_of_day === 'night',
+        hasUnspecified: ride.time_of_day === 'unspecified',
       });
     }
   }

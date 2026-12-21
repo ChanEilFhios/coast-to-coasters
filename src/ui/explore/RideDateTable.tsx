@@ -1,11 +1,13 @@
 import { Check, Moon, Sun, X } from 'lucide-react';
-import type { GroupedRideDateRow } from '../../domain/parkStrategy';
-import type { TimeOfDay } from '../../domain/types';
+import { useState } from 'react';
+import { formatLocalDateIso, type GroupedRideDateRow } from '../../domain/parkStrategy';
 import { useActionStatus } from '../../state/actions/actionStatusStore';
 import {
   logCreditCommand,
   removeCreditRideCommand,
 } from '../../state/actions/domainActions';
+
+const COMPLETE_DATE_RE = /^(19\d{2}|20\d{2})-\d{2}-\d{2}$/;
 
 interface RideDateTableProps {
   coasterId: string;
@@ -17,20 +19,20 @@ interface RideDateTableProps {
 function RideTimeToggle({
   coasterId,
   memberUid,
-  date,
+  row,
   timeOfDay,
-  checked,
   readOnly,
 }: {
   coasterId: string;
   memberUid: string;
-  date: string;
-  timeOfDay: TimeOfDay;
-  checked: boolean;
+  row: GroupedRideDateRow;
+  timeOfDay: 'day' | 'night';
   readOnly: boolean;
 }) {
-  const addKey = `credit:${coasterId}:${memberUid}:${date}:${timeOfDay}`;
-  const removeKey = `credit-remove:${coasterId}:${memberUid}:${date}:${timeOfDay}`;
+  const checked = timeOfDay === 'day' ? row.hasDay : row.hasNight;
+  const otherChecked = timeOfDay === 'day' ? row.hasNight : row.hasDay;
+  const addKey = `credit:${coasterId}:${memberUid}:${row.date}:${timeOfDay}`;
+  const removeKey = `credit-remove:${coasterId}:${memberUid}:${row.date}:${timeOfDay}`;
   const isCellPending = useActionStatus(
     (s) => Boolean(s.pendingKeys[addKey]) || Boolean(s.pendingKeys[removeKey])
   );
@@ -39,9 +41,25 @@ function RideTimeToggle({
   const handleToggle = () => {
     if (readOnly || isCellPending) return;
     if (checked) {
-      removeCreditRideCommand({ coasterId, memberUid, date, timeOfDay });
+      if (!otherChecked) {
+        logCreditCommand({
+          coasterId,
+          memberUids: [memberUid],
+          date: row.date,
+          timeOfDay: 'unspecified',
+        });
+      }
+      removeCreditRideCommand({ coasterId, memberUid, date: row.date, timeOfDay });
     } else {
-      logCreditCommand({ coasterId, memberUids: [memberUid], date, timeOfDay });
+      logCreditCommand({ coasterId, memberUids: [memberUid], date: row.date, timeOfDay });
+      if (row.hasUnspecified) {
+        removeCreditRideCommand({
+          coasterId,
+          memberUid,
+          date: row.date,
+          timeOfDay: 'unspecified',
+        });
+      }
     }
   };
 
@@ -50,7 +68,7 @@ function RideTimeToggle({
       type="button"
       role="checkbox"
       aria-checked={checked}
-      aria-label={`${label} ride on ${date}`}
+      aria-label={`${label} ride on ${row.date}`}
       disabled={readOnly || isCellPending}
       onClick={handleToggle}
       className={`w-5 h-5 rounded border inline-flex items-center justify-center transition-colors ${
@@ -74,26 +92,62 @@ export default function RideDateTable({
   rows,
   readOnly,
 }: RideDateTableProps) {
-  if (rows.length === 0) return null;
+  const [blankDate, setBlankDate] = useState('');
+
+  if (readOnly && rows.length === 0) {
+    return <p className="text-[11px] text-slate-500 italic">No rides logged yet.</p>;
+  }
 
   const handleRemoveDate = (row: GroupedRideDateRow) => {
     if (readOnly) return;
     if (row.hasDay) {
-      removeCreditRideCommand({
-        coasterId,
-        memberUid,
-        date: row.date,
-        timeOfDay: 'day',
-      });
+      removeCreditRideCommand({ coasterId, memberUid, date: row.date, timeOfDay: 'day' });
     }
     if (row.hasNight) {
+      removeCreditRideCommand({ coasterId, memberUid, date: row.date, timeOfDay: 'night' });
+    }
+    if (row.hasUnspecified) {
       removeCreditRideCommand({
         coasterId,
         memberUid,
         date: row.date,
-        timeOfDay: 'night',
+        timeOfDay: 'unspecified',
       });
     }
+  };
+
+  const handleBlankCheck = (timeOfDay: 'day' | 'night') => {
+    if (readOnly) return;
+    const today = formatLocalDateIso();
+    const existingToday = rows.find((r) => r.date === today);
+    logCreditCommand({ coasterId, memberUids: [memberUid], date: today, timeOfDay });
+    if (existingToday?.hasUnspecified) {
+      removeCreditRideCommand({
+        coasterId,
+        memberUid,
+        date: today,
+        timeOfDay: 'unspecified',
+      });
+    }
+    setBlankDate('');
+  };
+
+  const handleBlankDateChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const val = event.target.value;
+    if (!COMPLETE_DATE_RE.test(val)) {
+      setBlankDate(val);
+      return;
+    }
+    const existing = rows.find((r) => r.date === val);
+    if (!existing) {
+      logCreditCommand({
+        coasterId,
+        memberUids: [memberUid],
+        date: val,
+        timeOfDay: 'unspecified',
+      });
+    }
+    setBlankDate('');
   };
 
   return (
@@ -133,9 +187,8 @@ export default function RideDateTable({
                 <RideTimeToggle
                   coasterId={coasterId}
                   memberUid={memberUid}
-                  date={row.date}
+                  row={row}
                   timeOfDay="day"
-                  checked={row.hasDay}
                   readOnly={readOnly}
                 />
               </td>
@@ -143,9 +196,8 @@ export default function RideDateTable({
                 <RideTimeToggle
                   coasterId={coasterId}
                   memberUid={memberUid}
-                  date={row.date}
+                  row={row}
                   timeOfDay="night"
-                  checked={row.hasNight}
                   readOnly={readOnly}
                 />
               </td>
@@ -163,6 +215,49 @@ export default function RideDateTable({
               )}
             </tr>
           ))}
+
+          {!readOnly && (
+            <tr className="bg-slate-900/35">
+              <td className="py-1 px-2">
+                <input
+                  id={`new-ride-date-${coasterId}-${memberUid}`}
+                  name={`new-ride-date-${coasterId}-${memberUid}`}
+                  type="date"
+                  value={blankDate}
+                  onChange={handleBlankDateChange}
+                  aria-label="Add ride date"
+                  className="rounded bg-slate-950/90 border border-slate-700/80 px-1.5 py-0.5 text-[11px] text-slate-200 outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 tabular-nums"
+                />
+              </td>
+              <td className="py-1 px-2 text-center">
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={false}
+                  aria-label="Log today day ride"
+                  title="Log today (Day)"
+                  onClick={() => handleBlankCheck('day')}
+                  className="w-5 h-5 rounded border border-dashed border-slate-600 hover:border-amber-400 bg-slate-950 text-transparent hover:text-amber-300/60 inline-flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <Check className="w-3 h-3 stroke-[3]" aria-hidden="true" />
+                </button>
+              </td>
+              <td className="py-1 px-2 text-center">
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={false}
+                  aria-label="Log today night ride"
+                  title="Log today (Night)"
+                  onClick={() => handleBlankCheck('night')}
+                  className="w-5 h-5 rounded border border-dashed border-slate-600 hover:border-indigo-400 bg-slate-950 text-transparent hover:text-indigo-300/60 inline-flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <Check className="w-3 h-3 stroke-[3]" aria-hidden="true" />
+                </button>
+              </td>
+              <td className="py-1 px-2" />
+            </tr>
+          )}
         </tbody>
       </table>
     </div>
