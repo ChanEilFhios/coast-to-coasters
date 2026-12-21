@@ -1,4 +1,3 @@
-import { Utensils } from 'lucide-react';
 import type { ParkDining } from '../../domain/types';
 
 interface ParkDiningCardProps {
@@ -12,12 +11,7 @@ export default function ParkDiningCard({ dining, fallbackOverview }: ParkDiningC
   if (!hasContent) return null;
 
   return (
-    <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-2.5 space-y-1.5 text-xs">
-      <div className="inline-flex items-center gap-1.5 font-bold text-emerald-300">
-        <Utensils className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-        <span>Curated Dining & Local Gems</span>
-      </div>
-
+    <div className="space-y-2 text-xs">
       {overview && <p className="text-slate-300 leading-relaxed">{overview}</p>}
 
       {dining.must_eats.length > 0 && (
@@ -31,7 +25,7 @@ export default function ParkDiningCard({ dining, fallbackOverview }: ParkDiningC
       )}
 
       {dining.best_times_and_tips && (
-        <p className="text-[11px] text-emerald-200/90 pt-0.5">
+        <p className="text-[11px] text-emerald-200/90 leading-snug">
           <span className="font-semibold">Best times & tips:</span> {dining.best_times_and_tips}
         </p>
       )}

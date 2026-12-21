@@ -80,6 +80,12 @@ export default function CoasterRosterSection({
 
   return (
     <section aria-label="Coaster Lineup" className="space-y-2.5 pb-2 min-w-0">
+      {park.lineup_summary.trim() && (
+        <p className="text-xs text-slate-300 leading-relaxed">
+          {park.lineup_summary.trim()}
+        </p>
+      )}
+
       {(availableTiers.length > 1 || authUser) && (
         <div
           className="flex flex-wrap items-center gap-1"

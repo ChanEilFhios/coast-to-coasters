@@ -1,14 +1,13 @@
 import { ArrowLeft, FilterX, Map as MapIcon, Maximize2, Star } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import type { ExploreParkItem } from '../../domain/exploreFilters';
 import { formatVisitDaysLabel } from '../../domain/pacingMath';
 import { getParkChainMonogram, resolveParkPinColor } from '../../domain/parkColors';
-import { resolveParkIntel, type SisterParkItem } from '../../domain/parkStrategy';
+import type { SisterParkItem } from '../../domain/parkStrategy';
 import type { Household, MapColorMode, SimpleVisitDuration } from '../../domain/types';
 import type { MobileExploreMode } from '../../state/ui/uiStore';
 import CoasterRosterSection from './CoasterRosterSection';
 import ParkIntelSection from './ParkIntelSection';
-import SisterParksSection from './SisterParksSection';
 
 type ParkSheetTab = 'coasters' | 'info';
 
@@ -58,7 +57,6 @@ export default function ParkStrategySheet({
 
   const headerDotColor = resolveParkPinColor(item, colorBy);
   const headerMonogram = getParkChainMonogram(item.park.chain);
-  const intel = useMemo(() => resolveParkIntel(item.park), [item.park]);
   const simpleDuration = formatVisitDaysLabel(item.effectiveVisitDays);
   const isMobileFullSheet = mobileExploreMode === 'list';
 
@@ -215,27 +213,15 @@ export default function ParkStrategySheet({
             matchedCoasters={item.matchedCoasters}
           />
         ) : (
-          <div className="space-y-3 pb-2 min-w-0">
-            {intel.vibeMarkdown && (
-              <p className="text-xs md:text-sm text-slate-200 leading-relaxed">
-                {intel.vibeMarkdown}
-              </p>
-            )}
-
-            <ParkIntelSection
-              key={`intel-${item.park.id}`}
-              item={item}
-              household={household}
-            />
-
-            <SisterParksSection
-              key={`sisters-${item.park.id}`}
-              sisterParks={sisterParks}
-              sisterRadiusMiles={sisterRadiusMiles}
-              onChangeSisterRadius={onChangeSisterRadius}
-              onSelectPark={(slug) => onSelectPark(slug)}
-            />
-          </div>
+          <ParkIntelSection
+            key={`intel-${item.park.id}`}
+            item={item}
+            household={household}
+            sisterParks={sisterParks}
+            sisterRadiusMiles={sisterRadiusMiles}
+            onChangeSisterRadius={onChangeSisterRadius}
+            onSelectPark={(slug) => onSelectPark(slug)}
+          />
         )}
       </div>
     </section>

@@ -1,4 +1,3 @@
-import { Compass } from 'lucide-react';
 import { formatDriveMinutes } from '../../domain/geoMath';
 import { getParkChainColor } from '../../domain/parkColors';
 import type { SisterParkItem } from '../../domain/parkStrategy';
@@ -23,18 +22,11 @@ export default function SisterParksSection({
     : [...SISTER_RADIUS_PRESETS, sisterRadiusMiles].sort((a, b) => a - b);
 
   return (
-    <section
-      aria-label="Sister Parks"
-      className="rounded-xl bg-slate-950/60 border border-slate-800 p-2.5 space-y-2 min-w-0"
-    >
+    <div className="space-y-2 min-w-0">
       <div className="flex items-center justify-between gap-2 min-w-0">
-        <div className="flex items-center gap-1.5 min-w-0">
-          <Compass className="w-3.5 h-3.5 text-amber-400 shrink-0" aria-hidden="true" />
-          <span className="text-xs font-bold text-slate-200 truncate">Sister Parks</span>
-          <span className="text-[11px] text-slate-400 shrink-0">
-            ({sisterParks.length} nearby)
-          </span>
-        </div>
+        <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+          Nearby Parks ({sisterParks.length})
+        </span>
 
         <select
           aria-label="Sister park distance radius"
@@ -51,11 +43,11 @@ export default function SisterParksSection({
       </div>
 
       {sisterParks.length === 0 ? (
-        <p className="text-xs text-slate-500">
+        <p className="text-[11px] text-slate-500">
           No other catalog parks within {sisterRadiusMiles} road miles.
         </p>
       ) : (
-        <div className="space-y-1.5">
+        <div className="divide-y divide-slate-800/70">
           {sisterParks.map((sister) => {
             const sisterColor = getParkChainColor(sister.chain);
             return (
@@ -63,7 +55,7 @@ export default function SisterParksSection({
                 key={sister.id}
                 type="button"
                 onClick={() => onSelectPark(sister.slug)}
-                className="w-full flex items-center justify-between gap-2 rounded-xl bg-slate-950/70 hover:bg-slate-800/80 border border-slate-800 hover:border-amber-500/40 px-2.5 py-2 text-left transition-colors cursor-pointer"
+                className="w-full flex items-center justify-between gap-2 py-2 first:pt-1 last:pb-0 text-left hover:bg-slate-800/30 rounded px-1 -mx-1 transition-colors cursor-pointer"
               >
                 <span className="flex items-center gap-2 min-w-0">
                   <span
@@ -92,6 +84,6 @@ export default function SisterParksSection({
           })}
         </div>
       )}
-    </section>
+    </div>
   );
 }
