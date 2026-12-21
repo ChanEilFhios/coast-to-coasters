@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import type { MatchedCoasterHit } from '../../domain/exploreFilters';
 import { sortParkCoasters } from '../../domain/parkStrategy';
 import type { CoasterTier, Household, Park } from '../../domain/types';
+import { useHouseholdStore } from '../../state/sync/syncStores';
 import CoasterCard from './CoasterCard';
 
 interface CoasterRosterSectionProps {
@@ -25,8 +26,13 @@ export default function CoasterRosterSection({
   household,
   matchedCoasters,
 }: CoasterRosterSectionProps) {
+  const authUser = useHouseholdStore((s) => s.authUser);
   const [tierFilter, setTierFilter] = useState<'all' | CoasterTier>('all');
-  const [toggledIds, setToggledIds] = useState<Record<string, boolean>>({});
+  const [unriddenOnly, setUnriddenOnly] = useState(false);
+  const [expandedState, setExpandedState] = useState<{
+    interacted: boolean;
+    coasterId: string | null;
+  }>({ interacted: false, coasterId: null });
   const [showDefunct, setShowDefunct] = useState(false);
 
   const matchedIdSet = useMemo(
@@ -44,116 +50,147 @@ export default function CoasterRosterSection({
     [operating]
   );
 
-  const visibleOperating = useMemo(
-    () => (tierFilter === 'all' ? operating : operating.filter((c) => c.tier === tierFilter)),
-    [operating, tierFilter]
-  );
+  const visibleOperating = useMemo(() => {
+    const selfCredits = authUser ? household.credits[authUser.uid] : undefined;
+    return operating.filter((coaster) => {
+      if (tierFilter !== 'all' && coaster.tier !== tierFilter) return false;
+      if (unriddenOnly && authUser) {
+        const rides = selfCredits?.[coaster.id]?.rides.length ?? 0;
+        if (rides > 0) return false;
+      }
+      return true;
+    });
+  }, [operating, tierFilter, unriddenOnly, authUser, household.credits]);
+
+  const activeExpandedId = expandedState.interacted
+    ? expandedState.coasterId
+    : (matchedCoasters[0]?.coaster.id ?? null);
 
   const toggleCard = (coasterId: string) => {
-    setToggledIds((prev) => {
-      const current = prev[coasterId] ?? matchedIdSet.has(coasterId);
-      return { ...prev, [coasterId]: !current };
+    setExpandedState((prev) => {
+      const current = prev.interacted
+        ? prev.coasterId
+        : (matchedCoasters[0]?.coaster.id ?? null);
+      return {
+        interacted: true,
+        coasterId: current === coasterId ? null : coasterId,
+      };
     });
   };
 
   return (
-    <section
-      aria-label="Coaster Lineup"
-      className="space-y-2.5 pt-2.5 border-t border-slate-800 min-w-0"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">
-          Coaster Lineup ({operating.length} Operating)
-        </h3>
-
-        {availableTiers.length > 1 && (
-          <div
-            className="flex flex-wrap items-center gap-1"
-            role="group"
-            aria-label="Filter coasters by tier"
+    <section aria-label="Coaster Lineup" className="space-y-2.5 pb-2 min-w-0">
+      {(availableTiers.length > 1 || authUser) && (
+        <div
+          className="flex flex-wrap items-center gap-1"
+          role="group"
+          aria-label="Filter coasters"
+        >
+          <button
+            type="button"
+            aria-pressed={tierFilter === 'all'}
+            onClick={() => setTierFilter('all')}
+            className={`px-2 py-0.5 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
+              tierFilter === 'all'
+                ? 'bg-amber-500 text-slate-950'
+                : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+            }`}
           >
+            All
+          </button>
+          {availableTiers.map((tier) => (
             <button
+              key={tier}
               type="button"
-              aria-pressed={tierFilter === 'all'}
-              onClick={() => setTierFilter('all')}
+              aria-pressed={tierFilter === tier}
+              onClick={() => setTierFilter(tier)}
               className={`px-2 py-0.5 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
-                tierFilter === 'all'
+                tierFilter === tier
                   ? 'bg-amber-500 text-slate-950'
                   : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
               }`}
             >
-              All
+              {TIER_FILTER_LABELS[tier]}
             </button>
-            {availableTiers.map((tier) => (
-              <button
-                key={tier}
-                type="button"
-                aria-pressed={tierFilter === tier}
-                onClick={() => setTierFilter(tier)}
-                className={`px-2 py-0.5 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
-                  tierFilter === tier
-                    ? 'bg-amber-500 text-slate-950'
-                    : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                }`}
-              >
-                {TIER_FILTER_LABELS[tier]}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+          ))}
+          {authUser && (
+            <button
+              type="button"
+              aria-pressed={unriddenOnly}
+              onClick={() => setUnriddenOnly((prev) => !prev)}
+              className={`px-2 py-0.5 rounded-full border text-[11px] font-semibold cursor-pointer transition-colors ${
+                unriddenOnly
+                  ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200'
+                  : 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800'
+              }`}
+            >
+              Unridden
+            </button>
+          )}
+        </div>
+      )}
 
-      {visibleOperating.length > 0 && (
-        <div className="space-y-2">
-          {visibleOperating.map((coaster) => {
-            const isMatched = matchedIdSet.has(coaster.id);
-            const isExpanded = toggledIds[coaster.id] ?? isMatched;
-            return (
-              <CoasterCard
-                key={coaster.id}
-                coaster={coaster}
-                household={household}
-                isMatched={isMatched}
-                isExpanded={isExpanded}
-                onToggle={() => toggleCard(coaster.id)}
-              />
-            );
-          })}
+      {visibleOperating.length > 0 ? (
+        <div className="space-y-1.5">
+          {visibleOperating.map((coaster) => (
+            <CoasterCard
+              key={coaster.id}
+              coaster={coaster}
+              household={household}
+              isMatched={matchedIdSet.has(coaster.id)}
+              isExpanded={activeExpandedId === coaster.id}
+              onToggle={() => toggleCard(coaster.id)}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="rounded-xl bg-slate-950/60 border border-slate-800 p-3 flex items-center justify-between gap-2 text-xs text-slate-400">
+          <span>
+            {unriddenOnly
+              ? 'No matching unridden coasters.'
+              : 'No operating coasters match this filter.'}
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setTierFilter('all');
+              setUnriddenOnly(false);
+            }}
+            className="text-amber-300 hover:text-amber-200 font-semibold cursor-pointer shrink-0"
+          >
+            Show all
+          </button>
         </div>
       )}
 
       {temporarilyClosed.length > 0 && (
-        <div className="pt-1 space-y-2">
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300">
+        <div className="pt-1.5 space-y-1.5">
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-300">
             <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>Closed / SBNO / Under Retrack ({temporarilyClosed.length})</span>
+            <span>Closed / SBNO / Retrack ({temporarilyClosed.length})</span>
           </div>
-          <div className="space-y-2">
-            {temporarilyClosed.map((coaster) => {
-              const isMatched = matchedIdSet.has(coaster.id);
-              const isExpanded = toggledIds[coaster.id] ?? isMatched;
-              return (
-                <CoasterCard
-                  key={coaster.id}
-                  coaster={coaster}
-                  household={household}
-                  isMatched={isMatched}
-                  isExpanded={isExpanded}
-                  onToggle={() => toggleCard(coaster.id)}
-                />
-              );
-            })}
+          <div className="space-y-1.5">
+            {temporarilyClosed.map((coaster) => (
+              <CoasterCard
+                key={coaster.id}
+                coaster={coaster}
+                household={household}
+                isMatched={matchedIdSet.has(coaster.id)}
+                isExpanded={activeExpandedId === coaster.id}
+                onToggle={() => toggleCard(coaster.id)}
+              />
+            ))}
           </div>
         </div>
       )}
 
       {defunct.length > 0 && (
-        <div className="pt-1 space-y-2">
+        <div className="pt-1.5 space-y-1.5">
           <button
             type="button"
             aria-expanded={showDefunct}
             onClick={() => setShowDefunct((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-slate-200 cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-400 hover:text-slate-200 cursor-pointer"
           >
             {showDefunct ? (
               <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -164,21 +201,17 @@ export default function CoasterRosterSection({
           </button>
 
           {showDefunct && (
-            <div className="space-y-2 opacity-85">
-              {defunct.map((coaster) => {
-                const isMatched = matchedIdSet.has(coaster.id);
-                const isExpanded = toggledIds[coaster.id] ?? isMatched;
-                return (
-                  <CoasterCard
-                    key={coaster.id}
-                    coaster={coaster}
-                    household={household}
-                    isMatched={isMatched}
-                    isExpanded={isExpanded}
-                    onToggle={() => toggleCard(coaster.id)}
-                  />
-                );
-              })}
+            <div className="space-y-1.5 opacity-85">
+              {defunct.map((coaster) => (
+                <CoasterCard
+                  key={coaster.id}
+                  coaster={coaster}
+                  household={household}
+                  isMatched={matchedIdSet.has(coaster.id)}
+                  isExpanded={activeExpandedId === coaster.id}
+                  onToggle={() => toggleCard(coaster.id)}
+                />
+              ))}
             </div>
           )}
         </div>

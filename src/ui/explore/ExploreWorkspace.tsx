@@ -200,7 +200,7 @@ export default function ExploreWorkspace({ urlState, onNavigate }: ExploreWorksp
       />
 
       <div
-        className={`grid grid-cols-1 ${mobileRowLayout} md:grid-rows-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-1 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_26rem] gap-3 min-w-0 min-h-0 h-full overflow-hidden`}
+        className={`grid grid-cols-1 ${mobileRowLayout} md:grid-rows-[minmax(0,42fr)_minmax(0,58fr)] lg:grid-rows-1 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_26rem] gap-3 min-w-0 min-h-0 h-full overflow-hidden`}
       >
         <div
           className={`min-w-0 min-h-0 h-full ${

@@ -1,6 +1,10 @@
+import { useState } from 'react';
 import type { CoasterHouseholdSummary, ParsedCoasterProfile } from '../../domain/parkStrategy';
 import type { Coaster, CoasterLooseArticlePolicy } from '../../domain/types';
+import { useHouseholdStore } from '../../state/sync/syncStores';
 import CoasterCreditPanel from './CoasterCreditPanel';
+
+type CoasterDetailTab = 'log' | 'info';
 
 const LOOSE_ARTICLE_LABELS: Record<CoasterLooseArticlePolicy, string> = {
   bins: 'Station Bins',
@@ -9,6 +13,11 @@ const LOOSE_ARTICLE_LABELS: Record<CoasterLooseArticlePolicy, string> = {
   paid_lockers: 'Paid Lockers',
   metal_detector: 'Metal Detectors',
 };
+
+function formatThrillDots(intensity: number): string {
+  const clamped = Math.max(1, Math.min(5, Math.round(intensity)));
+  return `${'●'.repeat(clamped)}${'○'.repeat(5 - clamped)}`;
+}
 
 interface CoasterCardDetailsProps {
   coaster: Coaster;
@@ -21,6 +30,11 @@ export default function CoasterCardDetails({
   profile,
   creditSummary,
 }: CoasterCardDetailsProps) {
+  const authUser = useHouseholdStore((s) => s.authUser);
+  const defaultTab: CoasterDetailTab = authUser ? 'log' : 'info';
+  const [selectedTab, setSelectedTab] = useState<CoasterDetailTab | null>(null);
+  const activeTab: CoasterDetailTab = selectedTab ?? defaultTab;
+
   const secondarySpecs: Array<{ label: string; value: string }> = [];
   if (typeof coaster.height_ft === 'number') {
     secondarySpecs.push({ label: 'Height', value: `${coaster.height_ft} ft` });
@@ -59,6 +73,18 @@ export default function CoasterCardDetails({
     secondarySpecs.push({ label: 'Clone Model', value: coaster.clone_model });
   }
 
+  const attributes: string[] = [];
+  if (coaster.former_names.length > 0) attributes.push(`fka ${coaster.former_names[0]}`);
+  if (typeof coaster.thrill_intensity === 'number') {
+    attributes.push(`Thrill ${formatThrillDots(coaster.thrill_intensity)}`);
+  }
+  if (coaster.is_indoor) attributes.push('Indoor');
+  if (coaster.audience === 'family') attributes.push('Family');
+  if (coaster.audience === 'kiddie') attributes.push('Kiddie');
+  if (coaster.typical_wait === 'high' && coaster.status === 'operating') {
+    attributes.push('Long Wait');
+  }
+
   const hasStructuredDetails = Boolean(
     profile.rideProfile ||
       profile.pedigree ||
@@ -68,67 +94,109 @@ export default function CoasterCardDetails({
   );
 
   return (
-    <div className="px-2.5 pb-2.5 pt-2 border-t border-slate-800/80 space-y-2">
-      {hasStructuredDetails && (
-        <dl className="space-y-1.5 text-xs">
-          {profile.rideProfile && (
-            <div>
-              <dt className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-                Ride Profile
-              </dt>
-              <dd className="text-slate-300 leading-relaxed">{profile.rideProfile}</dd>
-            </div>
-          )}
-          {profile.pedigree && (
-            <div>
-              <dt className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-                Records & Pedigree
-              </dt>
-              <dd className="text-slate-300 leading-relaxed">{profile.pedigree}</dd>
-            </div>
-          )}
-          {profile.operations && (
-            <div>
-              <dt className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-                Operations & Reliability
-              </dt>
-              <dd className="text-slate-300 leading-relaxed">{profile.operations}</dd>
-            </div>
-          )}
-          {profile.statusNote && (
-            <div>
-              <dt className="text-[10px] font-semibold uppercase tracking-wide text-amber-300">
-                Status Note
-              </dt>
-              <dd className="text-slate-300 leading-relaxed">{profile.statusNote}</dd>
-            </div>
-          )}
-          {profile.otherNotes && (
-            <div>
-              <dt className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-                Other Notes
-              </dt>
-              <dd className="text-slate-300 leading-relaxed">{profile.otherNotes}</dd>
-            </div>
-          )}
-        </dl>
-      )}
+    <div className="px-3 pb-3 pt-2 border-t border-slate-800/80 space-y-2.5">
+      <div
+        role="tablist"
+        aria-label={`${coaster.name} panel`}
+        className="inline-grid grid-cols-2 gap-1 rounded-lg bg-slate-900 border border-slate-800 p-0.5"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'log'}
+          onClick={() => setSelectedTab('log')}
+          className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+            activeTab === 'log'
+              ? 'bg-slate-700 text-white'
+              : 'text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          My Log
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'info'}
+          onClick={() => setSelectedTab('info')}
+          className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+            activeTab === 'info'
+              ? 'bg-slate-700 text-white'
+              : 'text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          Ride Info
+        </button>
+      </div>
 
-      {secondarySpecs.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 pt-1">
-          {secondarySpecs.map((spec) => (
-            <span
-              key={spec.label}
-              className="px-2 py-0.5 rounded-lg bg-slate-900 border border-slate-800 text-[11px] text-slate-300 tabular-nums"
-            >
-              <span className="text-slate-400">{spec.label}: </span>
-              <span className="font-semibold text-slate-100">{spec.value}</span>
-            </span>
-          ))}
+      {activeTab === 'log' ? (
+        <CoasterCreditPanel coasterId={coaster.id} creditSummary={creditSummary} />
+      ) : (
+        <div className="space-y-2.5">
+          {attributes.length > 0 && (
+            <p className="text-[11px] text-slate-400 leading-snug">
+              {attributes.join(' · ')}
+            </p>
+          )}
+
+          {hasStructuredDetails && (
+            <dl className="space-y-2 text-xs">
+              {profile.rideProfile && (
+                <div>
+                  <dt className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                    Ride Profile
+                  </dt>
+                  <dd className="text-slate-300 leading-relaxed">{profile.rideProfile}</dd>
+                </div>
+              )}
+              {profile.pedigree && (
+                <div>
+                  <dt className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                    Records & Pedigree
+                  </dt>
+                  <dd className="text-slate-300 leading-relaxed">{profile.pedigree}</dd>
+                </div>
+              )}
+              {profile.operations && (
+                <div>
+                  <dt className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                    Operations & Reliability
+                  </dt>
+                  <dd className="text-slate-300 leading-relaxed">{profile.operations}</dd>
+                </div>
+              )}
+              {profile.statusNote && (
+                <div>
+                  <dt className="text-[10px] font-semibold uppercase tracking-wide text-amber-300">
+                    Status Note
+                  </dt>
+                  <dd className="text-slate-300 leading-relaxed">{profile.statusNote}</dd>
+                </div>
+              )}
+              {profile.otherNotes && (
+                <div>
+                  <dt className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                    Other Notes
+                  </dt>
+                  <dd className="text-slate-300 leading-relaxed">{profile.otherNotes}</dd>
+                </div>
+              )}
+            </dl>
+          )}
+
+          {secondarySpecs.length > 0 && (
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-1 pt-2 border-t border-slate-800/70 text-[11px]">
+              {secondarySpecs.map((spec) => (
+                <div key={spec.label} className="min-w-0">
+                  <dt className="text-[10px] text-slate-500">{spec.label}</dt>
+                  <dd className="text-slate-200 font-medium tabular-nums truncate" title={spec.value}>
+                    {spec.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
       )}
-
-      <CoasterCreditPanel coasterId={coaster.id} creditSummary={creditSummary} />
     </div>
   );
 }

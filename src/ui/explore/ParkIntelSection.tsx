@@ -1,18 +1,15 @@
 import {
   BedDouble,
   Calendar,
-  ChevronDown,
-  ChevronRight,
   Compass,
   ExternalLink,
   FerrisWheel,
   Info,
-  Sparkles,
   Sun,
   Trees,
   Trophy,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import type { ExploreParkItem } from '../../domain/exploreFilters';
 import { resolveParkIntel } from '../../domain/parkStrategy';
 import type { FlatRideCategory, Household, ShadeRating } from '../../domain/types';
@@ -46,43 +43,16 @@ export default function ParkIntelSection({
   household,
 }: ParkIntelSectionProps) {
   const { park, worldClassCount } = item;
-  const [isOpen, setIsOpen] = useState(false);
 
   const intel = useMemo(() => resolveParkIntel(park), [park]);
   const effectiveShadeTier = intel.shadeRatingTier;
   const hotelSearchUrl = `https://www.google.com/search?q=${encodeURIComponent(
     `hotels near ${park.name} ${park.city} ${park.state}`
   )}`;
-  const headerMeta =
-    park.seasonal_events.length > 0
-      ? `Drive · Logistics · ${park.seasonal_events.length} event${park.seasonal_events.length > 1 ? 's' : ''}`
-      : 'Drive · Logistics · Tips';
 
   return (
-    <section
-      aria-label="Park Intel"
-      className="rounded-xl bg-slate-950/60 border border-slate-800 min-w-0"
-    >
-      <button
-        type="button"
-        aria-expanded={isOpen}
-        onClick={() => setIsOpen((prev) => !prev)}
-        className="w-full flex items-center justify-between gap-2 px-2.5 py-2 text-left hover:bg-slate-800/35 rounded-xl transition-colors cursor-pointer min-w-0"
-      >
-        <span className="inline-flex items-center gap-1.5 min-w-0">
-          {isOpen ? (
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
-          ) : (
-            <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
-          )}
-          <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" aria-hidden="true" />
-          <span className="text-xs font-bold text-slate-200 truncate">Park Intel</span>
-        </span>
-        <span className="text-[10px] text-slate-400 shrink-0">{headerMeta}</span>
-      </button>
-
-      {isOpen && (
-        <div className="px-2.5 pb-2.5 pt-1.5 border-t border-slate-800/80 space-y-2">
+    <section aria-label="Park Intel" className="space-y-2 min-w-0">
+      <div className="space-y-2">
           <ParkLogisticsCard item={item} household={household} />
 
           {park.beyond_coasters.length > 0 && (
@@ -243,8 +213,7 @@ export default function ParkIntelSection({
             AI-gathered from public web sources ({park.freshness.last_verified_at}) and may be
             inaccurate or outdated — verify hours, ride status, and policies directly with the park.
           </p>
-        </div>
-      )}
+      </div>
     </section>
   );
 }
