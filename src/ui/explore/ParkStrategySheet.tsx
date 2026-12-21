@@ -61,12 +61,12 @@ export default function ParkStrategySheet({
   const isMobileFullSheet = mobileExploreMode === 'list';
 
   const sheetClasses = isMobileFullSheet
-    ? 'grid grid-cols-1 grid-rows-[auto_minmax(0,1fr)] overflow-hidden md:flex md:flex-col md:overflow-y-auto lg:grid lg:grid-rows-[auto_minmax(0,1fr)] lg:overflow-hidden'
-    : 'flex flex-col overflow-y-auto lg:grid lg:grid-cols-1 lg:grid-rows-[auto_minmax(0,1fr)] lg:overflow-hidden';
+    ? 'grid grid-cols-1 grid-rows-[auto_minmax(0,1fr)] overflow-hidden md:flex md:flex-col md:overflow-y-auto md:c2c-scroll-stable lg:grid lg:grid-rows-[auto_minmax(0,1fr)] lg:overflow-hidden'
+    : 'flex flex-col overflow-y-auto c2c-scroll-stable lg:grid lg:grid-cols-1 lg:grid-rows-[auto_minmax(0,1fr)] lg:overflow-hidden';
 
   const bodyClasses = isMobileFullSheet
-    ? 'min-w-0 min-h-0 overflow-y-auto pr-0.5 md:overflow-visible md:shrink-0 md:pr-0 lg:min-h-0 lg:overflow-y-auto lg:pr-0.5'
-    : 'min-w-0 shrink-0 lg:min-h-0 lg:overflow-y-auto lg:pr-0.5';
+    ? 'min-w-0 min-h-0 overflow-y-auto c2c-scroll-stable pr-0.5 md:overflow-visible md:shrink-0 md:pr-0 lg:min-h-0 lg:overflow-y-auto lg:pr-0.5'
+    : 'min-w-0 shrink-0 lg:min-h-0 lg:overflow-y-auto lg:c2c-scroll-stable lg:pr-0.5';
 
   return (
     <section

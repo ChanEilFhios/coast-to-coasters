@@ -17,6 +17,10 @@
   }
 }
 
+.c2c-scroll-stable {
+  scrollbar-gutter: stable;
+}
+
 .c2c-map .leaflet-container {
   background: #0f172a;
   font-family: inherit;
