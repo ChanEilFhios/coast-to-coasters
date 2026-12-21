@@ -1,8 +1,10 @@
 import { detectActiveGeofences } from '../../domain/geoMath';
 import {
+  forwardGeocodeCityState,
   getCurrentCoordinates,
   queryGpsPermission,
   reverseGeocodeCityState,
+  reverseGeocodeHomeBase,
 } from '../../services/locationService';
 import { getCatalogSnapshot } from '../sync/syncStores';
 import { useUiStore } from '../ui/uiStore';
@@ -70,5 +72,57 @@ export function initLocationWatchCommand(): void {
     if (perm === 'granted') {
       refreshLocationCommand(false);
     }
+  });
+}
+
+export function lookupHomeBaseByCityStateCommand(city: string, state: string): void {
+  const trimmedCity = city.trim();
+  const trimmedState = state.trim();
+  if (!trimmedCity || !trimmedState) {
+    actionStatusInternal.setError(
+      'Enter both City and State before looking up coordinates.',
+      'homebase:lookup'
+    );
+    return;
+  }
+
+  runCommand('homebase:lookup', async () => {
+    const result = await forwardGeocodeCityState(trimmedCity, trimmedState);
+    if (!result) {
+      throw new Error(
+        `Could not find coordinates for "${trimmedCity}, ${trimmedState}". Check spelling or enter coordinates manually.`
+      );
+    }
+    useUiStore.getState().setHomeBaseLookupResult(result);
+  });
+}
+
+export function lookupHomeBaseFromGpsCommand(): void {
+  runCommand('homebase:gps', async () => {
+    const { reading, denied } = await getCurrentCoordinates(true);
+    const ui = useUiStore.getState();
+
+    if (denied) {
+      ui.setGpsPermissionState('denied');
+      throw new Error(
+        'Location permission is blocked. Allow location access or use Look up City/State.'
+      );
+    }
+    if (!reading) {
+      throw new Error(
+        'Could not determine your GPS location. Try Look up City/State instead.'
+      );
+    }
+
+    ui.setGpsPermissionState('granted');
+    const parts = await reverseGeocodeHomeBase(reading.coords);
+    useUiStore.getState().setHomeBaseLookupResult({
+      city: parts?.city ?? '',
+      state: parts?.state ?? '',
+      coordinates: {
+        latitude: Number(reading.coords.latitude.toFixed(4)),
+        longitude: Number(reading.coords.longitude.toFixed(4)),
+      },
+    });
   });
 }

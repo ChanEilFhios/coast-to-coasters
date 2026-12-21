@@ -2,7 +2,7 @@ import type { Household, HouseholdSettingsDoc } from './types';
 
 export const DEFAULT_HOUSEHOLD: Household = {
   id: 'hsh_01hk000001',
-  name: 'Brien Household',
+  name: 'Household',
   gemini_api_key: '',
   members: [
     { uid: 'usr_01hk000001', displayName: 'Brendan', email: '' },

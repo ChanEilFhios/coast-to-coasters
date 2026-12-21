@@ -11,7 +11,6 @@ import { updateHouseholdSettingsCommand } from '../../state/actions/domainAction
 import BrandBlacklistField from './BrandBlacklistField';
 
 interface DefaultsSectionProps {
-  householdName: string;
   preferences: HouseholdPreferences;
   canWrite: boolean;
 }
@@ -27,11 +26,9 @@ const TOGGLE_FIELDS: Array<{
 ];
 
 export default function DefaultsSection({
-  householdName,
   preferences,
   canWrite,
 }: DefaultsSectionProps) {
-  const [nameDraft, setNameDraft] = useState<string | null>(null);
   const [prefsDraft, setPrefsDraft] = useState<Partial<HouseholdPreferences>>({});
   const [localError, setLocalError] = useState<string | null>(null);
 
@@ -39,13 +36,12 @@ export default function DefaultsSection({
     Object.keys(s.pendingKeys).some((key) => {
       if (!key.startsWith('household:settings:')) return false;
       const fields = key.slice('household:settings:'.length).split(',');
-      return fields.includes('name') || fields.some((f) => f.startsWith('preferences.'));
+      return fields.some((f) => f.startsWith('preferences.'));
     })
   );
 
-  const currentName = nameDraft ?? householdName;
   const currentPrefs: HouseholdPreferences = { ...preferences, ...prefsDraft };
-  const hasDraft = nameDraft !== null || Object.keys(prefsDraft).length > 0;
+  const hasDraft = Object.keys(prefsDraft).length > 0;
 
   const setPref = <K extends keyof HouseholdPreferences>(
     key: K,
@@ -55,7 +51,6 @@ export default function DefaultsSection({
   };
 
   const clearDrafts = () => {
-    setNameDraft(null);
     setPrefsDraft({});
     setLocalError(null);
   };
@@ -63,11 +58,6 @@ export default function DefaultsSection({
   const handleSave = (event: React.FormEvent) => {
     event.preventDefault();
     if (!canWrite) return;
-    const trimmedName = currentName.trim();
-    if (!trimmedName) {
-      setLocalError('Household name is required.');
-      return;
-    }
     const numericLimits = [
       currentPrefs.max_drive_hours_park_day,
       currentPrefs.max_drive_hours_travel_day,
@@ -81,10 +71,9 @@ export default function DefaultsSection({
     }
 
     setLocalError(null);
-    updateHouseholdSettingsCommand({
-      ...(nameDraft !== null ? { name: trimmedName } : {}),
-      ...(Object.keys(prefsDraft).length > 0 ? { preferences: prefsDraft } : {}),
-    });
+    if (Object.keys(prefsDraft).length > 0) {
+      updateHouseholdSettingsCommand({ preferences: prefsDraft });
+    }
     clearDrafts();
   };
 
@@ -92,7 +81,6 @@ export default function DefaultsSection({
     if (!canWrite) return;
     setLocalError(null);
     updateHouseholdSettingsCommand({
-      name: DEFAULT_HOUSEHOLD_SETTINGS.name,
       preferences: DEFAULT_HOUSEHOLD_SETTINGS.preferences,
     });
     clearDrafts();
@@ -117,18 +105,7 @@ export default function DefaultsSection({
       </div>
 
       <form onSubmit={handleSave} className="space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <label className="space-y-1 block min-w-0">
-            <span className="text-[11px] font-medium text-slate-300">Household Name</span>
-            <input
-              type="text"
-              value={currentName}
-              onChange={(e) => setNameDraft(e.target.value)}
-              disabled={!canWrite}
-              className={inputClass}
-            />
-          </label>
-
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <label className="space-y-1 block min-w-0">
             <span className="text-[11px] font-medium text-slate-300">Default Touring Style</span>
             <select

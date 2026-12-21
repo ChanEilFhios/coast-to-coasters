@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { PendingApproval } from '../../domain/types';
+import type { HomeBase, PendingApproval } from '../../domain/types';
 
 export type MobileExploreMode = 'map' | 'list';
 export type GpsPermissionState = 'prompt' | 'granted' | 'denied';
@@ -16,6 +16,7 @@ export interface UiState {
   gpsBannerDismissed: boolean;
   showDriveRings: boolean;
   sisterRadiusMilesOverride: number | null;
+  homeBaseLookupResult: { seq: number; homeBase: HomeBase } | null;
   pendingApprovals: PendingApproval[];
   toggleAiPanel: () => void;
   setAiPanelOpen: (open: boolean) => void;
@@ -27,6 +28,8 @@ export interface UiState {
   dismissGpsBanner: () => void;
   toggleDriveRings: () => void;
   setSisterRadiusMilesOverride: (miles: number | null) => void;
+  setHomeBaseLookupResult: (homeBase: HomeBase) => void;
+  clearHomeBaseLookupResult: () => void;
   stagePendingApproval: (
     proposal: Omit<PendingApproval, 'id' | 'createdAt'> & { id?: string; createdAt?: string }
   ) => void;
@@ -46,6 +49,7 @@ const DEFAULT_UI_VALUES = {
   gpsBannerDismissed: false,
   showDriveRings: true,
   sisterRadiusMilesOverride: null as number | null,
+  homeBaseLookupResult: null as { seq: number; homeBase: HomeBase } | null,
   pendingApprovals: [] as PendingApproval[],
 };
 
@@ -63,6 +67,14 @@ export const useUiStore = create<UiState>((set) => ({
   dismissGpsBanner: () => set({ gpsBannerDismissed: true }),
   toggleDriveRings: () => set((s) => ({ showDriveRings: !s.showDriveRings })),
   setSisterRadiusMilesOverride: (sisterRadiusMilesOverride) => set({ sisterRadiusMilesOverride }),
+  setHomeBaseLookupResult: (homeBase) =>
+    set((s) => ({
+      homeBaseLookupResult: {
+        seq: (s.homeBaseLookupResult?.seq ?? 0) + 1,
+        homeBase,
+      },
+    })),
+  clearHomeBaseLookupResult: () => set({ homeBaseLookupResult: null }),
   stagePendingApproval: (proposal) =>
     set((s) => ({
       pendingApprovals: [

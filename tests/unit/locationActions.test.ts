@@ -5,6 +5,8 @@ import {
 } from '../../src/state/actions/actionStatusStore';
 import {
   initLocationWatchCommand,
+  lookupHomeBaseByCityStateCommand,
+  lookupHomeBaseFromGpsCommand,
   refreshLocationCommand,
 } from '../../src/state/actions/locationActions';
 import { getCatalogSnapshot, syncInternal } from '../../src/state/sync/syncStores';
@@ -15,6 +17,8 @@ vi.mock('../../src/services/locationService', () => ({
   queryGpsPermission: vi.fn(),
   getCurrentCoordinates: vi.fn(),
   reverseGeocodeCityState: vi.fn(),
+  reverseGeocodeHomeBase: vi.fn(),
+  forwardGeocodeCityState: vi.fn(),
 }));
 
 async function flushAsync(): Promise<void> {
@@ -79,6 +83,73 @@ describe('state/actions/locationActions', () => {
     await flushAsync();
 
     expect(useUiStore.getState().isLocating).toBe(false);
+    expect(getActionStatusSnapshot().lastError).toContain('Could not determine your GPS location');
+  });
+
+  it('looks up Home Base coordinates by city/state and handles empty or missing results', async () => {
+    lookupHomeBaseByCityStateCommand(' ', 'OH');
+    expect(getActionStatusSnapshot().lastError).toContain('Enter both City and State');
+
+    vi.mocked(locationService.forwardGeocodeCityState).mockResolvedValue({
+      city: 'Loveland',
+      state: 'OH',
+      coordinates: { latitude: 39.2689, longitude: -84.2638 },
+    });
+    lookupHomeBaseByCityStateCommand('Loveland', 'OH');
+    await flushAsync();
+
+    expect(getActionStatusSnapshot().lastError).toBeNull();
+    expect(useUiStore.getState().homeBaseLookupResult?.homeBase).toEqual({
+      city: 'Loveland',
+      state: 'OH',
+      coordinates: { latitude: 39.2689, longitude: -84.2638 },
+    });
+
+    vi.mocked(locationService.forwardGeocodeCityState).mockResolvedValue(null);
+    lookupHomeBaseByCityStateCommand('Nowheresville', 'ZZ');
+    await flushAsync();
+
+    expect(getActionStatusSnapshot().lastError).toContain('Could not find coordinates');
+  });
+
+  it('populates Home Base from GPS and surfaces clear messages when denied or unavailable', async () => {
+    vi.mocked(locationService.getCurrentCoordinates).mockResolvedValue({
+      reading: { coords: { latitude: 39.26894, longitude: -84.26382 }, accuracyMeters: 12 },
+      denied: false,
+    });
+    vi.mocked(locationService.reverseGeocodeHomeBase).mockResolvedValue({
+      city: 'Loveland',
+      state: 'OH',
+    });
+
+    lookupHomeBaseFromGpsCommand();
+    await flushAsync();
+
+    expect(useUiStore.getState().gpsPermissionState).toBe('granted');
+    expect(useUiStore.getState().homeBaseLookupResult?.homeBase).toEqual({
+      city: 'Loveland',
+      state: 'OH',
+      coordinates: { latitude: 39.2689, longitude: -84.2638 },
+    });
+    expect(getActionStatusSnapshot().lastError).toBeNull();
+
+    vi.mocked(locationService.getCurrentCoordinates).mockResolvedValue({
+      reading: null,
+      denied: true,
+    });
+    lookupHomeBaseFromGpsCommand();
+    await flushAsync();
+
+    expect(useUiStore.getState().gpsPermissionState).toBe('denied');
+    expect(getActionStatusSnapshot().lastError).toContain('Location permission is blocked');
+
+    vi.mocked(locationService.getCurrentCoordinates).mockResolvedValue({
+      reading: null,
+      denied: false,
+    });
+    lookupHomeBaseFromGpsCommand();
+    await flushAsync();
+
     expect(getActionStatusSnapshot().lastError).toContain('Could not determine your GPS location');
   });
 });

@@ -60,7 +60,6 @@ export default function SettingsView() {
         <GeminiKeySection storedKey={household.gemini_api_key} canWrite={canWrite} />
 
         <DefaultsSection
-          householdName={household.name}
           preferences={household.preferences}
           canWrite={canWrite}
         />

@@ -134,7 +134,7 @@ export const HouseholdPreferencesSchema = z.object({
 
 export const HouseholdSettingsDocSchema = z.object({
   id: z.string().min(1),
-  name: z.string().min(1),
+  name: z.string().default('Household'),
   gemini_api_key: z.string().default(''),
   home_base: z.object({
     city: z.string().min(1),

@@ -1,42 +1,80 @@
-import { Home, RotateCcw, Save } from 'lucide-react';
+import { Home, Loader2, LocateFixed, Save, Search } from 'lucide-react';
 import { useState } from 'react';
-import { DEFAULT_HOUSEHOLD_SETTINGS } from '../../domain/schemas';
 import { CoordinatesSchema } from '../../domain/schemas';
 import type { HomeBase } from '../../domain/types';
 import { useActionStatus } from '../../state/actions/actionStatusStore';
 import { updateHouseholdSettingsCommand } from '../../state/actions/domainActions';
+import {
+  lookupHomeBaseByCityStateCommand,
+  lookupHomeBaseFromGpsCommand,
+} from '../../state/actions/locationActions';
+import { useUiStore } from '../../state/ui/uiStore';
 
 interface HomeBaseSectionProps {
   homeBase: HomeBase;
   canWrite: boolean;
 }
 
+interface HomeBaseDraft {
+  baseSeq: number;
+  city?: string;
+  state?: string;
+  lat?: string;
+  lng?: string;
+}
+
 export default function HomeBaseSection({ homeBase, canWrite }: HomeBaseSectionProps) {
-  const [cityDraft, setCityDraft] = useState<string | null>(null);
-  const [stateDraft, setStateDraft] = useState<string | null>(null);
-  const [latDraft, setLatDraft] = useState<string | null>(null);
-  const [lngDraft, setLngDraft] = useState<string | null>(null);
+  const [draft, setDraft] = useState<HomeBaseDraft>({ baseSeq: 0 });
   const [localError, setLocalError] = useState<string | null>(null);
+
+  const homeBaseLookupResult = useUiStore((s) => s.homeBaseLookupResult);
+  const clearHomeBaseLookupResult = useUiStore((s) => s.clearHomeBaseLookupResult);
 
   const isSaving = useActionStatus((s) =>
     Object.keys(s.pendingKeys).some(
       (key) => key.startsWith('household:settings:') && key.includes('home_base')
     )
   );
+  const isLookingUpCity = useActionStatus((s) => Boolean(s.pendingKeys['homebase:lookup']));
+  const isLookingUpGps = useActionStatus((s) => Boolean(s.pendingKeys['homebase:gps']));
+  const isLookingUp = isLookingUpCity || isLookingUpGps;
 
-  const city = cityDraft ?? homeBase.city;
-  const stateCode = stateDraft ?? homeBase.state;
-  const latText = latDraft ?? String(homeBase.coordinates.latitude);
-  const lngText = lngDraft ?? String(homeBase.coordinates.longitude);
+  const currentLookupSeq = homeBaseLookupResult?.seq ?? 0;
+  const hasNewLookup =
+    homeBaseLookupResult !== null && homeBaseLookupResult.seq > draft.baseSeq;
 
-  const hasDraft =
-    cityDraft !== null || stateDraft !== null || latDraft !== null || lngDraft !== null;
+  const baseSource = hasNewLookup ? homeBaseLookupResult.homeBase : homeBase;
+  const city = draft.city ?? baseSource.city;
+  const stateCode = draft.state ?? baseSource.state;
+  const latText = draft.lat ?? String(baseSource.coordinates.latitude);
+  const lngText = draft.lng ?? String(baseSource.coordinates.longitude);
+
+  const hasFieldDraft =
+    draft.city !== undefined ||
+    draft.state !== undefined ||
+    draft.lat !== undefined ||
+    draft.lng !== undefined;
+  const hasPendingChange = hasFieldDraft || homeBaseLookupResult !== null;
+
+  const updateField = (field: 'city' | 'state' | 'lat' | 'lng', value: string) => {
+    setDraft((prev) => {
+      if (hasNewLookup && homeBaseLookupResult) {
+        return {
+          baseSeq: currentLookupSeq,
+          city: homeBaseLookupResult.homeBase.city,
+          state: homeBaseLookupResult.homeBase.state,
+          lat: String(homeBaseLookupResult.homeBase.coordinates.latitude),
+          lng: String(homeBaseLookupResult.homeBase.coordinates.longitude),
+          [field]: value,
+        };
+      }
+      return { ...prev, baseSeq: prev.baseSeq, [field]: value };
+    });
+  };
 
   const clearDrafts = () => {
-    setCityDraft(null);
-    setStateDraft(null);
-    setLatDraft(null);
-    setLngDraft(null);
+    setDraft({ baseSeq: currentLookupSeq });
+    clearHomeBaseLookupResult();
     setLocalError(null);
   };
 
@@ -82,15 +120,6 @@ export default function HomeBaseSection({ homeBase, canWrite }: HomeBaseSectionP
     clearDrafts();
   };
 
-  const handleResetMason = () => {
-    if (!canWrite) return;
-    setLocalError(null);
-    updateHouseholdSettingsCommand({
-      home_base: DEFAULT_HOUSEHOLD_SETTINGS.home_base,
-    });
-    clearDrafts();
-  };
-
   const inputClass =
     'w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 disabled:opacity-50 disabled:cursor-not-allowed';
 
@@ -116,7 +145,7 @@ export default function HomeBaseSection({ homeBase, canWrite }: HomeBaseSectionP
             <input
               type="text"
               value={city}
-              onChange={(e) => setCityDraft(e.target.value)}
+              onChange={(e) => updateField('city', e.target.value)}
               disabled={!canWrite}
               className={inputClass}
             />
@@ -126,12 +155,48 @@ export default function HomeBaseSection({ homeBase, canWrite }: HomeBaseSectionP
             <input
               type="text"
               value={stateCode}
-              onChange={(e) => setStateDraft(e.target.value)}
+              onChange={(e) => updateField('state', e.target.value)}
               disabled={!canWrite}
               className={inputClass}
             />
           </label>
         </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={lookupHomeBaseFromGpsCommand}
+            disabled={!canWrite || isLookingUp}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {isLookingUpGps ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-400 shrink-0" aria-hidden="true" />
+            ) : (
+              <LocateFixed className="w-3.5 h-3.5 text-amber-400 shrink-0" aria-hidden="true" />
+            )}
+            <span>{isLookingUpGps ? 'Locating...' : 'Use Current Location'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => lookupHomeBaseByCityStateCommand(city, stateCode)}
+            disabled={!canWrite || isLookingUp || !city.trim() || !stateCode.trim()}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {isLookingUpCity ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-400 shrink-0" aria-hidden="true" />
+            ) : (
+              <Search className="w-3.5 h-3.5 text-amber-400 shrink-0" aria-hidden="true" />
+            )}
+            <span>{isLookingUpCity ? 'Looking up...' : 'Look up City/State'}</span>
+          </button>
+        </div>
+
+        {homeBaseLookupResult !== null && (
+          <p className="text-[11px] text-amber-300">
+            Coordinates updated — click Save Home Base to confirm.
+          </p>
+        )}
 
         <div className="grid grid-cols-2 gap-2.5">
           <label className="space-y-1 block min-w-0">
@@ -140,7 +205,7 @@ export default function HomeBaseSection({ homeBase, canWrite }: HomeBaseSectionP
               type="number"
               step="0.0001"
               value={latText}
-              onChange={(e) => setLatDraft(e.target.value)}
+              onChange={(e) => updateField('lat', e.target.value)}
               disabled={!canWrite}
               className={`${inputClass} tabular-nums`}
             />
@@ -151,7 +216,7 @@ export default function HomeBaseSection({ homeBase, canWrite }: HomeBaseSectionP
               type="number"
               step="0.0001"
               value={lngText}
-              onChange={(e) => setLngDraft(e.target.value)}
+              onChange={(e) => updateField('lng', e.target.value)}
               disabled={!canWrite}
               className={`${inputClass} tabular-nums`}
             />
@@ -164,36 +229,24 @@ export default function HomeBaseSection({ homeBase, canWrite }: HomeBaseSectionP
           </p>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <button
-            type="button"
-            onClick={handleResetMason}
-            disabled={!canWrite || isSaving}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>Reset to Mason, OH</span>
-          </button>
-
-          <div className="flex items-center gap-2">
-            {hasDraft && (
-              <button
-                type="button"
-                onClick={clearDrafts}
-                className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 cursor-pointer"
-              >
-                Discard
-              </button>
-            )}
+        <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+          {hasPendingChange && (
             <button
-              type="submit"
-              disabled={!canWrite || isSaving}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              type="button"
+              onClick={clearDrafts}
+              className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 cursor-pointer"
             >
-              <Save className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>{isSaving ? 'Saving...' : 'Save Home Base'}</span>
+              Discard
             </button>
-          </div>
+          )}
+          <button
+            type="submit"
+            disabled={!canWrite || isSaving || isLookingUp}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <Save className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>{isSaving ? 'Saving...' : 'Save Home Base'}</span>
+          </button>
         </div>
       </form>
     </section>
