@@ -124,6 +124,23 @@ describe('domain/parkStrategy', () => {
         (c) => c.status === 'operating' && c.tier === 'world_class'
       )
     ).toHaveLength(1);
+    expect(
+      PARKS.find((p) => p.slug === 'dollywood')?.coasters.find(
+        (c) => c.name === 'FireChaser Express'
+      )?.tier
+    ).toBe('standout');
+    expect(
+      PARKS.find((p) => p.slug === 'wild-adventures')?.coasters.find(
+        (c) => c.name === 'Twisted Typhoon'
+      )?.tier
+    ).toBe('solid');
+    expect(
+      PARKS.find((p) => p.slug === 'dorney-park')?.coasters.find((c) => c.name === 'Iron Menace')
+        ?.consensus_rating
+    ).toBe(4.2);
+    expect(
+      HOLIDAY_WORLD.coasters.find((c) => c.name === 'The Legend')?.consensus_rating
+    ).toBe(4.6);
     expect(KINGS_ISLAND.coasters.find((c) => c.name === 'Orion')?.records_and_pedigree).toContain(
       'three B&M Giga coasters'
     );
