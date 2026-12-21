@@ -92,7 +92,7 @@
 * **Deferred — Passes / Fast Lane / Meal Plans**: Revisit season pass, admission discount (e.g., Herschend vs Palace edge cases), Fast Lane, and dining-plan modeling after planning real trips clarifies what is actually needed.
 * **Deferred — Expanded Flat Rides & Water Park Rides**: Revisit feasibility and scope for deeper flat-ride features beyond current park highlights (and optionally water park ride highlights/tracking, low priority since neither of us prioritizes water parks).
 * **Slice 2B Minimal Ride Logging Model (Confirmed)**: Keep credit logging intentionally simple and optional — `Date`, `Night Ride` toggle (`time_of_day: 'day' | 'night'`), `Never Again` toggle, and freeform `Notes` (no complex tag taxonomy).
-* **Slice 4B AI Catalog Maintenance**: Wire `add_park` / `enrich_park` Gemini tools backed by the expanded `ParkSchema`/`CoasterSchema` + Google Search grounding so the in-app AI validates and proposes rich new parks/updates via `[Approve] / [Reject]` cards.
+* **Slice 4B AI Catalog Maintenance**: Wire `add_park` / `enrich_park` Gemini tools backed by the expanded `ParkSchema`/`CoasterSchema`, [docs/CATALOG_EDITORIAL_STANDARDS.md](file:///home/bobrien/projects/coast-to-coasters/docs/CATALOG_EDITORIAL_STANDARDS.md) (prompt rules + few-shot examples + pure `auditCatalogPatch` lint), Google Search grounding, and `[Approve] / [Reject]` cards.
 * **Slice 4A Folded-Mobile AI Context UX**: Full-screen `#/ai` hides the active park/trip context on `< 768px`; evaluate adding an explicit context pill at the top of `#/ai` vs a collapsible bottom mini-chat overlay once real AI prompts and Strategy/Trip panes exist.
 
 ## Preserved Existing Assets
@@ -102,6 +102,7 @@
 ## Active Planning Documents
 * **Product Spec**: [docs/SPEC.md](file:///home/bobrien/projects/coast-to-coasters/docs/SPEC.md)
 * **Architecture & Slice Plan**: [docs/ARCHITECTURE_AND_PLAN.md](file:///home/bobrien/projects/coast-to-coasters/docs/ARCHITECTURE_AND_PLAN.md)
+* **Catalog Editorial Standards (Slice 4B AI Rules)**: [docs/CATALOG_EDITORIAL_STANDARDS.md](file:///home/bobrien/projects/coast-to-coasters/docs/CATALOG_EDITORIAL_STANDARDS.md)
 
 ## Next Action
 * Interactively sign in with Google once on `http://localhost:5173` to verify live one-time `/parks` Firestore seeding + per-member `/members/{memberUid}` ride logging, then proceed to **Slice 2C** (Automatic In-Park Mode: GPS geofence auto-focus + manual toggle + slimmed `GpsQuickLogBanner`).
