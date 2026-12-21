@@ -47,6 +47,7 @@ export interface Coaster {
   closed_year?: number | null;
   is_indoor: boolean;
   restraint_type?: string;
+  clone_model?: string;
   loose_article_policy?: CoasterLooseArticlePolicy;
   night_ride_tier: NightRideTier;
   ride_profile: string;
@@ -54,7 +55,6 @@ export interface Coaster {
   operations_notes: string;
   status_note: string;
   other_notes: string;
-  intelligence_markdown?: string;
 }
 
 export interface Park {
@@ -91,7 +91,6 @@ export interface Park {
   lodging_and_area: string;
   other_notes: string;
   freshness: ParkFreshness;
-  intelligence_markdown?: string;
   coasters: Coaster[];
 }
 

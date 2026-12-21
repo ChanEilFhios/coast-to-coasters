@@ -239,19 +239,6 @@ export default function ParkIntelSection({
             </div>
           )}
 
-          {intel.extraSections.map((section) => (
-            <div
-              key={section.heading}
-              className="rounded-xl bg-slate-950/70 border border-slate-800 p-2.5 space-y-1"
-            >
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-200">
-                <Info className="w-3.5 h-3.5 text-amber-400 shrink-0" aria-hidden="true" />
-                <span>{section.heading}</span>
-              </div>
-              <MarkdownBlock content={section.markdown} size="sm" />
-            </div>
-          ))}
-
           <p className="text-[10px] text-slate-500 leading-snug pt-1 border-t border-slate-800/70">
             AI-gathered from public web sources ({park.freshness.last_verified_at}) and may be
             inaccurate or outdated — verify hours, ride status, and policies directly with the park.

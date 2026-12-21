@@ -45,6 +45,7 @@ export const CoasterSchema = z.object({
   closed_year: z.number().int().min(1880).max(2035).nullable().optional(),
   is_indoor: z.boolean().default(false),
   restraint_type: z.string().min(1).optional(),
+  clone_model: z.string().min(1).optional(),
   loose_article_policy: CoasterLooseArticlePolicySchema.optional(),
   night_ride_tier: NightRideTierSchema.default('standard'),
   ride_profile: z.string().default(''),
@@ -52,7 +53,6 @@ export const CoasterSchema = z.object({
   operations_notes: z.string().default(''),
   status_note: z.string().default(''),
   other_notes: z.string().default(''),
-  intelligence_markdown: z.string().optional(),
 });
 
 export const ParkFreshnessSchema = z.object({ last_verified_at: z.string(), verification_source: z.string(), status_notes: z.string() });
@@ -91,7 +91,6 @@ export const ParkSchema = z.object({
   lodging_and_area: z.string().default(''),
   other_notes: z.string().default(''),
   freshness: ParkFreshnessSchema,
-  intelligence_markdown: z.string().optional(),
   coasters: z.array(CoasterSchema),
 });
 

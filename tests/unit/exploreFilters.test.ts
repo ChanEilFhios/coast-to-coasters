@@ -3,7 +3,6 @@ import {
   buildExploreParkItems,
   filterExploreParkItems,
   getAvailableChains,
-  getVisitLengthTier,
   resolveOverlapCycleTarget,
   resolveSelectedParkItem,
 } from '../../src/domain/exploreFilters';
@@ -69,18 +68,20 @@ describe('domain/exploreFilters', () => {
     expect(none).toEqual([]);
   });
 
-  it('classifies visit length tiers and lists chains sorted by frequency', () => {
-    expect(getVisitLengthTier(4.5)).toBe('half_day');
-    expect(getVisitLengthTier(8.5)).toBe('full_day');
-    expect(getVisitLengthTier(12.0)).toBe('full_day');
-    expect(getVisitLengthTier(15.0)).toBe('two_days');
-    expect(getVisitLengthTier(22.0)).toBe('three_days');
-
+  it('lists chains sorted by frequency and matches cloned coaster models in search', () => {
     const chains = getAvailableChains(parks);
     expect(chains[0]).toBe('Independent');
     expect(chains).toContain('Six Flags');
     expect(chains).toContain('Herschend');
     expect(chains).toContain('IB Parks');
+
+    const slcHits = filterExploreParkItems(items, { q: 'SLC' });
+    expect(slcHits.some((h) => h.park.slug === 'wild-adventures')).toBe(true);
+    expect(slcHits.some((h) => h.park.slug === 'canadas-wonderland')).toBe(true);
+
+    const boomerangHits = filterExploreParkItems(items, { q: 'Vekoma Boomerang' });
+    expect(boomerangHits.some((h) => h.park.slug === 'carowinds')).toBe(true);
+    expect(boomerangHits.some((h) => h.park.slug === 'hersheypark')).toBe(true);
   });
 
   it('cycles deterministically through overlapping park pins only', () => {

@@ -217,6 +217,14 @@ export default function CoasterCard({
               {looseArticlePill.label}
             </span>
           )}
+          {coaster.clone_model && (
+            <span
+              title={coaster.clone_model}
+              className="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] font-medium text-slate-300"
+            >
+              Clone
+            </span>
+          )}
           {creditSummary.bothRidden && (
             <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-semibold text-emerald-300">
               Both Ridden

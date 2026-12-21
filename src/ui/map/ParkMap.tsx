@@ -7,7 +7,7 @@ import { resolveOverlapCycleTarget } from '../../domain/exploreFilters';
 import MapOverlays from './MapOverlays';
 import * as dom from './mapDom';
 
-interface ParkMarkerEntry { marker: L.Marker; dot: HTMLSpanElement; }
+interface ParkMarkerEntry { marker: L.Marker; dot: HTMLSpanElement; tooltipKey: string; }
 const ICON_GEOMETRY = { iconSize: dom.PIN_ICON_BOX, iconAnchor: dom.PIN_ICON_ANCHOR, tooltipAnchor: dom.PIN_TOOLTIP_ANCHOR };
 
 function withFlag(ref: MutableRefObject<boolean>, fn: () => void): void {
@@ -182,7 +182,11 @@ export default function ParkMap({
         entry.dot.classList.toggle('c2c-pin-dot-outside-filter', Boolean(pin.outsideFilter));
         entry.marker.setLatLng([pin.park.coordinates.latitude, pin.park.coordinates.longitude]);
         entry.marker.options.alt = pinLabel;
-        entry.marker.setTooltipContent(dom.buildParkTooltipElement(pin));
+        const nextTooltipKey = dom.buildPinTooltipKey(pin);
+        if (nextTooltipKey !== entry.tooltipKey) {
+          entry.marker.setTooltipContent(dom.buildParkTooltipElement(pin));
+          entry.tooltipKey = nextTooltipKey;
+        }
         dom.setMarkerAccessibleLabel(entry.marker.getElement(), pinLabel);
       }
       return;
@@ -204,7 +208,7 @@ export default function ParkMap({
         .on('click', (event) => handleMarkerClickRef.current(pin.park.slug, marker.getLatLng(), event))
         .addTo(parkLayer);
       dom.setMarkerAccessibleLabel(marker.getElement(), pinLabel);
-      markerBySlugRef.current.set(pin.park.slug, { marker, dot });
+      markerBySlugRef.current.set(pin.park.slug, { marker, dot, tooltipKey: dom.buildPinTooltipKey(pin) });
     }
   }, [pins]);
 

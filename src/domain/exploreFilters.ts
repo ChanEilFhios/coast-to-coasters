@@ -1,10 +1,8 @@
 import { estimateRoadDrive } from './geoMath';
-import type { ParkBaselineResult, RoadDriveEstimate } from './mathTypes';
+import type { RoadDriveEstimate } from './mathTypes';
 import {
-  calculateParkBaselineHours,
   countOperatingCoasters,
   countWorldClassCoasters,
-  getHouseholdNeverAgainIds,
   resolveEffectiveVisitDays,
   visitDaysToFilterTier,
 } from './pacingMath';
@@ -25,7 +23,6 @@ export interface MatchedCoasterHit {
 export interface ExploreParkItem {
   park: Park;
   drive: RoadDriveEstimate;
-  baseline: ParkBaselineResult;
   effectiveVisitDays: RecommendedVisitDays;
   visitTier: VisitLengthFilter;
   operatingCoasterCount: number;
@@ -36,25 +33,12 @@ export interface ExploreParkItem {
   matchedCoasters: MatchedCoasterHit[];
 }
 
-export function getVisitLengthTier(durationHours: number): VisitLengthFilter {
-  if (durationHours <= 4.5) return 'half_day';
-  if (durationHours <= 12.0) return 'full_day';
-  if (durationHours <= 20.0) return 'two_days';
-  return 'three_days';
-}
-
 export function buildExploreParkItems(parks: Park[], household: Household): ExploreParkItem[] {
   const memberUids = household.members.map((m) => m.uid);
-  const neverAgainCoasterIds = getHouseholdNeverAgainIds(household);
 
   return parks
     .map((park): ExploreParkItem => {
       const drive = estimateRoadDrive(household.home_base.coordinates, park.coordinates);
-      const baseline = calculateParkBaselineHours(park, {
-        touringStyle: household.preferences.default_pacing_style,
-        partyPace: household.preferences.party_transit_pace,
-        neverAgainCoasterIds,
-      });
 
       const effectiveVisitDays = resolveEffectiveVisitDays(
         park.recommended_days,
@@ -80,7 +64,6 @@ export function buildExploreParkItems(parks: Park[], household: Household): Expl
       return {
         park,
         drive,
-        baseline,
         effectiveVisitDays,
         visitTier: visitDaysToFilterTier(effectiveVisitDays),
         operatingCoasterCount: operatingCount,
@@ -101,6 +84,10 @@ function matchCoasters(park: Park, query: string): MatchedCoasterHit[] {
   const hits: MatchedCoasterHit[] = [];
   for (const coaster of park.coasters) {
     if (coaster.name.toLowerCase().includes(query)) {
+      hits.push({ coaster });
+      continue;
+    }
+    if (coaster.clone_model?.toLowerCase().includes(query)) {
       hits.push({ coaster });
       continue;
     }

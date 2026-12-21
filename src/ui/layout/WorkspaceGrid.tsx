@@ -73,7 +73,7 @@ export default function WorkspaceGrid({ urlState, onNavigate }: WorkspaceGridPro
           }
         : {
             title: 'Household Settings',
-            subtitle: `Google Sign-In, Home Base (${household.home_base.city}, ${household.home_base.state}), season passes, and BYOK Gemini key.`,
+            subtitle: `Google Sign-In, Home Base (${household.home_base.city}, ${household.home_base.state}), and BYOK Gemini key.`,
             icon: Settings,
           };
     const ViewIcon = viewMeta.icon;

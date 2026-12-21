@@ -104,6 +104,19 @@ export function buildTooltipElement(text: string): HTMLElement {
   return span;
 }
 
+export function buildPinTooltipKey(pin: MapPinData): string {
+  return [
+    pin.park.name,
+    pin.park.chain.trim(),
+    pin.park.consensus_rating ?? '',
+    pin.visitLabel,
+    pin.operatingCoasterCount,
+    pin.worldClassCount,
+    pin.park.overview.trim(),
+    pin.outsideFilter ? '1' : '0',
+  ].join('|');
+}
+
 export function buildParkTooltipElement(pin: MapPinData): HTMLElement {
   const root = document.createElement('div');
   root.className = 'c2c-park-tooltip';

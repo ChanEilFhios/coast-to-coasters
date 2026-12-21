@@ -48,7 +48,7 @@ export default function DockedAiDrawer({ open, onClose }: DockedAiDrawerProps) {
             Context-aware Gemini assistant ready for Slice 4A/4B wiring.
           </p>
           <p className="text-xs text-slate-400 leading-relaxed">
-            Sees your active park, road-trip loop, and season passes automatically without copy-paste context.
+            Sees your active park, road-trip loop, and ride log automatically without copy-paste context.
           </p>
         </div>
       </div>

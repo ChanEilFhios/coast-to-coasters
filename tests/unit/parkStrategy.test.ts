@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import initialCatalog from '../../src/data/initialCatalog.json';
 import {
-  formatSimpleVisitDays,
   getCoasterHouseholdSummary,
   getHouseholdRiddenByAllIds,
   parseCoasterProfile,
-  parseParkIntel,
   resolveParkIntel,
   sortParkCoasters,
 } from '../../src/domain/parkStrategy';
@@ -23,7 +21,6 @@ describe('domain/parkStrategy', () => {
     expect(PARKS).toHaveLength(46);
 
     for (const park of PARKS) {
-      expect(park.intelligence_markdown).toBeUndefined();
       expect(park.overview.length).toBeGreaterThan(0);
       expect(Array.isArray(park.beyond_coasters)).toBe(true);
       expect(park.lineup_summary.length).toBeGreaterThan(0);
@@ -55,8 +52,10 @@ describe('domain/parkStrategy', () => {
       expect(resolved.diningMarkdown).toBe(park.dining.overview);
 
       for (const coaster of park.coasters) {
-        expect(coaster.intelligence_markdown).toBeUndefined();
         expect(coaster.ride_profile.length).toBeGreaterThan(0);
+        expect(coaster.manufacturer?.length).toBeGreaterThan(0);
+        expect(typeof coaster.opened_year).toBe('number');
+        expect(coaster.restraint_type?.length).toBeGreaterThan(0);
         expect(['world_class', 'standout', 'solid', 'filler']).toContain(coaster.tier);
         expect(['thrill', 'family', 'kiddie']).toContain(coaster.audience);
         expect(['high', 'moderate', 'low']).toContain(coaster.typical_wait);
@@ -169,22 +168,34 @@ describe('domain/parkStrategy', () => {
     expect(
       hersheypark?.coasters.find((c) => c.name === "Wildcat's Revenge")?.loose_article_policy
     ).toBe('free_lockers');
-  });
 
-  it('keeps legacy intelligence_markdown fallback working cleanly', () => {
-    const custom = parseParkIntel(
-      '### Overview & Vibe\nFast lines.\n\n### Rope Drop Order\n- Hit **Orion** first.\n\n### Lodging & Nearby Area\nStay in Mason.\n\n### Rainy Day Notes\nDuck into Flight of Fear.'
+    expect(KINGS_ISLAND.beyond_coasters.join(' ')).toContain('Phantom Theater');
+    expect(KINGS_ISLAND.beyond_coasters.join(' ')).not.toMatch(/Boo Blasters/i);
+
+    const wildAdventures = PARKS.find((p) => p.slug === 'wild-adventures');
+    expect(wildAdventures?.coasters.find((c) => c.name === 'Twisted Typhoon')).toMatchObject({
+      manufacturer: 'Vekoma',
+      opened_year: 1999,
+      clone_model: 'Vekoma SLC 689m',
+    });
+    expect(KINGS_ISLAND.coasters.find((c) => c.name === 'Flight of Fear')?.clone_model).toBe(
+      'Premier Rides Spaghetti Bowl'
     );
-    expect(custom.vibeMarkdown).toBe('Fast lines.');
-    expect(custom.ropeDropMarkdown).toBe('- Hit **Orion** first.');
-    expect(custom.lodgingMarkdown).toBe('Stay in Mason.');
-    expect(custom.extraSections).toEqual([
-      { heading: 'Rainy Day Notes', markdown: 'Duck into Flight of Fear.' },
-    ]);
-
-    const plain = parseParkIntel('Simple unformatted park note.');
-    expect(plain.vibeMarkdown).toBe('Simple unformatted park note.');
-    expect(plain.shadeMarkdown).toBe('');
+    expect(
+      KINGS_ISLAND.coasters.find((c) => c.name === 'Queen City Stunt Coaster')?.clone_model
+    ).toBe('Premier Rides Backlot Stunt Coaster');
+    expect(
+      PARKS.find((p) => p.slug === 'sfgam')?.coasters.find((c) => c.name === 'Batman: The Ride')
+        ?.clone_model
+    ).toBe('B&M Batman: The Ride');
+    expect(
+      PARKS.find((p) => p.slug === 'carowinds')?.coasters.find((c) => c.name === 'Flying Cobras')
+        ?.clone_model
+    ).toBe('Vekoma Boomerang');
+    expect(
+      PARKS.find((p) => p.slug === 'sfgadv')?.coasters.find((c) => c.name === 'The Joker')
+        ?.clone_model
+    ).toBe('S&S 4D Free Spin');
   });
 
   it('extracts structured coaster profiles including night rides, SBNO, and defunct status', () => {
@@ -308,15 +319,5 @@ describe('domain/parkStrategy', () => {
       expect(vortexSummary.anyNeverAgain).toBe(true);
       expect(vortexSummary.allNeverAgain).toBe(false);
     }
-  });
-
-  it('formats visit duration into simple day buckets', () => {
-    expect(formatSimpleVisitDays(3.0)).toBe('1/2 Day');
-    expect(formatSimpleVisitDays(4.5)).toBe('1/2 Day');
-    expect(formatSimpleVisitDays(8.5)).toBe('Full Day');
-    expect(formatSimpleVisitDays(12.0)).toBe('Full Day');
-    expect(formatSimpleVisitDays(14.0)).toBe('2 Days');
-    expect(formatSimpleVisitDays(20.0)).toBe('2 Days');
-    expect(formatSimpleVisitDays(22.0)).toBe('3 Days');
   });
 });

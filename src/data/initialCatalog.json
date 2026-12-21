@@ -45,7 +45,7 @@
     "overview": "One of North America’s most balanced regional theme parks, combining classic Coney Island heritage, strong Cincinnati local dining, reliable operations, and deep coaster variety.",
     "beyond_coasters": [
       "Soak City water park (included with admission)",
-      "Eiffel Tower observation deck & historic Grand Carousel / Boo Blasters dark ride",
+      "Eiffel Tower observation deck & historic Grand Carousel / Phantom Theater: Opening Nightmare dark ride",
       "Seasonal Halloween Haunt and WinterFest ice skating & holiday lights"
     ],
     "lineup_summary": "Deep, remarkably balanced collection anchored by 5 world-class coasters (The Beast, Orion, Diamondback, Mystic Timbers, Banshee) with virtually no weak links outside Invertigo.",
@@ -311,7 +311,8 @@
         "operations_notes": "Moderate reliability; Medium queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "paid_lockers"
+        "loose_article_policy": "paid_lockers",
+        "clone_model": "Premier Rides Spaghetti Bowl"
       },
       {
         "id": "cst_01hk010009",
@@ -376,7 +377,8 @@
         "operations_notes": "Moderate reliability; Low queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "clone_model": "Vekoma Invertigo"
       },
       {
         "id": "cst_01hk010011",
@@ -409,7 +411,8 @@
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "clone_model": "Premier Rides Backlot Stunt Coaster"
       },
       {
         "id": "cst_01hk010012",
@@ -436,7 +439,11 @@
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Vekoma",
+        "opened_year": 2024,
+        "restraint_type": "Lap bar",
+        "clone_model": "Vekoma Family Boomerang"
       },
       {
         "id": "cst_01hk010013",
@@ -463,7 +470,11 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Philadelphia Toboggan Coasters",
+        "opened_year": 1972,
+        "restraint_type": "Lap bar",
+        "clone_model": "PTC/Allen Junior Woodie"
       },
       {
         "id": "cst_01hk010014",
@@ -490,7 +501,11 @@
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Vekoma",
+        "opened_year": 2001,
+        "restraint_type": "Over-the-shoulder harness",
+        "clone_model": "Vekoma Suspended Family 342m"
       },
       {
         "id": "cst_01hk010015",
@@ -517,7 +532,11 @@
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "E&F Miler Industries",
+        "opened_year": 1992,
+        "restraint_type": "Lap bar",
+        "clone_model": "E&F Miler Kiddie Oval"
       },
       {
         "id": "cst_01hk010016",
@@ -546,7 +565,8 @@
         "records_and_pedigree": "First and only wooden hypercoaster (218ft); only full-circuit woodie with a loop (demolished 2012)",
         "operations_notes": "Vulnerable reliability; Medium queue capacity.",
         "status_note": "Closed in 2009.",
-        "other_notes": ""
+        "other_notes": "",
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk010017",
@@ -606,7 +626,8 @@
         "records_and_pedigree": "Vekoma Flying Dutchman; relocated from Geauga Lake (formerly X-Flight)",
         "operations_notes": "Moderate reliability; Low queue capacity.",
         "status_note": "Closed in 2018.",
-        "other_notes": ""
+        "other_notes": "",
+        "clone_model": "Vekoma Flying Dutchman"
       },
       {
         "id": "cst_01hk010019",
@@ -633,7 +654,10 @@
         "records_and_pedigree": "World's first coaster designed from the ground up as a stand-up coaster (TOGO, 1984)",
         "operations_notes": "Moderate reliability; Medium queue capacity.",
         "status_note": "Closed in 2001.",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "TOGO",
+        "opened_year": 1984,
+        "restraint_type": "Stand-up harness"
       }
     ],
     "recommended_days": 2,
@@ -895,7 +919,10 @@
         "records_and_pedigree": "1956 John C. Allen / PTC design; ACE Roller Coaster Landmark",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Philadelphia Toboggan Coasters",
+        "opened_year": 1956,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk030002",
@@ -921,7 +948,10 @@
         "records_and_pedigree": "Zamperla spinning coaster added in 2021",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Zamperla",
+        "opened_year": 2021,
+        "restraint_type": "Lap bar"
       }
     ],
     "recommended_days": 1,
@@ -1077,7 +1107,10 @@
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Dinn Corporation",
+        "opened_year": 1990,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk040004",
@@ -1134,7 +1167,11 @@
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Vekoma",
+        "opened_year": 1994,
+        "restraint_type": "Lap bar",
+        "clone_model": "Vekoma Junior 207m"
       }
     ],
     "recommended_days": 0.5,
@@ -1231,7 +1268,10 @@
         "records_and_pedigree": "1958 National Amusement Device (NAD); ACE Roller Coaster Landmark",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "National Amusement Device",
+        "opened_year": 1958,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk050002",
@@ -1257,7 +1297,10 @@
         "records_and_pedigree": "1961 Allan Herschell classic junior woodie",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Allan Herschell",
+        "opened_year": 1961,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk050003",
@@ -1283,7 +1326,11 @@
         "records_and_pedigree": "SBF Visa spinner",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "SBF Visa Group",
+        "opened_year": 2016,
+        "restraint_type": "Lap bar",
+        "clone_model": "SBF Visa MX608 Spinner"
       }
     ],
     "recommended_days": 0.5,
@@ -1404,7 +1451,11 @@
         "records_and_pedigree": "Schwarzkopf / Anton classic layout",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Schwarzkopf",
+        "opened_year": 1998,
+        "restraint_type": "Lap bar",
+        "clone_model": "Schwarzkopf Wildcat 54m"
       },
       {
         "id": "cst_01hk060003",
@@ -1430,7 +1481,11 @@
         "records_and_pedigree": "SBF Visa spinner",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "SBF Visa Group",
+        "opened_year": 2016,
+        "restraint_type": "Lap bar",
+        "clone_model": "SBF Visa MX608 Spinner"
       }
     ],
     "recommended_days": 0.5,
@@ -1668,7 +1723,10 @@
         "records_and_pedigree": "Zamperla kiddie coaster",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Zamperla",
+        "opened_year": 1999,
+        "restraint_type": "Lap bar"
       }
     ],
     "recommended_days": 1,
@@ -1767,7 +1825,10 @@
         "records_and_pedigree": "CCI classic (2001)",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Custom Coasters International",
+        "opened_year": 2001,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk080002",
@@ -1793,7 +1854,10 @@
         "records_and_pedigree": "Legendary Schwarzkopf traveling giant relocated to permanent boardwalk home",
         "operations_notes": "Moderate reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Schwarzkopf",
+        "opened_year": 2024,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk080003",
@@ -1819,7 +1883,10 @@
         "records_and_pedigree": "CCI classic (1994)",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Custom Coasters International",
+        "opened_year": 1994,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk080004",
@@ -1845,7 +1912,10 @@
         "records_and_pedigree": "Prototype S&S El Loco model (2008)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "S&S - Sansei Technologies",
+        "opened_year": 2008,
+        "restraint_type": "Over-the-shoulder harness"
       },
       {
         "id": "cst_01hk080005",
@@ -1871,7 +1941,10 @@
         "records_and_pedigree": "Unique CCI custom creation",
         "operations_notes": "Moderate reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Custom Coasters International",
+        "opened_year": 2002,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk080006",
@@ -1897,7 +1970,11 @@
         "records_and_pedigree": "Schwarzkopf Jet 400 classic",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Schwarzkopf",
+        "opened_year": 1978,
+        "restraint_type": "Lap bar",
+        "clone_model": "Schwarzkopf Jet 400"
       },
       {
         "id": "cst_01hk080007",
@@ -1923,7 +2000,11 @@
         "records_and_pedigree": "S.D.C. portable Galaxi model",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "S.D.C.",
+        "opened_year": 1971,
+        "restraint_type": "Lap bar",
+        "clone_model": "S.D.C. Galaxi"
       }
     ],
     "recommended_days": 0.5,
@@ -2312,7 +2393,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Arrow Dynamics",
+        "opened_year": 1978,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk090011",
@@ -2339,7 +2423,10 @@
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Philadelphia Toboggan Coasters",
+        "opened_year": 1964,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk090012",
@@ -2366,7 +2453,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Arrow Dynamics",
+        "opened_year": 1987,
+        "restraint_type": "Over-the-shoulder harness"
       },
       {
         "id": "cst_01hk090013",
@@ -2395,7 +2485,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "zipper_pockets"
+        "loose_article_policy": "zipper_pockets",
+        "manufacturer": "Bolliger & Mabillard",
+        "opened_year": 1996,
+        "restraint_type": "Over-the-shoulder harness"
       },
       {
         "id": "cst_01hk090014",
@@ -2422,7 +2515,11 @@
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Arrow Dynamics",
+        "opened_year": 1976,
+        "restraint_type": "Over-the-shoulder harness",
+        "clone_model": "Arrow Corkscrew Standard"
       },
       {
         "id": "cst_01hk090015",
@@ -2449,7 +2546,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Arrow Dynamics",
+        "opened_year": 1969,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk090016",
@@ -2476,7 +2576,10 @@
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Zamperla",
+        "opened_year": 2023,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk090017",
@@ -2503,7 +2606,11 @@
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Vekoma",
+        "opened_year": 1999,
+        "restraint_type": "Lap bar",
+        "clone_model": "Vekoma Junior 335m"
       },
       {
         "id": "cst_01hk090018",
@@ -2530,7 +2637,10 @@
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Intamin",
+        "opened_year": 1979,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk090019",
@@ -2557,7 +2667,10 @@
         "records_and_pedigree": "World's tallest and fastest wooden coaster at opening (1991); converted into Steel Vengeance",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "Closed in 2016.",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Dinn Corporation",
+        "opened_year": 1991,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk090020",
@@ -2584,7 +2697,11 @@
         "records_and_pedigree": "World's tallest and fastest inverted impulse coaster (450° spirals on twin towers)",
         "operations_notes": "Moderate reliability; Medium queue capacity.",
         "status_note": "Closed in 2021.",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Intamin",
+        "opened_year": 2002,
+        "restraint_type": "Over-the-shoulder harness",
+        "clone_model": "Intamin Impulse Coaster"
       },
       {
         "id": "cst_01hk090021",
@@ -2613,7 +2730,8 @@
         "records_and_pedigree": "Intamin bobsled enclosed with 1990s sci-fi theme (demolished for GateKeeper)",
         "operations_notes": "Moderate reliability; Medium queue capacity.",
         "status_note": "Closed in 2012.",
-        "other_notes": ""
+        "other_notes": "",
+        "restraint_type": "Lap bar"
       }
     ],
     "recommended_days": 3,
@@ -2720,7 +2838,10 @@
         "records_and_pedigree": "Oldest continuously operating steel roller coaster in North America (1952); ACE Landmark",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Allan Herschell",
+        "opened_year": 1952,
+        "restraint_type": "Lap bar"
       }
     ],
     "recommended_days": 0.5,
@@ -2908,7 +3029,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "John A. Miller",
+        "opened_year": 1927,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk110005",
@@ -2965,7 +3089,10 @@
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "paid_lockers"
+        "loose_article_policy": "paid_lockers",
+        "manufacturer": "Premier Rides",
+        "opened_year": 2010,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk110007",
@@ -2995,7 +3122,8 @@
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "clone_model": "Reverchon Spinning Wild Mouse"
       },
       {
         "id": "cst_01hk110008",
@@ -3022,7 +3150,10 @@
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Molina & Son",
+        "opened_year": 1996,
+        "restraint_type": "Lap bar"
       }
     ],
     "recommended_days": 1,
@@ -3334,7 +3465,10 @@
         "records_and_pedigree": "First dual-launch family coaster forward and backward in the nation (Gerstlauer, 2014)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Gerstlauer",
+        "opened_year": 2014,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk120008",
@@ -3360,7 +3494,11 @@
         "records_and_pedigree": "Vekoma 453m family suspended invert in Wildwood Grove (2019)",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Vekoma",
+        "opened_year": 2019,
+        "restraint_type": "Lap bar",
+        "clone_model": "Vekoma Suspended Family 453m"
       },
       {
         "id": "cst_01hk120009",
@@ -3500,7 +3638,10 @@
         "records_and_pedigree": "Operating since 1938; Herbert Schmeck / PTC classic; ACE Coaster Classic",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Philadelphia Toboggan Coasters",
+        "opened_year": 1938,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk130002",
@@ -3526,7 +3667,10 @@
         "records_and_pedigree": "Vekoma custom wild mouse",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Vekoma",
+        "opened_year": 1993,
+        "restraint_type": "Lap bar"
       }
     ],
     "recommended_days": 0.5,
@@ -3624,7 +3768,10 @@
         "records_and_pedigree": "Oldest operating roller coaster on Earth (1902); National Historic Landmark",
         "operations_notes": "Moderate reliability; Low queue capacity.",
         "status_note": "SBNO — Historic 1902 wooden coaster remains closed while Lakemont Park pauses amusement rides for preservation/funding efforts.",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "E. Joy Morris",
+        "opened_year": 1902,
+        "restraint_type": "Seatbelt only"
       },
       {
         "id": "cst_01hk140002",
@@ -3650,7 +3797,10 @@
         "records_and_pedigree": "1960 John C. Allen / PTC classic relocated from Roseland Park in 1987",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "SBNO — Closed alongside Lakemont Park’s amusement ride operations pending park reopening plans.",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Philadelphia Toboggan Coasters",
+        "opened_year": 1987,
+        "restraint_type": "Lap bar"
       }
     ],
     "recommended_days": 0.5,
@@ -3733,7 +3883,11 @@
         "records_and_pedigree": "Zamperla spinning wild mouse (opened 2004)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Zamperla",
+        "opened_year": 2004,
+        "restraint_type": "Lap bar",
+        "clone_model": "Zamperla Twister 420STD"
       }
     ],
     "recommended_days": 0.5,
@@ -3846,7 +4000,10 @@
         "records_and_pedigree": "1951 Herbert Schmeck / PTC classic; ACE Coaster Classic",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Philadelphia Toboggan Coasters",
+        "opened_year": 1951,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk160003",
@@ -3872,7 +4029,11 @@
         "records_and_pedigree": "Maurer Xtended SC 2000 (opened 2004)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Maurer Rides",
+        "opened_year": 2004,
+        "restraint_type": "Lap bar",
+        "clone_model": "Maurer Xtended SC 2000"
       },
       {
         "id": "cst_01hk160004",
@@ -3898,7 +4059,11 @@
         "records_and_pedigree": "E&F Miler children's coaster (opened 2000)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "E&F Miler Industries",
+        "opened_year": 2000,
+        "restraint_type": "Lap bar",
+        "clone_model": "E&F Miler Kiddie Oval"
       }
     ],
     "recommended_days": 0.5,
@@ -3990,7 +4155,10 @@
         "records_and_pedigree": "1967 John C. Allen / PTC classic; ACE Roller Coaster Landmark",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Philadelphia Toboggan Coasters",
+        "opened_year": 1967,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk170002",
@@ -4016,7 +4184,10 @@
         "records_and_pedigree": "Zamperla family coaster",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Zamperla",
+        "opened_year": 2006,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk170003",
@@ -4042,7 +4213,11 @@
         "records_and_pedigree": "Fajume caterpillar classic",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Fajume",
+        "opened_year": 2000,
+        "restraint_type": "Lap bar",
+        "clone_model": "Fajume Wacky Worm"
       }
     ],
     "recommended_days": 0.5,
@@ -4274,7 +4449,11 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Bolliger & Mabillard",
+        "opened_year": 1992,
+        "restraint_type": "Over-the-shoulder harness",
+        "clone_model": "B&M Batman: The Ride"
       },
       {
         "id": "cst_01hk180006",
@@ -4301,7 +4480,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Schwarzkopf",
+        "opened_year": 1976,
+        "restraint_type": "Seatbelt only"
       },
       {
         "id": "cst_01hk180007",
@@ -4328,7 +4510,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "zipper_pockets"
+        "loose_article_policy": "zipper_pockets",
+        "manufacturer": "Bolliger & Mabillard",
+        "opened_year": 2012,
+        "restraint_type": "Vest restraint"
       },
       {
         "id": "cst_01hk180008",
@@ -4355,7 +4540,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Six Flags (in-house)",
+        "opened_year": 1995,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk180009",
@@ -4382,7 +4570,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Intamin",
+        "opened_year": 1981,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk180010",
@@ -4409,7 +4600,11 @@
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "zipper_pockets"
+        "loose_article_policy": "zipper_pockets",
+        "manufacturer": "Bolliger & Mabillard",
+        "opened_year": 2003,
+        "restraint_type": "Vest restraint (flying)",
+        "clone_model": "B&M Superman: Ultimate Flight"
       },
       {
         "id": "cst_01hk180011",
@@ -4436,7 +4631,11 @@
         "operations_notes": "Moderate reliability; Medium queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "zipper_pockets"
+        "loose_article_policy": "zipper_pockets",
+        "manufacturer": "Intamin",
+        "opened_year": 2001,
+        "restraint_type": "Over-the-shoulder harness",
+        "clone_model": "Intamin Impulse Coaster"
       },
       {
         "id": "cst_01hk180012",
@@ -4463,7 +4662,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Arrow Dynamics",
+        "opened_year": 1976,
+        "restraint_type": "Over-the-shoulder harness"
       },
       {
         "id": "cst_01hk180013",
@@ -4493,7 +4695,8 @@
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "clone_model": "Mack Indoor Wild Mouse"
       },
       {
         "id": "cst_01hk180014",
@@ -4520,7 +4723,10 @@
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Allan Herschell",
+        "opened_year": 1950,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk180015",
@@ -4547,7 +4753,11 @@
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Vekoma",
+        "opened_year": 1998,
+        "restraint_type": "Lap bar",
+        "clone_model": "Vekoma Junior 207m"
       },
       {
         "id": "cst_01hk180016",
@@ -4574,7 +4784,10 @@
         "records_and_pedigree": "World's tallest and fastest roller coaster with 7 inversions upon 1988 debut (Arrow)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "Closed in 2002.",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Arrow Dynamics",
+        "opened_year": 1988,
+        "restraint_type": "Over-the-shoulder harness"
       },
       {
         "id": "cst_01hk180017",
@@ -4601,7 +4814,10 @@
         "records_and_pedigree": "The very first roller coaster ever built by Bolliger & Mabillard (B&M, 1990)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "Closed in 2011.",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Bolliger & Mabillard",
+        "opened_year": 1990,
+        "restraint_type": "Stand-up harness"
       },
       {
         "id": "cst_01hk180018",
@@ -4628,7 +4844,11 @@
         "records_and_pedigree": "Vekoma Giant Inverted Boomerang prototype (2001-2007)",
         "operations_notes": "Vulnerable reliability; Low queue capacity.",
         "status_note": "Closed in 2007.",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Vekoma",
+        "opened_year": 2001,
+        "restraint_type": "Over-the-shoulder harness",
+        "clone_model": "Vekoma Giant Inverted Boomerang"
       }
     ],
     "recommended_days": 2,
@@ -4767,7 +4987,10 @@
         "records_and_pedigree": "Curtis Summers / Dinn Corp (1988); Gravity Group retracked",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Dinn Corporation",
+        "opened_year": 1988,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk190003",
@@ -4793,7 +5016,11 @@
         "records_and_pedigree": "Relocated from Geauga Lake (Vekoma SLC)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Vekoma",
+        "opened_year": 2008,
+        "restraint_type": "Over-the-shoulder harness",
+        "clone_model": "Vekoma SLC 689m"
       },
       {
         "id": "cst_01hk190004",
@@ -4819,7 +5046,10 @@
         "records_and_pedigree": "Rare custom Arrow Dynamics wild mouse",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Arrow Dynamics",
+        "opened_year": 1999,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk190005",
@@ -4845,7 +5075,10 @@
         "records_and_pedigree": "CCI family wooden coaster; ACE Coaster Classic",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Custom Coasters International",
+        "opened_year": 1994,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk190006",
@@ -4871,7 +5104,11 @@
         "records_and_pedigree": "1979 Arrow looper",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Arrow Dynamics",
+        "opened_year": 1979,
+        "restraint_type": "Over-the-shoulder harness",
+        "clone_model": "Arrow Corkscrew Standard"
       },
       {
         "id": "cst_01hk190007",
@@ -4897,7 +5134,11 @@
         "records_and_pedigree": "Chance Big Dipper kiddie model",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Chance Rides",
+        "opened_year": 1998,
+        "restraint_type": "Lap bar",
+        "clone_model": "Chance Big Dipper"
       }
     ],
     "recommended_days": 1,
@@ -5074,7 +5315,11 @@
         "records_and_pedigree": "B&M Invert classic installation (1995)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Bolliger & Mabillard",
+        "opened_year": 1995,
+        "restraint_type": "Over-the-shoulder harness",
+        "clone_model": "B&M Batman: The Ride"
       },
       {
         "id": "cst_01hk200005",
@@ -5100,7 +5345,10 @@
         "records_and_pedigree": "Built in 1976 for American Bicentennial; John C. Allen / PTC; ACE Landmark",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Philadelphia Toboggan Coasters",
+        "opened_year": 1976,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk200006",
@@ -5126,7 +5374,10 @@
         "records_and_pedigree": "Opening day 1971 Arrow mine train classic",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Arrow Dynamics",
+        "opened_year": 1971,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk200007",
@@ -5152,7 +5403,10 @@
         "records_and_pedigree": "Relocated from Expo 86 (Vekoma/Arrow)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Vekoma",
+        "opened_year": 1989,
+        "restraint_type": "Over-the-shoulder harness"
       },
       {
         "id": "cst_01hk200008",
@@ -5178,7 +5432,11 @@
         "records_and_pedigree": "Gerstlauer Model 380 spinning coaster (opened 2007)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Gerstlauer",
+        "opened_year": 2007,
+        "restraint_type": "Lap bar",
+        "clone_model": "Gerstlauer Spinning 380"
       },
       {
         "id": "cst_01hk200009",
@@ -5204,7 +5462,11 @@
         "records_and_pedigree": "Vekoma junior coaster added in 2023",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Vekoma",
+        "opened_year": 2023,
+        "restraint_type": "Lap bar",
+        "clone_model": "Vekoma Junior 207m"
       }
     ],
     "recommended_days": 1,
@@ -5436,7 +5698,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "International Coasters",
+        "opened_year": 1994,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk210006",
@@ -5463,7 +5728,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Arrow Dynamics",
+        "opened_year": 1980,
+        "restraint_type": "Over-the-shoulder harness"
       },
       {
         "id": "cst_01hk210007",
@@ -5490,7 +5758,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Arrow Dynamics",
+        "opened_year": 1973,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk210008",
@@ -5517,7 +5788,11 @@
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Vekoma",
+        "opened_year": 2017,
+        "restraint_type": "Vest restraint",
+        "clone_model": "Vekoma Boomerang"
       },
       {
         "id": "cst_01hk210009",
@@ -5544,7 +5819,11 @@
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Mack Rides",
+        "opened_year": 2002,
+        "restraint_type": "Lap bar",
+        "clone_model": "Mack Wild Mouse (Large Park)"
       },
       {
         "id": "cst_01hk210010",
@@ -5571,7 +5850,11 @@
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Vekoma",
+        "opened_year": 2003,
+        "restraint_type": "Over-the-shoulder harness",
+        "clone_model": "Vekoma Suspended Family 342m"
       },
       {
         "id": "cst_01hk210011",
@@ -5598,7 +5881,11 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Philadelphia Toboggan Coasters",
+        "opened_year": 1975,
+        "restraint_type": "Lap bar",
+        "clone_model": "PTC/Allen Junior Woodie"
       },
       {
         "id": "cst_01hk210012",
@@ -5625,7 +5912,11 @@
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "ART Engineering",
+        "opened_year": 2024,
+        "restraint_type": "Lap bar",
+        "clone_model": "ART Engineering Family Launch"
       }
     ],
     "recommended_days": 1,
@@ -5726,7 +6017,10 @@
         "records_and_pedigree": "1953 Herbert Schmeck / PTC classic; ACE Coaster Classic",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Philadelphia Toboggan Coasters",
+        "opened_year": 1953,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk220002",
@@ -5752,7 +6046,11 @@
         "records_and_pedigree": "1969 Chance portable classic",
         "operations_notes": "Moderate reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Chance Rides",
+        "opened_year": 1969,
+        "restraint_type": "Lap bar",
+        "clone_model": "Chance Toboggan"
       },
       {
         "id": "cst_01hk220003",
@@ -5778,7 +6076,10 @@
         "records_and_pedigree": "1960 Allan Herschell vintage mouse",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Allan Herschell",
+        "opened_year": 1960,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk220004",
@@ -5804,7 +6105,10 @@
         "records_and_pedigree": "Allan Herschell kiddie",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Allan Herschell",
+        "opened_year": 1991,
+        "restraint_type": "Lap bar"
       }
     ],
     "recommended_days": 0.5,
@@ -5894,7 +6198,10 @@
         "records_and_pedigree": "Intamin Hypercoaster landmark (opened 1999 as Superman: Ride of Steel)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Intamin",
+        "opened_year": 1999,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk230002",
@@ -5920,7 +6227,11 @@
         "records_and_pedigree": "Gerstlauer Euro-Fighter 380 (opened 2018)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Gerstlauer",
+        "opened_year": 2018,
+        "restraint_type": "Lap bar",
+        "clone_model": "Gerstlauer Euro-Fighter 380"
       },
       {
         "id": "cst_01hk230003",
@@ -5946,7 +6257,10 @@
         "records_and_pedigree": "Curtis Summers / Dinn Corp 1990 classic; retrofitted with GCI Titan Track",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Dinn Corporation",
+        "opened_year": 1990,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk230004",
@@ -5972,7 +6286,10 @@
         "records_and_pedigree": "World's first roller coaster with five inversions (Arrow Dynamics, 1982)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Arrow Dynamics",
+        "opened_year": 1982,
+        "restraint_type": "Over-the-shoulder harness"
       },
       {
         "id": "cst_01hk230005",
@@ -5998,7 +6315,11 @@
         "records_and_pedigree": "Zamperla Motocoaster prototype installation in North America (2008)",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Zamperla",
+        "opened_year": 2008,
+        "restraint_type": "Straddle restraint",
+        "clone_model": "Zamperla Motocoaster"
       },
       {
         "id": "cst_01hk230006",
@@ -6024,7 +6345,11 @@
         "records_and_pedigree": "Vekoma 689m standard SLC (opened 1997)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Vekoma",
+        "opened_year": 1997,
+        "restraint_type": "Over-the-shoulder harness",
+        "clone_model": "Vekoma SLC 689m"
       },
       {
         "id": "cst_01hk230007",
@@ -6050,7 +6375,11 @@
         "records_and_pedigree": "Vekoma Boomerang model (opened 1998)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Vekoma",
+        "opened_year": 1998,
+        "restraint_type": "Over-the-shoulder harness",
+        "clone_model": "Vekoma Boomerang"
       },
       {
         "id": "cst_01hk230008",
@@ -6076,7 +6405,10 @@
         "records_and_pedigree": "Zierer Flitzer kiddie model (formerly Beaver Brothers / Ladybug)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Zierer",
+        "opened_year": 1981,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk230009",
@@ -6103,7 +6435,10 @@
         "records_and_pedigree": "Schwarzkopf Jet Star enclosed in dark building (1996-1999)",
         "operations_notes": "Moderate reliability; Medium queue capacity.",
         "status_note": "Closed in 1999.",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Schwarzkopf",
+        "opened_year": 1996,
+        "restraint_type": "Lap bar"
       }
     ],
     "recommended_days": 1,
@@ -6324,7 +6659,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "zipper_pockets"
+        "loose_article_policy": "zipper_pockets",
+        "manufacturer": "Bolliger & Mabillard",
+        "opened_year": 1998,
+        "restraint_type": "Over-the-shoulder harness"
       },
       {
         "id": "cst_01hk240006",
@@ -6351,7 +6689,10 @@
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "zipper_pockets"
+        "loose_article_policy": "zipper_pockets",
+        "manufacturer": "Intamin",
+        "opened_year": 2008,
+        "restraint_type": "Over-the-shoulder harness"
       },
       {
         "id": "cst_01hk240007",
@@ -6378,7 +6719,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Great Coasters International",
+        "opened_year": 2000,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk240008",
@@ -6405,7 +6749,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Philadelphia Toboggan Coasters",
+        "opened_year": 1946,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk240009",
@@ -6432,7 +6779,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Schwarzkopf",
+        "opened_year": 1977,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk240010",
@@ -6489,7 +6839,11 @@
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "zipper_pockets"
+        "loose_article_policy": "zipper_pockets",
+        "manufacturer": "Vekoma",
+        "opened_year": 1991,
+        "restraint_type": "Vest restraint",
+        "clone_model": "Vekoma Boomerang"
       },
       {
         "id": "cst_01hk240012",
@@ -6516,7 +6870,11 @@
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Maurer Rides",
+        "opened_year": 1999,
+        "restraint_type": "Lap bar",
+        "clone_model": "Maurer Wild Mouse"
       },
       {
         "id": "cst_01hk240013",
@@ -6543,7 +6901,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Arrow Dynamics",
+        "opened_year": 1974,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk240014",
@@ -6570,7 +6931,10 @@
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Zamperla",
+        "opened_year": 2014,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk240015",
@@ -6597,7 +6961,10 @@
         "records_and_pedigree": "Very first roller coaster ever built by Great Coasters International (GCI, 1996)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "Closed in 2022.",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Great Coasters International",
+        "opened_year": 1996,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk240016",
@@ -6624,7 +6991,10 @@
         "records_and_pedigree": "Setpoint interactive suspended water coaster (2002-2012)",
         "operations_notes": "Moderate reliability; Low queue capacity.",
         "status_note": "Closed in 2012.",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Setpoint",
+        "opened_year": 2002,
+        "restraint_type": "Lap bar"
       }
     ],
     "recommended_days": 2,
@@ -6740,7 +7110,10 @@
         "records_and_pedigree": "Custom Coasters International's (CCI) very first contracted fabrication project (1992)",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Custom Coasters International",
+        "opened_year": 1992,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk250002",
@@ -6766,7 +7139,10 @@
         "records_and_pedigree": "S&S – Sansei Technologies family suspended coaster (opened 2017)",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "S&S - Sansei Technologies",
+        "opened_year": 2017,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk250003",
@@ -6792,7 +7168,10 @@
         "records_and_pedigree": "Chance Rides kiddie coaster",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Chance Rides",
+        "opened_year": 1998,
+        "restraint_type": "Lap bar"
       }
     ],
     "recommended_days": 0.5,
@@ -6876,7 +7255,10 @@
         "records_and_pedigree": "Custom Coasters International (CCI, 1999) hybrid woodie",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Custom Coasters International",
+        "opened_year": 1999,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk260002",
@@ -6902,7 +7284,11 @@
         "records_and_pedigree": "Zamperla spinning mouse coaster",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Zamperla",
+        "opened_year": 2005,
+        "restraint_type": "Lap bar",
+        "clone_model": "Zamperla Twister 420STD"
       }
     ],
     "recommended_days": 0.5,
@@ -6983,7 +7369,10 @@
         "records_and_pedigree": "Only rooftop roller coaster overlooking Niagara Falls tourist strip",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "SBF Visa Group",
+        "opened_year": 2021,
+        "restraint_type": "Lap bar"
       }
     ],
     "recommended_days": 0.5,
@@ -7064,7 +7453,10 @@
         "records_and_pedigree": "Oldest continuously operating roller coaster in North America (May 1920); ACE Landmark",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "John A. Miller",
+        "opened_year": 1920,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk280002",
@@ -7090,7 +7482,10 @@
         "records_and_pedigree": "Built in-house by Seabreeze (George W. Long, 1954)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Seabreeze (in-house)",
+        "opened_year": 1954,
+        "restraint_type": "Seatbelt only"
       },
       {
         "id": "cst_01hk280003",
@@ -7116,7 +7511,11 @@
         "records_and_pedigree": "Maurer Xtended SC 2000 (opened 2004)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Maurer Rides",
+        "opened_year": 2004,
+        "restraint_type": "Lap bar",
+        "clone_model": "Maurer Xtended SC 2000"
       },
       {
         "id": "cst_01hk280004",
@@ -7142,7 +7541,11 @@
         "records_and_pedigree": "E&F Miler kiddie coaster (opened 1997)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "E&F Miler Industries",
+        "opened_year": 1997,
+        "restraint_type": "Lap bar",
+        "clone_model": "E&F Miler Kiddie Oval"
       },
       {
         "id": "cst_01hk280005",
@@ -7169,7 +7572,10 @@
         "records_and_pedigree": "Soquet double-looping coaster operating at Seabreeze from 1994 to 2003",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "Closed in 2003.",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Soquet",
+        "opened_year": 1994,
+        "restraint_type": "Over-the-shoulder harness"
       }
     ],
     "recommended_days": 0.5,
@@ -7279,7 +7685,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "paid_lockers"
+        "loose_article_policy": "paid_lockers",
+        "manufacturer": "Premier Rides",
+        "opened_year": 2025,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk290002",
@@ -7306,7 +7715,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "paid_lockers"
+        "loose_article_policy": "paid_lockers",
+        "manufacturer": "Bolliger & Mabillard",
+        "opened_year": 2012,
+        "restraint_type": "Clamshell lap bar"
       },
       {
         "id": "cst_01hk290003",
@@ -7333,7 +7745,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "paid_lockers"
+        "loose_article_policy": "paid_lockers",
+        "manufacturer": "Bolliger & Mabillard",
+        "opened_year": 2019,
+        "restraint_type": "Vest restraint"
       },
       {
         "id": "cst_01hk290004",
@@ -7360,7 +7775,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "paid_lockers"
+        "loose_article_policy": "paid_lockers",
+        "manufacturer": "Bolliger & Mabillard",
+        "opened_year": 2008,
+        "restraint_type": "Clamshell lap bar"
       },
       {
         "id": "cst_01hk290005",
@@ -7387,7 +7805,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "zipper_pockets"
+        "loose_article_policy": "zipper_pockets",
+        "manufacturer": "Arrow Dynamics",
+        "opened_year": 1991,
+        "restraint_type": "Over-the-shoulder harness"
       },
       {
         "id": "cst_01hk290006",
@@ -7414,7 +7835,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Philadelphia Toboggan Coasters",
+        "opened_year": 1981,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk290007",
@@ -7441,7 +7865,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Taft Broadcasting",
+        "opened_year": 1981,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk290008",
@@ -7468,7 +7895,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Arrow Dynamics",
+        "opened_year": 1981,
+        "restraint_type": "Over-the-shoulder harness"
       },
       {
         "id": "cst_01hk290009",
@@ -7497,7 +7927,11 @@
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "zipper_pockets"
+        "loose_article_policy": "zipper_pockets",
+        "manufacturer": "Premier Rides",
+        "opened_year": 2005,
+        "restraint_type": "Lap bar",
+        "clone_model": "Premier Rides Backlot Stunt Coaster"
       },
       {
         "id": "cst_01hk290010",
@@ -7527,7 +7961,11 @@
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Vekoma",
+        "opened_year": 1987,
+        "restraint_type": "Over-the-shoulder harness",
+        "clone_model": "Vekoma Boomerang"
       },
       {
         "id": "cst_01hk290011",
@@ -7554,7 +7992,11 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Vekoma",
+        "opened_year": 1995,
+        "restraint_type": "Over-the-shoulder harness",
+        "clone_model": "Vekoma SLC 689m"
       },
       {
         "id": "cst_01hk290012",
@@ -7581,7 +8023,11 @@
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Zamperla",
+        "opened_year": 2004,
+        "restraint_type": "Flying cage restraint",
+        "clone_model": "Zamperla Volare"
       },
       {
         "id": "cst_01hk290013",
@@ -7608,7 +8054,11 @@
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Mack Rides",
+        "opened_year": 1999,
+        "restraint_type": "Lap bar",
+        "clone_model": "Mack Wild Mouse (Large Park)"
       },
       {
         "id": "cst_01hk290014",
@@ -7635,7 +8085,11 @@
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Vekoma",
+        "opened_year": 2001,
+        "restraint_type": "Over-the-shoulder harness",
+        "clone_model": "Vekoma Suspended Family 342m"
       },
       {
         "id": "cst_01hk290015",
@@ -7662,7 +8116,11 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Philadelphia Toboggan Coasters",
+        "opened_year": 1981,
+        "restraint_type": "Lap bar",
+        "clone_model": "PTC/Allen Junior Woodie"
       },
       {
         "id": "cst_01hk290016",
@@ -7689,7 +8147,11 @@
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "ART Engineering",
+        "opened_year": 2023,
+        "restraint_type": "Lap bar",
+        "clone_model": "ART Engineering Family Launch"
       },
       {
         "id": "cst_01hk290017",
@@ -7716,7 +8178,11 @@
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "E&F Miler Industries",
+        "opened_year": 1998,
+        "restraint_type": "Lap bar",
+        "clone_model": "E&F Miler Kiddie Oval"
       },
       {
         "id": "cst_01hk290018",
@@ -7743,7 +8209,10 @@
         "records_and_pedigree": "TOGO stand-up coaster operating at Canada's Wonderland from 1985 to 2014",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "Closed in 2014.",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "TOGO",
+        "opened_year": 1985,
+        "restraint_type": "Stand-up harness"
       }
     ],
     "recommended_days": 2,
@@ -7965,7 +8434,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Bolliger & Mabillard",
+        "opened_year": 2008,
+        "restraint_type": "Over-the-shoulder harness"
       },
       {
         "id": "cst_01hk300005",
@@ -8022,7 +8494,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Philadelphia Toboggan Coasters",
+        "opened_year": 1975,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk300007",
@@ -8054,7 +8529,8 @@
         "operations_notes": "Moderate reliability; Medium queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "paid_lockers"
+        "loose_article_policy": "paid_lockers",
+        "clone_model": "Premier Rides Spaghetti Bowl"
       },
       {
         "id": "cst_01hk300008",
@@ -8081,7 +8557,10 @@
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Mack Rides",
+        "opened_year": 1988,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk300009",
@@ -8108,7 +8587,11 @@
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "zipper_pockets"
+        "loose_article_policy": "zipper_pockets",
+        "manufacturer": "S&S - Sansei Technologies",
+        "opened_year": 2022,
+        "restraint_type": "Vest restraint",
+        "clone_model": "S&S 4D Free Spin"
       },
       {
         "id": "cst_01hk300010",
@@ -8137,7 +8620,11 @@
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Premier Rides",
+        "opened_year": 2006,
+        "restraint_type": "Lap bar",
+        "clone_model": "Premier Rides Backlot Stunt Coaster"
       },
       {
         "id": "cst_01hk300011",
@@ -8164,7 +8651,11 @@
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Mack Rides",
+        "opened_year": 2002,
+        "restraint_type": "Lap bar",
+        "clone_model": "Mack Wild Mouse (Large Park)"
       },
       {
         "id": "cst_01hk300012",
@@ -8191,7 +8682,11 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Philadelphia Toboggan Coasters",
+        "opened_year": 1975,
+        "restraint_type": "Lap bar",
+        "clone_model": "PTC/Allen Junior Woodie"
       },
       {
         "id": "cst_01hk300013",
@@ -8218,7 +8713,11 @@
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "E&F Miler Industries",
+        "opened_year": 1992,
+        "restraint_type": "Lap bar",
+        "clone_model": "E&F Miler Kiddie Oval"
       },
       {
         "id": "cst_01hk300014",
@@ -8245,7 +8744,10 @@
         "records_and_pedigree": "World's first inverted launch coaster (Intamin, 1998-2018)",
         "operations_notes": "Vulnerable reliability; Medium queue capacity.",
         "status_note": "Closed in 2018.",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Intamin",
+        "opened_year": 1998,
+        "restraint_type": "Over-the-shoulder harness"
       },
       {
         "id": "cst_01hk300015",
@@ -8272,7 +8774,10 @@
         "records_and_pedigree": "World's first compressed-air launch coaster (S&S Power prototype, 2001-2007)",
         "operations_notes": "Vulnerable reliability; Low queue capacity.",
         "status_note": "Closed in 2007.",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "S&S Power",
+        "opened_year": 2001,
+        "restraint_type": "Over-the-shoulder harness"
       }
     ],
     "recommended_days": 1,
@@ -8444,7 +8949,10 @@
         "records_and_pedigree": "The only operating wooden trough bobsled roller coaster on Earth",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Knoebels (in-house)",
+        "opened_year": 2013,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk310004",
@@ -8470,7 +8978,10 @@
         "records_and_pedigree": "Zierer Tower Coaster (opened 2015)",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Zierer",
+        "opened_year": 2015,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk310005",
@@ -8525,7 +9036,10 @@
         "records_and_pedigree": "E&F Miler custom junior coaster (opened 2009)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "E&F Miler Industries",
+        "opened_year": 2009,
+        "restraint_type": "Lap bar"
       }
     ],
     "recommended_days": 1,
@@ -8663,7 +9177,10 @@
         "records_and_pedigree": "Legendary in coaster enthusiast lore for extreme drops",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Custom Coasters International",
+        "opened_year": 1995,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk320003",
@@ -8689,7 +9206,10 @@
         "records_and_pedigree": "CCI classic retrofitted with GCI Titan Track",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Custom Coasters International",
+        "opened_year": 1997,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk320004",
@@ -8715,7 +9235,10 @@
         "records_and_pedigree": "CCI family wooden coaster",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Custom Coasters International",
+        "opened_year": 1996,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk320005",
@@ -8741,7 +9264,11 @@
         "records_and_pedigree": "E&F Miler kiddie coaster",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "E&F Miler Industries",
+        "opened_year": 2004,
+        "restraint_type": "Lap bar",
+        "clone_model": "E&F Miler Kiddie Oval"
       },
       {
         "id": "cst_01hk320006",
@@ -8768,7 +9295,10 @@
         "records_and_pedigree": "E&F Miler prototype water coaster (2004-2007)",
         "operations_notes": "Vulnerable reliability; Low queue capacity.",
         "status_note": "Closed in 2007.",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "E&F Miler Industries",
+        "opened_year": 2004,
+        "restraint_type": "Lap bar"
       }
     ],
     "recommended_days": 0.5,
@@ -8956,7 +9486,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "paid_lockers"
+        "loose_article_policy": "paid_lockers",
+        "manufacturer": "Bolliger & Mabillard",
+        "opened_year": 2024,
+        "restraint_type": "Vest restraint"
       },
       {
         "id": "cst_01hk340002",
@@ -8983,7 +9516,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "D. H. Morgan Manufacturing",
+        "opened_year": 1997,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk340003",
@@ -9010,7 +9546,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "zipper_pockets"
+        "loose_article_policy": "zipper_pockets",
+        "manufacturer": "Bolliger & Mabillard",
+        "opened_year": 2001,
+        "restraint_type": "Over-the-shoulder harness"
       },
       {
         "id": "cst_01hk340004",
@@ -9037,7 +9576,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "zipper_pockets"
+        "loose_article_policy": "zipper_pockets",
+        "manufacturer": "Bolliger & Mabillard",
+        "opened_year": 2005,
+        "restraint_type": "Over-the-shoulder harness"
       },
       {
         "id": "cst_01hk340005",
@@ -9064,7 +9606,11 @@
         "operations_notes": "Moderate reliability; Medium queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "zipper_pockets"
+        "loose_article_policy": "zipper_pockets",
+        "manufacturer": "Intamin",
+        "opened_year": 2008,
+        "restraint_type": "Over-the-shoulder harness",
+        "clone_model": "Intamin Impulse Coaster"
       },
       {
         "id": "cst_01hk340006",
@@ -9091,7 +9637,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Philadelphia Toboggan Coasters",
+        "opened_year": 1923,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk340007",
@@ -9118,7 +9667,10 @@
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Zamperla",
+        "opened_year": 2000,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk340008",
@@ -9145,7 +9697,10 @@
         "records_and_pedigree": "World's tallest wooden coaster drop upon debut (151 ft, 1989); Curtis Summers / Dinn Corp",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "Closed in 2003.",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Dinn Corporation",
+        "opened_year": 1989,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk340009",
@@ -9172,7 +9727,10 @@
         "records_and_pedigree": "Schwarzkopf Doppel Looping traveling legend operating at Dorney Park from 1986 to 2008",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "Closed in 2008.",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Schwarzkopf",
+        "opened_year": 1986,
+        "restraint_type": "Lap bar"
       }
     ],
     "recommended_days": 1,
@@ -9278,7 +9836,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "paid_lockers"
+        "loose_article_policy": "paid_lockers",
+        "manufacturer": "Bolliger & Mabillard",
+        "opened_year": 2006,
+        "restraint_type": "Clamshell lap bar"
       },
       {
         "id": "cst_01hk350002",
@@ -9305,7 +9866,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "paid_lockers"
+        "loose_article_policy": "paid_lockers",
+        "manufacturer": "Rocky Mountain Construction",
+        "opened_year": 2018,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk350003",
@@ -9332,7 +9896,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Schwarzkopf",
+        "opened_year": 1978,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk350004",
@@ -9359,7 +9926,11 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "zipper_pockets"
+        "loose_article_policy": "zipper_pockets",
+        "manufacturer": "Bolliger & Mabillard",
+        "opened_year": 1997,
+        "restraint_type": "Over-the-shoulder harness",
+        "clone_model": "B&M Batman: The Ride"
       },
       {
         "id": "cst_01hk350005",
@@ -9386,7 +9957,11 @@
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "zipper_pockets"
+        "loose_article_policy": "zipper_pockets",
+        "manufacturer": "Bolliger & Mabillard",
+        "opened_year": 2002,
+        "restraint_type": "Vest restraint (flying)",
+        "clone_model": "B&M Superman: Ultimate Flight"
       },
       {
         "id": "cst_01hk350006",
@@ -9413,7 +9988,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "zipper_pockets"
+        "loose_article_policy": "zipper_pockets",
+        "manufacturer": "Bolliger & Mabillard",
+        "opened_year": 1999,
+        "restraint_type": "Stand-up harness"
       },
       {
         "id": "cst_01hk350007",
@@ -9440,7 +10018,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Philadelphia Toboggan Coasters",
+        "opened_year": 1973,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk350008",
@@ -9467,7 +10048,10 @@
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "paid_lockers"
+        "loose_article_policy": "paid_lockers",
+        "manufacturer": "Gerstlauer",
+        "opened_year": 2011,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk350009",
@@ -9494,7 +10078,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Arrow Dynamics",
+        "opened_year": 1967,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk350010",
@@ -9521,7 +10108,10 @@
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Chance Rides",
+        "opened_year": 2004,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk350011",
@@ -9548,7 +10138,11 @@
         "operations_notes": "Moderate reliability; Medium queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Skyline Attractions",
+        "opened_year": 2023,
+        "restraint_type": "Lap bar",
+        "clone_model": "Skyline P'Sghetti Bowl"
       }
     ],
     "recommended_days": 1,
@@ -9677,7 +10271,10 @@
         "records_and_pedigree": "L&T Systems compact mouse (acquired 2022)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "L&T Systems",
+        "opened_year": 2022,
+        "restraint_type": "Lap bar"
       }
     ],
     "recommended_days": 0.5,
@@ -9873,7 +10470,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "paid_lockers"
+        "loose_article_policy": "paid_lockers",
+        "manufacturer": "Bolliger & Mabillard",
+        "opened_year": 2007,
+        "restraint_type": "Over-the-shoulder harness"
       },
       {
         "id": "cst_01hk370005",
@@ -9930,7 +10530,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "paid_lockers"
+        "loose_article_policy": "paid_lockers",
+        "manufacturer": "Arrow Dynamics",
+        "opened_year": 1978,
+        "restraint_type": "Over-the-shoulder harness"
       },
       {
         "id": "cst_01hk370007",
@@ -9987,7 +10590,10 @@
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "paid_lockers"
+        "loose_article_policy": "paid_lockers",
+        "manufacturer": "Great Coasters International",
+        "opened_year": 2017,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk370009",
@@ -10014,7 +10620,10 @@
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Zierer",
+        "opened_year": 2009,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk370010",
@@ -10041,7 +10650,10 @@
         "records_and_pedigree": "Arrow Dynamics suspended swinging masterpiece operating from 1984 to 2009",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "Closed in 2009.",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Arrow Dynamics",
+        "opened_year": 1984,
+        "restraint_type": "Over-the-shoulder harness"
       },
       {
         "id": "cst_01hk370011",
@@ -10068,7 +10680,10 @@
         "records_and_pedigree": "Arrow Dynamics custom mega-looper operating from 1992 to 1998 (demolished 2002)",
         "operations_notes": "Moderate reliability; High queue capacity.",
         "status_note": "Closed in 1998.",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Arrow Dynamics",
+        "opened_year": 1992,
+        "restraint_type": "Over-the-shoulder harness"
       }
     ],
     "recommended_days": 1,
@@ -10176,7 +10791,10 @@
         "records_and_pedigree": "First Gerstlauer Infinity Coaster in the United States (2016)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Gerstlauer",
+        "opened_year": 2016,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk380002",
@@ -10202,7 +10820,10 @@
         "records_and_pedigree": "Very first coaster ever designed and built by Custom Coasters International (CCI, 1993)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Custom Coasters International",
+        "opened_year": 1993,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk380003",
@@ -10228,7 +10849,10 @@
         "records_and_pedigree": "Bill Cobb 1978 classic",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "William Cobb",
+        "opened_year": 1978,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk380004",
@@ -10254,7 +10878,11 @@
         "records_and_pedigree": "S&S 4D Free Spin (opened 2021 as replacement for Dragon)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "S&S - Sansei Technologies",
+        "opened_year": 2021,
+        "restraint_type": "Vest restraint",
+        "clone_model": "S&S 4D Free Spin"
       },
       {
         "id": "cst_01hk380005",
@@ -10280,7 +10908,10 @@
         "records_and_pedigree": "Opened in 2023; Zamperla custom family coaster",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Zamperla",
+        "opened_year": 2023,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk380006",
@@ -10306,7 +10937,11 @@
         "records_and_pedigree": "Maurer Xtended SC 2000 model",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Maurer Rides",
+        "opened_year": 2019,
+        "restraint_type": "Lap bar",
+        "clone_model": "Maurer Xtended SC 2000"
       },
       {
         "id": "cst_01hk380007",
@@ -10332,7 +10967,10 @@
         "records_and_pedigree": "Unique hybrid indoor dark ride and wooden coaster",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Custom Coasters International",
+        "opened_year": 1996,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk380008",
@@ -10359,7 +10997,10 @@
         "records_and_pedigree": "O.D. Hopkins custom double looping coaster (1990-2019)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "Closed in 2019.",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "O.D. Hopkins",
+        "opened_year": 1990,
+        "restraint_type": "Over-the-shoulder harness"
       }
     ],
     "recommended_days": 1,
@@ -10566,7 +11207,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "zipper_pockets"
+        "loose_article_policy": "zipper_pockets",
+        "manufacturer": "Bolliger & Mabillard",
+        "opened_year": 1999,
+        "restraint_type": "Over-the-shoulder harness"
       },
       {
         "id": "cst_01hk390005",
@@ -10593,7 +11237,11 @@
         "operations_notes": "Moderate reliability; Medium queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "paid_lockers"
+        "loose_article_policy": "paid_lockers",
+        "manufacturer": "Vekoma",
+        "opened_year": 2025,
+        "restraint_type": "Vest restraint",
+        "clone_model": "Vekoma Super Boomerang"
       },
       {
         "id": "cst_01hk390006",
@@ -10620,7 +11268,11 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "zipper_pockets"
+        "loose_article_policy": "zipper_pockets",
+        "manufacturer": "Bolliger & Mabillard",
+        "opened_year": 1993,
+        "restraint_type": "Over-the-shoulder harness",
+        "clone_model": "B&M Batman: The Ride"
       },
       {
         "id": "cst_01hk390007",
@@ -10647,7 +11299,11 @@
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "zipper_pockets"
+        "loose_article_policy": "zipper_pockets",
+        "manufacturer": "Bolliger & Mabillard",
+        "opened_year": 2003,
+        "restraint_type": "Vest restraint (flying)",
+        "clone_model": "B&M Superman: Ultimate Flight"
       },
       {
         "id": "cst_01hk390008",
@@ -10674,7 +11330,11 @@
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "paid_lockers"
+        "loose_article_policy": "paid_lockers",
+        "manufacturer": "S&S - Sansei Technologies",
+        "opened_year": 2016,
+        "restraint_type": "Vest restraint",
+        "clone_model": "S&S 4D Free Spin"
       },
       {
         "id": "cst_01hk390009",
@@ -10731,7 +11391,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Arrow Dynamics",
+        "opened_year": 1974,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk390011",
@@ -10761,7 +11424,8 @@
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "clone_model": "Mack Indoor Wild Mouse"
       },
       {
         "id": "cst_01hk390012",
@@ -10788,7 +11452,10 @@
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Zierer",
+        "opened_year": 1999,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk390013",
@@ -10815,7 +11482,10 @@
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "bins"
+        "loose_article_policy": "bins",
+        "manufacturer": "Zamperla",
+        "opened_year": 1999,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk390014",
@@ -10872,7 +11542,10 @@
         "records_and_pedigree": "Relocated from Kentucky Kingdom (Chang); B&M Stand-up (1997-2024)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "Closed in 2024.",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Bolliger & Mabillard",
+        "opened_year": 2011,
+        "restraint_type": "Stand-up harness"
       },
       {
         "id": "cst_01hk390016",
@@ -10899,7 +11572,10 @@
         "records_and_pedigree": "1979 William Cobb twin wooden racer operating for 34 seasons",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "Closed in 2013.",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "William Cobb",
+        "opened_year": 1979,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk390017",
@@ -10926,7 +11602,10 @@
         "records_and_pedigree": "Tallest and fastest coaster in the world with 7 inversions upon 1989 debut (Arrow)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "Closed in 2010.",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Arrow Dynamics",
+        "opened_year": 1989,
+        "restraint_type": "Over-the-shoulder harness"
       },
       {
         "id": "cst_01hk390018",
@@ -10953,7 +11632,10 @@
         "records_and_pedigree": "Premier Rides dual linear induction launch prototype (1997-2007)",
         "operations_notes": "Vulnerable reliability; Low queue capacity.",
         "status_note": "Closed in 2007.",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Premier Rides",
+        "opened_year": 1997,
+        "restraint_type": "Lap bar"
       }
     ],
     "recommended_days": 2,
@@ -11053,7 +11735,11 @@
         "records_and_pedigree": "Gerstlauer Euro-Fighter 320 installed post-Hurricane Sandy rebuilding (opened 2017)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Gerstlauer",
+        "opened_year": 2017,
+        "restraint_type": "Lap bar",
+        "clone_model": "Gerstlauer Euro-Fighter 320"
       },
       {
         "id": "cst_01hk400002",
@@ -11079,7 +11765,10 @@
         "records_and_pedigree": "Wisdom Rides dark coaster (opened 2007)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Wisdom Rides",
+        "opened_year": 2007,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk400003",
@@ -11105,7 +11794,11 @@
         "records_and_pedigree": "SBF Visa spinning coaster (opened 2021)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "SBF Visa Group",
+        "opened_year": 2021,
+        "restraint_type": "Lap bar",
+        "clone_model": "SBF Visa MX608 Spinner"
       }
     ],
     "recommended_days": 0.5,
@@ -11190,7 +11883,10 @@
         "records_and_pedigree": "S&S Worldwide compact launch powerhouse (opened 2017)",
         "operations_notes": "Moderate reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "S&S - Sansei Technologies",
+        "opened_year": 2017,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk410002",
@@ -11216,7 +11912,10 @@
         "records_and_pedigree": "E&F Miler custom family coaster (opened 2017)",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "E&F Miler Industries",
+        "opened_year": 2017,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk410003",
@@ -11242,7 +11941,11 @@
         "records_and_pedigree": "SBF Visa spinning coaster (opened 2016)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "SBF Visa Group",
+        "opened_year": 2016,
+        "restraint_type": "Lap bar",
+        "clone_model": "SBF Visa MX608 Spinner"
       },
       {
         "id": "cst_01hk410004",
@@ -11268,7 +11971,10 @@
         "records_and_pedigree": "E&F Miler kiddie coaster in Kids Midway",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "E&F Miler Industries",
+        "opened_year": 2017,
+        "restraint_type": "Lap bar"
       }
     ],
     "recommended_days": 0.5,
@@ -11425,7 +12131,10 @@
         "records_and_pedigree": "B&M Sit-Down Looper (opened 2001)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Bolliger & Mabillard",
+        "opened_year": 2001,
+        "restraint_type": "Over-the-shoulder harness"
       },
       {
         "id": "cst_01hk420004",
@@ -11451,7 +12160,10 @@
         "records_and_pedigree": "S&S pneumatic launch technology",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "S&S Power",
+        "opened_year": 2005,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk420005",
@@ -11506,7 +12218,10 @@
         "records_and_pedigree": "Arrow Dynamics terrain masterpiece (1993)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Arrow Dynamics",
+        "opened_year": 1993,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk420007",
@@ -11532,7 +12247,10 @@
         "records_and_pedigree": "Zamperla kiddie coaster",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Zamperla",
+        "opened_year": 2006,
+        "restraint_type": "Lap bar"
       }
     ],
     "recommended_days": 2,
@@ -11640,7 +12358,8 @@
         "operations_notes": "Moderate reliability; Medium queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "paid_lockers"
+        "loose_article_policy": "paid_lockers",
+        "clone_model": "Gerstlauer Euro-Fighter (Takabisha Clone)"
       },
       {
         "id": "cst_01hk430002",
@@ -11730,7 +12449,8 @@
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
         "other_notes": "",
-        "loose_article_policy": "zipper_pockets"
+        "loose_article_policy": "zipper_pockets",
+        "clone_model": "Intamin Half Pipe"
       },
       {
         "id": "cst_01hk430005",
@@ -11910,7 +12630,10 @@
         "records_and_pedigree": "B&M Invert in Americana section (opened 2006)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Bolliger & Mabillard",
+        "opened_year": 2006,
+        "restraint_type": "Over-the-shoulder harness"
       },
       {
         "id": "cst_01hk440004",
@@ -11965,7 +12688,10 @@
         "records_and_pedigree": "Curtis Summers / Dinn Corp 1989 classic; GCI reprofiled 70° high-speed turnaround",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Dinn Corporation",
+        "opened_year": 1989,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk440006",
@@ -11991,7 +12717,11 @@
         "records_and_pedigree": "Gerstlauer Model 380 spinning coaster (opened 2004)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Gerstlauer",
+        "opened_year": 2004,
+        "restraint_type": "Lap bar",
+        "clone_model": "Gerstlauer Spinning 380"
       },
       {
         "id": "cst_01hk440007",
@@ -12017,7 +12747,11 @@
         "records_and_pedigree": "Vekoma Boomerang model (opened 2000)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Vekoma",
+        "opened_year": 2000,
+        "restraint_type": "Over-the-shoulder harness",
+        "clone_model": "Vekoma Boomerang"
       },
       {
         "id": "cst_01hk440008",
@@ -12044,7 +12778,10 @@
         "records_and_pedigree": "First roller coaster in the world with a batwing inversion element (Arrow Dynamics, 1980)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "Closed in 2003.",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Arrow Dynamics",
+        "opened_year": 1980,
+        "restraint_type": "Over-the-shoulder harness"
       }
     ],
     "recommended_days": 1,
@@ -12140,7 +12877,10 @@
         "records_and_pedigree": "CCI beachfront pier classic (opened 1996)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Custom Coasters International",
+        "opened_year": 1996,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk450002",
@@ -12166,7 +12906,11 @@
         "records_and_pedigree": "Completely re-tracked with computer-milled track and vest restraints in 2017",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Vekoma",
+        "opened_year": 1995,
+        "restraint_type": "Vest restraint",
+        "clone_model": "Vekoma SLC 689m (retracked)"
       },
       {
         "id": "cst_01hk450003",
@@ -12192,7 +12936,11 @@
         "records_and_pedigree": "First Vekoma Boomerang roller coaster installed in North America (1984)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Vekoma",
+        "opened_year": 1984,
+        "restraint_type": "Over-the-shoulder harness",
+        "clone_model": "Vekoma Boomerang"
       },
       {
         "id": "cst_01hk450004",
@@ -12218,7 +12966,10 @@
         "records_and_pedigree": "Zierer Force Two (opened 2019)",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Zierer",
+        "opened_year": 2019,
+        "restraint_type": "Lap bar"
       },
       {
         "id": "cst_01hk450005",
@@ -12244,7 +12995,11 @@
         "records_and_pedigree": "Pinfari Zyklon model on Mariner's Landing",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Pinfari",
+        "opened_year": 1999,
+        "restraint_type": "Lap bar",
+        "clone_model": "Pinfari Zyklon ZL42"
       },
       {
         "id": "cst_01hk450006",
@@ -12270,7 +13025,11 @@
         "records_and_pedigree": "Zamperla wild mouse",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Zamperla",
+        "opened_year": 2005,
+        "restraint_type": "Lap bar",
+        "clone_model": "Zamperla Twister 420STD"
       },
       {
         "id": "cst_01hk450007",
@@ -12296,7 +13055,11 @@
         "records_and_pedigree": "SBF Visa spinner",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "SBF Visa Group",
+        "opened_year": 2019,
+        "restraint_type": "Lap bar",
+        "clone_model": "SBF Visa MX608 Spinner"
       }
     ],
     "recommended_days": 1,
@@ -12407,7 +13170,11 @@
         "records_and_pedigree": "Vekoma 689m standard SLC (opened 1999 as Hangman)",
         "operations_notes": "High reliability; High queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Vekoma",
+        "opened_year": 1999,
+        "restraint_type": "Over-the-shoulder harness",
+        "clone_model": "Vekoma SLC 689m"
       },
       {
         "id": "cst_01hk460002",
@@ -12433,7 +13200,11 @@
         "records_and_pedigree": "Vekoma junior inverted coaster (opened 2003)",
         "operations_notes": "High reliability; Medium queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Vekoma",
+        "opened_year": 2003,
+        "restraint_type": "Over-the-shoulder harness",
+        "clone_model": "Vekoma Suspended Family 342m"
       },
       {
         "id": "cst_01hk460003",
@@ -12459,7 +13230,11 @@
         "records_and_pedigree": "Vekoma Boomerang model (opened 1998)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Vekoma",
+        "opened_year": 1998,
+        "restraint_type": "Over-the-shoulder harness",
+        "clone_model": "Vekoma Boomerang"
       },
       {
         "id": "cst_01hk460004",
@@ -12485,7 +13260,11 @@
         "records_and_pedigree": "Zamperla wild mouse coaster",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Zamperla",
+        "opened_year": 2018,
+        "restraint_type": "Lap bar",
+        "clone_model": "Zamperla Wild Mouse"
       },
       {
         "id": "cst_01hk460005",
@@ -12511,7 +13290,11 @@
         "records_and_pedigree": "Chance Rides Big Dipper model (opened 1998 as Ant Farm Express)",
         "operations_notes": "High reliability; Low queue capacity.",
         "status_note": "",
-        "other_notes": ""
+        "other_notes": "",
+        "manufacturer": "Chance Rides",
+        "opened_year": 1998,
+        "restraint_type": "Lap bar",
+        "clone_model": "Chance Big Dipper"
       }
     ],
     "recommended_days": 1,

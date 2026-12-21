@@ -225,8 +225,8 @@ function checkLayerGlobals(relPath, layer, codeOnly, errors) {
       if (/\.(innerHTML|outerHTML|insertAdjacentHTML)\b|\bdangerouslySetInnerHTML\b/.test(line)) {
         errors.push(`${relPath}:${ln}: raw HTML injection sink banned in ui/ (use safe DOM nodes/React)`);
       }
-      if (relPath.startsWith('src/ui/map/') && /\.bind(?:Popup|Tooltip)\s*\(\s*['"`]/.test(line)) {
-        errors.push(`${relPath}:${ln}: Leaflet bindPopup/bindTooltip must use a DOM element builder, not a raw string`);
+      if (relPath.startsWith('src/ui/map/') && /\.(?:bind(?:Popup|Tooltip)|set(?:Popup|Tooltip)Content)\s*\(\s*['"`]/.test(line)) {
+        errors.push(`${relPath}:${ln}: Leaflet bindPopup/bindTooltip/setPopupContent/setTooltipContent must use a DOM element builder, not a raw string`);
       }
       if (/z-\[/.test(line)) errors.push(`${relPath}:${ln}: arbitrary z-[...] banned (use z-10/z-20/z-30)`);
       if (/!important/.test(line)) errors.push(`${relPath}:${ln}: !important banned`);

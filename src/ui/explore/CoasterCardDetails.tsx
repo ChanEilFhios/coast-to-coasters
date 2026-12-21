@@ -1,6 +1,5 @@
 import type { CoasterHouseholdSummary, ParsedCoasterProfile } from '../../domain/parkStrategy';
 import type { Coaster, CoasterLooseArticlePolicy } from '../../domain/types';
-import MarkdownBlock from '../shared/MarkdownBlock';
 
 const LOOSE_ARTICLE_LABELS: Record<CoasterLooseArticlePolicy, string> = {
   bins: 'Station Bins',
@@ -55,6 +54,9 @@ export default function CoasterCardDetails({
       value: LOOSE_ARTICLE_LABELS[coaster.loose_article_policy],
     });
   }
+  if (coaster.clone_model) {
+    secondarySpecs.push({ label: 'Clone Model', value: coaster.clone_model });
+  }
 
   const hasStructuredDetails = Boolean(
     profile.rideProfile ||
@@ -66,7 +68,7 @@ export default function CoasterCardDetails({
 
   return (
     <div className="px-2.5 pb-2.5 pt-2 border-t border-slate-800/80 space-y-2">
-      {hasStructuredDetails ? (
+      {hasStructuredDetails && (
         <dl className="space-y-1.5 text-xs">
           {profile.rideProfile && (
             <div>
@@ -109,8 +111,6 @@ export default function CoasterCardDetails({
             </div>
           )}
         </dl>
-      ) : (
-        <MarkdownBlock content={coaster.intelligence_markdown ?? ''} size="sm" />
       )}
 
       {secondarySpecs.length > 0 && (

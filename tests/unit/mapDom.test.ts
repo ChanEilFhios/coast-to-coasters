@@ -3,6 +3,7 @@ import {
   buildParkTooltipElement,
   buildPinDotElement,
   buildPinLabel,
+  buildPinTooltipKey,
   buildRingLabelElement,
   buildTooltipElement,
   setMarkerAccessibleLabel,
@@ -176,5 +177,11 @@ describe('ui/map/mapDom', () => {
     expect(minText).toEqual(['Kings Island', '1/2 Day', '2 coasters', 'Outside active filters']);
     expect(minimalEl.children[1]?.children[0]?.className).toContain('c2c-tooltip-days-half');
     expect(minimalEl.children[1]?.children[1]?.className).toBe('c2c-tooltip-counts');
+
+    const keyBase = buildPinTooltipKey(makePin());
+    const keyColorChanged = buildPinTooltipKey(makePin({ fill: '#f59e0b', stroke: '#fde68a' }));
+    const keyCountChanged = buildPinTooltipKey(makePin({ worldClassCount: 4 }));
+    expect(keyColorChanged).toBe(keyBase);
+    expect(keyCountChanged).not.toBe(keyBase);
   });
 });
