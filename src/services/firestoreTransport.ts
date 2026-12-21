@@ -44,16 +44,16 @@ export function createFirestoreTransport(): DataTransport {
     return localFallbackInstance;
   };
   const firebaseConfig = {
-    apiKey: import.meta.env.VITE_FIREBASE_API_KEY ?? '',
-    authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN ?? '',
-    projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID ?? '',
-    storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET ?? '',
-    messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID ?? '',
-    appId: import.meta.env.VITE_FIREBASE_APP_ID ?? '',
+    apiKey: (import.meta.env.VITE_FIREBASE_API_KEY ?? '').trim(),
+    authDomain: (import.meta.env.VITE_FIREBASE_AUTH_DOMAIN ?? '').trim(),
+    projectId: (import.meta.env.VITE_FIREBASE_PROJECT_ID ?? '').trim(),
+    storageBucket: (import.meta.env.VITE_FIREBASE_STORAGE_BUCKET ?? '').trim(),
+    messagingSenderId: (import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID ?? '').trim(),
+    appId: (import.meta.env.VITE_FIREBASE_APP_ID ?? '').trim(),
   };
 
   const isConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
-  const householdId = import.meta.env.VITE_HOUSEHOLD_ID ?? DEFAULT_HOUSEHOLD.id;
+  const householdId = (import.meta.env.VITE_HOUSEHOLD_ID ?? '').trim() || DEFAULT_HOUSEHOLD.id;
 
   let auth: Auth | null = null;
   let db: Firestore | null = null;
@@ -182,9 +182,7 @@ export function createFirestoreTransport(): DataTransport {
       if (!isConfigured) return getLocalFallback().updateHouseholdSettings(partial);
       const { db: activeDb } = await requireReadySession();
 
-      // Members live in /households/{householdId}/members/{memberUid}, never on the settings doc.
-      const { members: _ignoredMembers, ...settingsOnly } = partial;
-      const cleaned = stripUndefinedRecord(settingsOnly);
+      const cleaned = stripUndefinedRecord(partial);
       if (Object.keys(cleaned).length > 0) {
         await setDoc(doc(activeDb, 'households', householdId), cleaned, { merge: true });
       }
@@ -204,7 +202,7 @@ export function createFirestoreTransport(): DataTransport {
       const { db: activeDb } = await requireReadySession();
       const normalized: Trip = {
         ...trip,
-        household_id: trip.household_id || householdId,
+        household_id: householdId,
       };
       await setDoc(doc(activeDb, 'trips', normalized.id), stripUndefinedRecord(normalized));
       return normalized;
@@ -218,12 +216,26 @@ export function createFirestoreTransport(): DataTransport {
 
     async signInWithGoogle() {
       if (!isConfigured || !auth) return getLocalFallback().signInWithGoogle();
-      const result = await signInWithPopup(auth, new GoogleAuthProvider());
-      return {
-        uid: result.user.uid,
-        displayName: result.user.displayName ?? 'Rider',
-        email: result.user.email ?? '',
-      };
+      try {
+        const result = await signInWithPopup(auth, new GoogleAuthProvider());
+        return {
+          uid: result.user.uid,
+          displayName: result.user.displayName ?? 'Rider',
+          email: result.user.email ?? '',
+        };
+      } catch (err: unknown) {
+        const code =
+          err && typeof err === 'object' && 'code' in err && typeof err.code === 'string'
+            ? err.code
+            : '';
+        if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+          return null;
+        }
+        if (code === 'auth/popup-blocked') {
+          throw new Error('Sign-in popup was blocked by your browser. Allow popups for this site and try again.');
+        }
+        throw err;
+      }
     },
 
     async signOut() {

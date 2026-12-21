@@ -207,7 +207,7 @@ export default function ExploreWorkspace({ urlState, onNavigate }: ExploreWorksp
             mobileExploreMode === 'list' ? 'hidden md:block' : 'block'
           }`}
         >
-          <ErrorBoundary FallbackComponent={PaneErrorFallback}>
+          <ErrorBoundary FallbackComponent={PaneErrorFallback} resetKeys={[urlState.park]}>
             <ParkMap
               pins={mapPins}
               totalParkCount={allItems.length}
@@ -230,7 +230,7 @@ export default function ExploreWorkspace({ urlState, onNavigate }: ExploreWorksp
             mobileExploreMode === 'map' && !selectedItem ? 'hidden md:block' : 'block'
           }`}
         >
-          <ErrorBoundary FallbackComponent={PaneErrorFallback}>
+          <ErrorBoundary FallbackComponent={PaneErrorFallback} resetKeys={[urlState.park]}>
             {selectedItem ? (
               <ParkStrategySheet
                 item={selectedItem}
@@ -251,7 +251,6 @@ export default function ExploreWorkspace({ urlState, onNavigate }: ExploreWorksp
               <ExploreParkList
                 items={filteredItems}
                 colorBy={colorBy}
-                selectedParkSlug={urlState.park}
                 onSelectPark={(slug) => handleSelectPark(slug)}
                 onResetFilters={handleResetFilters}
               />

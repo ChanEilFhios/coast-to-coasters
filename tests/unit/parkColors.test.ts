@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   buildChainLegend,
   buildMapLegend,
-  countOperatingCoasters,
   deriveChainMonogram,
   getParkChainColor,
   getParkChainMonogram,
   resolveParkPinColor,
 } from '../../src/domain/parkColors';
+import { countOperatingCoasters } from '../../src/domain/pacingMath';
 import { buildExploreParkItems } from '../../src/domain/exploreFilters';
 import { DEFAULT_HOUSEHOLD } from '../../src/domain/schemas';
 import { loadSeedCatalog } from '../../src/domain/seedCatalog';

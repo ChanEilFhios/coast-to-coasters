@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Award, LogIn, MapPin, Settings, ShieldAlert } from 'lucide-react';
+import { Award, Loader2, LogIn, MapPin, Settings, ShieldAlert } from 'lucide-react';
 import { computeCreditStats } from '../../domain/pacingMath';
 import type { UrlState } from '../../domain/types';
 import { useActionStatus } from '../../state/actions/actionStatusStore';
@@ -29,9 +29,10 @@ export default function TopHeader({ urlState, onNavigate }: TopHeaderProps) {
 
   const activePark = activeParkGeofenceId ? parksById[activeParkGeofenceId] : undefined;
   const homeLabel = `${household.home_base.city}, ${household.home_base.state}`;
-  const currentMember =
-    household.members.find((m) => m.uid === authUser?.uid) ?? household.members[0];
-  const displayName = currentMember?.displayName ?? authUser?.displayName ?? 'Guest';
+  const currentMember = authUser
+    ? household.members.find((m) => m.uid === authUser.uid)
+    : undefined;
+  const displayName = currentMember?.displayName ?? authUser?.displayName ?? 'Rider';
 
   const creditStats = useMemo(
     () => computeCreditStats(parks, household),
@@ -54,15 +55,14 @@ export default function TopHeader({ urlState, onNavigate }: TopHeaderProps) {
             : 'bg-slate-800/80 hover:bg-slate-800 text-slate-200 border border-slate-700/80'
         }`}
       >
-        <MapPin
-          className={`w-4 h-4 shrink-0 ${
-            activePark
-              ? 'text-white'
-              : isLocating
-                ? 'animate-spin text-amber-400'
-                : 'text-amber-400'
-          }`}
-        />
+        {isLocating ? (
+          <Loader2 className="w-4 h-4 shrink-0 animate-spin text-amber-400" aria-hidden="true" />
+        ) : (
+          <MapPin
+            className={`w-4 h-4 shrink-0 ${activePark ? 'text-white' : 'text-amber-400'}`}
+            aria-hidden="true"
+          />
+        )}
         <span className="truncate">
           {isLocating ? 'Locating...' : activePark ? activePark.name : (currentLocationLabel ?? homeLabel)}
         </span>

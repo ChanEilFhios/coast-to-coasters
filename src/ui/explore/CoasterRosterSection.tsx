@@ -50,17 +50,26 @@ export default function CoasterRosterSection({
     [operating]
   );
 
-  const visibleOperating = useMemo(() => {
-    const selfCredits = authUser ? household.credits[authUser.uid] : undefined;
-    return operating.filter((coaster) => {
+  const { visibleOperating, visibleTemporarilyClosed } = useMemo(() => {
+    const matches = (coaster: (typeof park.coasters)[number]): boolean => {
       if (tierFilter !== 'all' && coaster.tier !== tierFilter) return false;
       if (unriddenOnly && authUser) {
-        const rides = selfCredits?.[coaster.id]?.rides.length ?? 0;
+        const rides = household.credits[authUser.uid]?.[coaster.id]?.rides.length ?? 0;
         if (rides > 0) return false;
       }
       return true;
-    });
-  }, [operating, tierFilter, unriddenOnly, authUser, household.credits]);
+    };
+    return {
+      visibleOperating: operating.filter(matches),
+      visibleTemporarilyClosed: temporarilyClosed.filter(matches),
+    };
+  }, [operating, temporarilyClosed, tierFilter, unriddenOnly, authUser, household.credits]);
+
+  const hasDefunctMatch = useMemo(
+    () => defunct.some((c) => matchedIdSet.has(c.id)),
+    [defunct, matchedIdSet]
+  );
+  const isDefunctOpen = showDefunct || hasDefunctMatch;
 
   const activeExpandedId = expandedState.interacted
     ? expandedState.coasterId
@@ -152,7 +161,7 @@ export default function CoasterRosterSection({
       ) : (
         <div className="rounded-xl bg-slate-950/60 border border-slate-800 p-3 flex items-center justify-between gap-2 text-xs text-slate-400">
           <span>
-            {unriddenOnly
+            {unriddenOnly && authUser
               ? 'No matching unridden coasters.'
               : 'No operating coasters match this filter.'}
           </span>
@@ -169,14 +178,14 @@ export default function CoasterRosterSection({
         </div>
       )}
 
-      {temporarilyClosed.length > 0 && (
+      {visibleTemporarilyClosed.length > 0 && (
         <div className="pt-1.5 space-y-1.5">
           <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-300">
             <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>Closed / SBNO / Retrack ({temporarilyClosed.length})</span>
+            <span>Closed / SBNO / Retrack ({visibleTemporarilyClosed.length})</span>
           </div>
           <div className="space-y-1.5">
-            {temporarilyClosed.map((coaster) => (
+            {visibleTemporarilyClosed.map((coaster) => (
               <CoasterCard
                 key={coaster.id}
                 coaster={coaster}
@@ -194,11 +203,11 @@ export default function CoasterRosterSection({
         <div className="pt-1.5 space-y-1.5">
           <button
             type="button"
-            aria-expanded={showDefunct}
+            aria-expanded={isDefunctOpen}
             onClick={() => setShowDefunct((prev) => !prev)}
             className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-400 hover:text-slate-200 cursor-pointer"
           >
-            {showDefunct ? (
+            {isDefunctOpen ? (
               <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             ) : (
               <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -206,7 +215,7 @@ export default function CoasterRosterSection({
             <span>Defunct & Retired ({defunct.length})</span>
           </button>
 
-          {showDefunct && (
+          {isDefunctOpen && (
             <div className="space-y-1.5 opacity-85">
               {defunct.map((coaster) => (
                 <CoasterCard

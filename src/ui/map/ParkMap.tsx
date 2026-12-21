@@ -21,24 +21,16 @@ export default function ParkMap({
 }: dom.ParkMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
-  const ringLayerRef = useRef<L.LayerGroup | null>(null);
-  const sisterLayerRef = useRef<L.LayerGroup | null>(null);
-  const homeLayerRef = useRef<L.LayerGroup | null>(null);
-  const parkLayerRef = useRef<L.LayerGroup | null>(null);
+  const ringLayerRef = useRef<L.LayerGroup | null>(null); const sisterLayerRef = useRef<L.LayerGroup | null>(null);
+  const homeLayerRef = useRef<L.LayerGroup | null>(null); const parkLayerRef = useRef<L.LayerGroup | null>(null);
   const homeBadgeElRef = useRef<HTMLSpanElement | null>(null);
   const markerBySlugRef = useRef<Map<string, ParkMarkerEntry>>(new Map());
-  const prevPinSlugsKeyRef = useRef('');
-  const prevSelectedSlugRef = useRef<string | undefined>(undefined);
+  const prevPinSlugsKeyRef = useRef(''); const prevSelectedSlugRef = useRef<string | undefined>(undefined);
   const selectedSlugRef = useRef<string | undefined>(selectedParkSlug);
-  const hasUserMovedRef = useRef(false);
-  const isProgrammaticMoveRef = useRef(false);
-  const tileStatsRef = useRef({ loaded: 0, errored: 0 });
-  const onSelectParkRef = useRef(onSelectPark);
+  const hasUserMovedRef = useRef(false); const isProgrammaticMoveRef = useRef(false);
+  const tileStatsRef = useRef({ loaded: 0, errored: 0 }); const onSelectParkRef = useRef(onSelectPark);
 
-  useEffect(() => {
-    onSelectParkRef.current = onSelectPark;
-    selectedSlugRef.current = selectedParkSlug;
-  }, [onSelectPark, selectedParkSlug]);
+  useEffect(() => { onSelectParkRef.current = onSelectPark; selectedSlugRef.current = selectedParkSlug; }, [onSelectPark, selectedParkSlug]);
 
   const initialCenterRef = useRef<[number, number]>([homeBase.coordinates.latitude, homeBase.coordinates.longitude]);
   const lastHomeCoordsRef = useRef<[number, number]>([homeBase.coordinates.latitude, homeBase.coordinates.longitude]);
@@ -101,19 +93,25 @@ export default function ParkMap({
     });
 
     const onWindowKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && selectedSlugRef.current) {
-        selectedSlugRef.current = undefined;
-        onSelectParkRef.current(undefined);
-      }
+      if (e.key !== 'Escape' || !selectedSlugRef.current || container.offsetWidth === 0 || container.offsetHeight === 0) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+      selectedSlugRef.current = undefined;
+      onSelectParkRef.current(undefined);
     };
     window.addEventListener('keydown', onWindowKeyDown);
 
     const rafId = requestAnimationFrame(() => withFlag(isProgrammaticMoveRef, () => map.invalidateSize({ animate: false })));
+    let wasHidden = container.offsetWidth === 0 || container.offsetHeight === 0;
     const observer = new ResizeObserver(() => {
+      if (container.offsetWidth === 0 || container.offsetHeight === 0) { wasHidden = true; return; }
       withFlag(isProgrammaticMoveRef, () => map.invalidateSize({ animate: false }));
-      const activeEntry = selectedSlugRef.current ? markersBySlug.get(selectedSlugRef.current) : undefined;
-      if (activeEntry && !map.getBounds().contains(activeEntry.marker.getLatLng())) {
-        withFlag(isProgrammaticMoveRef, () => map.panTo(activeEntry.marker.getLatLng(), { animate: false }));
+      if (wasHidden) {
+        wasHidden = false;
+        const activeEntry = selectedSlugRef.current ? markersBySlug.get(selectedSlugRef.current) : undefined;
+        if (activeEntry && !map.getBounds().contains(activeEntry.marker.getLatLng())) {
+          withFlag(isProgrammaticMoveRef, () => map.panTo(activeEntry.marker.getLatLng(), { animate: false }));
+        }
       }
     });
     observer.observe(container);
@@ -141,7 +139,7 @@ export default function ParkMap({
 
     homeLayer.clearLayers();
     const homeLabel = `Home Base: ${homeBase.city}, ${homeBase.state}`;
-    const icon = L.divIcon({ className: 'c2c-pin-icon c2c-home-pin', html: homeBadgeEl, ...ICON_GEOMETRY });
+    const icon = L.divIcon({ className: 'c2c-pin-icon', html: homeBadgeEl, ...ICON_GEOMETRY });
     const homeMarker = L.marker([homeBase.coordinates.latitude, homeBase.coordinates.longitude], {
       icon, zIndexOffset: dom.MAP_DEFAULTS.homeZIndexOffset, alt: homeLabel,
     })
@@ -202,7 +200,7 @@ export default function ParkMap({
         fill: pin.fill, stroke: pin.stroke, textColor: pin.textColor,
         monogram: pin.monogram, outsideFilter: pin.outsideFilter,
       });
-      const icon = L.divIcon({ className: 'c2c-pin-icon c2c-park-pin', html: dot, ...ICON_GEOMETRY });
+      const icon = L.divIcon({ className: 'c2c-pin-icon', html: dot, ...ICON_GEOMETRY });
       const marker = L.marker([pin.park.coordinates.latitude, pin.park.coordinates.longitude], { icon, alt: pinLabel })
         .bindTooltip(dom.buildParkTooltipElement(pin), { direction: 'top', className: 'c2c-park-tooltip-wrap' })
         .on('click', (event) => handleMarkerClickRef.current(pin.park.slug, marker.getLatLng(), event))
@@ -224,7 +222,8 @@ export default function ParkMap({
     }
 
     const activeEntry = selectedParkSlug ? markerBySlugRef.current.get(selectedParkSlug) : undefined;
-    if (!activeEntry) return;
+    const container = containerRef.current;
+    if (!activeEntry || !container || container.offsetWidth === 0 || container.offsetHeight === 0) return;
 
     activeEntry.dot.classList.add('c2c-pin-dot-selected');
     activeEntry.marker.setZIndexOffset(dom.MAP_DEFAULTS.selectedZIndexOffset);

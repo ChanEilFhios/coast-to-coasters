@@ -81,16 +81,16 @@ export default function CoasterCard({
               {coaster.name}
             </span>
             {selfCredit && selfCredit.rideCount > 0 && (
-              <CheckCircle2
-                className="w-3.5 h-3.5 text-emerald-400 shrink-0"
-                aria-label="Ridden"
-              />
+              <>
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
+                <span className="sr-only">Ridden</span>
+              </>
             )}
             {selfCredit?.neverAgain && (
-              <Ban
-                className="w-3.5 h-3.5 text-rose-400 shrink-0"
-                aria-label="Never Again"
-              />
+              <>
+                <Ban className="w-3.5 h-3.5 text-rose-400 shrink-0" aria-hidden="true" />
+                <span className="sr-only">Never Again</span>
+              </>
             )}
           </div>
 
@@ -138,7 +138,6 @@ export default function CoasterCard({
 
       {isExpanded && (
         <CoasterCardDetails
-          key={`details-${coaster.id}`}
           coaster={coaster}
           profile={profile}
           creditSummary={creditSummary}

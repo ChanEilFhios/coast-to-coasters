@@ -84,5 +84,30 @@ describe('domain/schemas', () => {
       timeOfDay: 'unspecified',
     });
     expect(unspecifiedCredit.success).toBe(true);
+
+    const impossibleDate = CreditLogInputSchema.safeParse({
+      coasterId: 'cst_01',
+      memberUids: ['uid_1'],
+      date: '2026-02-31',
+      timeOfDay: 'day',
+    });
+    expect(impossibleDate.success).toBe(false);
+
+    const unsafeUrlPark = ParkSchema.safeParse({
+      id: 'prk_xss',
+      slug: 'xss',
+      name: 'XSS Park',
+      city: 'Nowhere',
+      state: 'OH',
+      country: 'USA',
+      timezone: 'America/New_York',
+      coordinates: { latitude: 39, longitude: -84 },
+      chain: 'Independent',
+      has_water_park: false,
+      website_url: 'javascript:alert(1)',
+      freshness: { last_verified_at: '2026-01-01', verification_source: 't', status_notes: 't' },
+      coasters: [],
+    });
+    expect(unsafeUrlPark.success).toBe(false);
   });
 });

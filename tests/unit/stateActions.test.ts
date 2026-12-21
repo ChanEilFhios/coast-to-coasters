@@ -14,6 +14,8 @@ import {
   clearActionErrorCommand,
   logCreditCommand,
   removeCreditRideCommand,
+  toggleRideDateCommand,
+  updateCreditMetaCommand,
   updateHouseholdSettingsCommand,
   updateMemberDisplayNameCommand,
 } from '../../src/state/actions/domainActions';
@@ -366,5 +368,54 @@ describe('state/actions & store isolation', () => {
     await flushMicrotasks();
     expect(getActionStatusSnapshot().lastError).toBeNull();
     expect(getHouseholdSnapshot().household.members[0]?.displayName).toBe('Bren');
+  });
+
+  it('allows concurrent note and neverAgain updates, executes toggleRideDate sequentially, and uses monotonic lookup seq', async () => {
+    const uid = DEFAULT_HOUSEHOLD.members[0]?.uid ?? 'usr_01hk000001';
+    const order: string[] = [];
+    const base = createLocalStorageTransport(createMemoryStorage());
+    const spyTransport: DataTransport = {
+      ...base,
+      async updateCreditMeta(input) {
+        order.push(typeof input.notes === 'string' ? 'notes' : 'never');
+        return base.updateCreditMeta(input);
+      },
+      async logCredit(input) {
+        order.push(`add:${input.timeOfDay}`);
+        return base.logCredit(input);
+      },
+      async removeCreditRide(input) {
+        order.push(`rm:${input.timeOfDay}`);
+        return base.removeCreditRide(input);
+      },
+    };
+    stopSync();
+    setDataTransport(spyTransport);
+    stopSync = startDataSync();
+
+    updateCreditMetaCommand({ coasterId: 'cst_01hk010002', memberUid: uid, notes: 'Great!' });
+    updateCreditMetaCommand({ coasterId: 'cst_01hk010002', memberUid: uid, neverAgain: true });
+    await flushMicrotasks();
+    expect(order).toContain('notes');
+    expect(order).toContain('never');
+
+    order.length = 0;
+    toggleRideDateCommand({
+      coasterId: 'cst_01hk010002',
+      memberUid: uid,
+      date: '2026-08-10',
+      add: ['unspecified'],
+      remove: ['day'],
+    });
+    await flushMicrotasks();
+    expect(order).toEqual(['add:unspecified', 'rm:day']);
+
+    const sampleHome = { city: 'Loveland', state: 'OH', coordinates: { latitude: 39.2689, longitude: -84.2638 } };
+    useUiStore.getState().setHomeBaseLookupResult(sampleHome);
+    const firstSeq = useUiStore.getState().homeBaseLookupResult?.seq ?? 0;
+    useUiStore.getState().clearHomeBaseLookupResult();
+    useUiStore.getState().setHomeBaseLookupResult(sampleHome);
+    const secondSeq = useUiStore.getState().homeBaseLookupResult?.seq ?? 0;
+    expect(secondSeq).toBeGreaterThan(firstSeq);
   });
 });

@@ -278,5 +278,3 @@ export function buildMapLegend(items: ExploreParkItem[], colorBy: MapColorMode):
     .map((spec) => ({ ...spec, count: counts.get(spec.label) ?? 0 }))
     .filter((entry) => entry.count > 0);
 }
-
-export { countOperatingCoasters } from './pacingMath';

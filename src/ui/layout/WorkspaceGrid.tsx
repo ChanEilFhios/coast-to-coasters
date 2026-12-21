@@ -49,8 +49,8 @@ export default function WorkspaceGrid({ urlState, onNavigate }: WorkspaceGridPro
   const setAiPanelOpen = useUiStore((s) => s.setAiPanelOpen);
 
   const stats = useMemo(
-    () => computeCreditStats(parks, household),
-    [parks, household]
+    () => (urlState.route === 'log' ? computeCreditStats(parks, household) : null),
+    [urlState.route, parks, household]
   );
 
   const effectiveAiOpen = aiPanelOpen || urlState.route === 'ai';
@@ -71,16 +71,16 @@ export default function WorkspaceGrid({ urlState, onNavigate }: WorkspaceGridPro
         className={`grid ${outerSingleCols} grid-rows-1 transition-[grid-template-columns] duration-200 ease-out flex-1 min-w-0 min-h-0 overflow-hidden`}
       >
         <div className="p-3 md:p-4 min-w-0 min-h-0 overflow-hidden">
-          <ErrorBoundary FallbackComponent={PaneErrorFallback}>
+          <ErrorBoundary FallbackComponent={PaneErrorFallback} resetKeys={[urlState.route]}>
             {urlState.route === 'settings' ? (
               <SettingsView />
             ) : (
               <PanePlaceholder
                 title="Shared Ride Log & Memory"
                 subtitle={
-                  household.members.length >= 2
+                  household.members.length >= 2 && stats
                     ? `Wife-friendly history, credit gaps, and personal return-trip notes (${stats.bothCount} shared / ${stats.totalOperatingCoasters} operating coasters).`
-                    : `Ride history and personal return-trip notes (${stats.totalOperatingCoasters} operating coasters tracked).`
+                    : `Ride history and personal return-trip notes (${stats?.totalOperatingCoasters ?? 0} operating coasters tracked).`
                 }
               >
                 <div className="flex items-center gap-2 text-xs text-slate-400">
@@ -103,7 +103,7 @@ export default function WorkspaceGrid({ urlState, onNavigate }: WorkspaceGridPro
   const isAiRoute = urlState.route === 'ai';
   const outerDualCols = effectiveAiOpen
     ? 'grid-cols-1 md:grid-cols-[minmax(0,55fr)_minmax(0,45fr)] lg:grid-cols-[minmax(0,1fr)_22rem]'
-    : 'grid-cols-1 md:grid-cols-[minmax(0,1fr)_0fr] lg:grid-cols-[minmax(0,1fr)_0rem]';
+    : 'grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,0fr)] lg:grid-cols-[minmax(0,1fr)_0rem]';
 
   return (
     <>

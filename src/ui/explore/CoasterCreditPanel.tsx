@@ -23,6 +23,7 @@ export default function CoasterCreditPanel({
   creditSummary,
 }: CoasterCreditPanelProps) {
   const authUser = useHouseholdStore((s) => s.authUser);
+  const isAuthReady = useHouseholdStore((s) => s.isAuthReady);
   const isCloudReady = useHouseholdStore((s) => s.isCloudReady);
   const isSigningIn = useActionStatus((s) => Boolean(s.pendingKeys['auth:signin']));
 
@@ -50,7 +51,7 @@ export default function CoasterCreditPanel({
   );
 
   const isMetaPending = useActionStatus((s) =>
-    activeMember ? Boolean(s.pendingKeys[`meta:${coasterId}:${activeMember.uid}`]) : false
+    activeMember ? Boolean(s.pendingKeys[`meta:never:${coasterId}:${activeMember.uid}`]) : false
   );
 
   if (!authUser) {
@@ -62,7 +63,7 @@ export default function CoasterCreditPanel({
         <button
           type="button"
           onClick={signInWithGoogleCommand}
-          disabled={isSigningIn}
+          disabled={!isAuthReady || isSigningIn}
           className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold cursor-pointer disabled:opacity-60 shrink-0"
         >
           <LogIn className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -90,6 +91,8 @@ export default function CoasterCreditPanel({
         <div className="flex items-center gap-1.5 min-w-0">
           {hasMultipleMembers ? (
             <select
+              id={`member-log-select-${coasterId}`}
+              name={`memberLogSelect-${coasterId}`}
               aria-label="Select member log"
               value={activeMember.uid}
               onChange={(e) =>

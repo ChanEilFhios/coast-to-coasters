@@ -207,8 +207,8 @@ function checkLayerGlobals(relPath, layer, codeOnly, errors) {
   if (layer === 'domain') {
     lines.forEach((line, idx) => {
       const ln = idx + 1;
-      if (/\b(window|document|localStorage|sessionStorage)\b/.test(line) || /\bfetch\s*\(/.test(line)) {
-        errors.push(`${relPath}:${ln}: domain/ cannot reference browser globals or fetch()`);
+      if (/\b(window|document|localStorage|sessionStorage|indexedDB|XMLHttpRequest|navigator)\b/.test(line) || /\bfetch\s*\(/.test(line) || /import\.meta\.env/.test(line)) {
+        errors.push(`${relPath}:${ln}: domain/ cannot reference browser globals, env, or I/O`);
       }
       if (/\.toISOString\(\)\s*\.slice\(\s*0\s*,\s*10\s*\)/.test(line)) {
         errors.push(`${relPath}:${ln}: use formatLocalDateIso() instead of UTC toISOString().slice(0, 10)`);
@@ -216,11 +216,20 @@ function checkLayerGlobals(relPath, layer, codeOnly, errors) {
     });
   }
 
-  if (layer === 'services' && /^src\/services\/firestore/.test(relPath)) {
+  if (layer === 'services' && /^src\/services\/(firestore|firebase)/.test(relPath)) {
     lines.forEach((line, idx) => {
       const ln = idx + 1;
       if (/\b(localStorage|sessionStorage|writeStoredGeminiKey)\b/.test(line)) {
-        errors.push(`${relPath}:${ln}: Firestore services must not write/read Web Storage or mirror Gemini keys`);
+        errors.push(`${relPath}:${ln}: Firestore/Firebase services must not write/read Web Storage or mirror Gemini keys`);
+      }
+    });
+  }
+
+  if (layer === 'services' || layer === 'state/sync' || layer === 'state/ui' || layer === 'state/actions') {
+    lines.forEach((line, idx) => {
+      const ln = idx + 1;
+      if (/\.toISOString\(\)\s*\.slice\(\s*0\s*,\s*10\s*\)/.test(line)) {
+        errors.push(`${relPath}:${ln}: use formatLocalDateIso() instead of UTC toISOString().slice(0, 10)`);
       }
     });
   }
@@ -245,7 +254,11 @@ function checkLayerGlobals(relPath, layer, codeOnly, errors) {
       if (/\bXMLHttpRequest\b/.test(line)) errors.push(`${relPath}:${ln}: ui/ cannot use XMLHttpRequest`);
       if (/\.then\s*\(/.test(line)) errors.push(`${relPath}:${ln}: ui/ cannot chain .then() promises`);
       if (/\basync\b/.test(line) || /\bawait\b/.test(line)) errors.push(`${relPath}:${ln}: ui/ must stay synchronous`);
-      if (/\b(localStorage|sessionStorage)\b/.test(line)) errors.push(`${relPath}:${ln}: ui/ cannot access Web Storage`);
+      if (/\b(localStorage|sessionStorage|indexedDB)\b/.test(line)) errors.push(`${relPath}:${ln}: ui/ cannot access Web Storage or IndexedDB`);
+      if (/\bnavigator\.(geolocation|permissions)\b/.test(line)) errors.push(`${relPath}:${ln}: ui/ cannot call navigator.geolocation/permissions directly`);
+      if (relPath.startsWith('src/ui/map/') && /divIcon\s*\([^)]*\bhtml\s*:\s*['"`]/.test(line)) {
+        errors.push(`${relPath}:${ln}: L.divIcon html must be a safe DOM element, not a raw string`);
+      }
       if (/\.(innerHTML|outerHTML|insertAdjacentHTML)\b|\bdangerouslySetInnerHTML\b/.test(line)) {
         errors.push(`${relPath}:${ln}: raw HTML injection sink banned in ui/ (use safe DOM nodes/React)`);
       }
@@ -317,7 +330,7 @@ function main() {
     const codeOnly = stripComments(content);
 
     const edges = [];
-    for (const spec of extractImports(content)) {
+    for (const spec of extractImports(codeOnly)) {
       const resolvedRel = resolveImportTarget(absPath, spec);
       if (resolvedRel && /\.(ts|tsx)$/.test(resolvedRel)) edges.push(resolvedRel);
       checkLayerImports(relPath, layer, spec, resolvedRel, errors);

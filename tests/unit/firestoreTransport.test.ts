@@ -405,7 +405,6 @@ describe('services/firestoreTransport', () => {
 
     await transport.updateHouseholdSettings({
       name: undefined,
-      members: [{ uid: 'bad', displayName: 'Should Strip', email: '' }],
       gemini_api_key: 'AIzaSyncedKey',
     });
 
@@ -414,13 +413,79 @@ describe('services/firestoreTransport', () => {
 
     const settingsCall = firebaseMocks.setDocCalls.at(-1);
     expect(Object.hasOwn(settingsCall?.data as object, 'name')).toBe(false);
-    expect(Object.hasOwn(settingsCall?.data as object, 'members')).toBe(false);
     const settingsCallData = settingsCall?.data as { gemini_api_key?: string } | undefined;
     expect(settingsCallData?.gemini_api_key).toBe('AIzaSyncedKey');
 
     await transport.signOut();
     expect(storageStore.has('c2c_gemini_api_key')).toBe(false);
 
+    unsub();
+  });
+
+  it('suppresses cached household/trips before server confirmation and permanently rejects writes on permission-denied', async () => {
+    const transport = createFirestoreTransport();
+    const households: Household[] = [];
+    const tripsList: Trip[][] = [];
+    const readyStates: boolean[] = [];
+
+    const unsub = transport.subscribe({
+      onAuthChange: () => {},
+      onCloudReadyChange: (r) => readyStates.push(r),
+      onParksSnapshot: () => {},
+      onHouseholdSnapshot: (h) => households.push(h),
+      onTripsSnapshot: (t) => tripsList.push(t),
+    });
+
+    firebaseMocks.mockAuth.currentUser = USER_1;
+    firebaseMocks.authCallback?.(USER_1);
+
+    // Cached snapshots must NOT leak cached gemini_api_key or trips prior to server confirmation
+    firebaseMocks.snapshotCbs.get(`households/${DEFAULT_HOUSEHOLD.id}`)?.onNext({
+      id: DEFAULT_HOUSEHOLD.id,
+      exists: () => true,
+      metadata: { fromCache: true },
+      data: () => ({ ...DEFAULT_HOUSEHOLD_SETTINGS, gemini_api_key: 'AIzaCachedSecret' }),
+    });
+    firebaseMocks.snapshotCbs.get(`households/${DEFAULT_HOUSEHOLD.id}/members`)?.onNext({
+      empty: false,
+      metadata: { fromCache: true },
+      docs: [{ id: USER_1.uid, data: () => ({ uid: USER_1.uid, displayName: 'Brendan', email: USER_1.email, credits: {} }) }],
+    });
+    firebaseMocks.snapshotCbs.get('trips:query')?.onNext({
+      docs: [{ id: SAMPLE_TRIP.id, data: () => SAMPLE_TRIP }],
+    });
+
+    expect(households.at(-1)?.gemini_api_key).toBe('');
+    expect(tripsList.at(-1)).toEqual([]);
+    expect(readyStates.at(-1)).toBe(false);
+
+    // Permanent permission-denied error rejects awaitReady() immediately without hanging
+    firebaseMocks.snapshotCbs.get(`households/${DEFAULT_HOUSEHOLD.id}`)?.onError?.(
+      Object.assign(new Error('Missing or insufficient permissions'), { code: 'permission-denied' })
+    );
+    await expect(transport.updateHouseholdSettings({ name: 'Should Reject' })).rejects.toThrow(
+      'not authorized for this household'
+    );
+    expect(households.at(-1)?.members).toEqual([]);
+    unsub();
+  });
+
+  it('forces active household_id on saveTrip even if input carries another household_id', async () => {
+    const transport = createFirestoreTransport();
+    const unsub = transport.subscribe({
+      onAuthChange: () => {},
+      onParksSnapshot: () => {},
+      onHouseholdSnapshot: () => {},
+      onTripsSnapshot: () => {},
+    });
+
+    firebaseMocks.mockAuth.currentUser = USER_1;
+    firebaseMocks.authCallback?.(USER_1);
+    deliverReadySnapshots();
+
+    await transport.saveTrip({ ...SAMPLE_TRIP, household_id: 'other_household' });
+    const tripData = firebaseMocks.setDocCalls.at(-1)?.data as { household_id?: string } | undefined;
+    expect(tripData?.household_id).toBe(DEFAULT_HOUSEHOLD.id);
     unsub();
   });
 

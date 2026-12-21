@@ -6,7 +6,6 @@ import type { AuthUser, Household, Park, Trip } from '../../domain/types';
 export interface CatalogSyncState {
   readonly parks: Park[];
   readonly parksById: Record<string, Park>;
-  readonly isHydrated: boolean;
 }
 
 export interface HouseholdSyncState {
@@ -41,7 +40,6 @@ const initialTrips = sortAndIndexTrips([]);
 const catalogStore = create<CatalogSyncState>(() => ({
   parks: seedParks,
   parksById: indexParks(seedParks),
-  isHydrated: true,
 }));
 
 const householdStore = create<HouseholdSyncState>(() => ({
@@ -74,17 +72,12 @@ export function getHouseholdSnapshot(): HouseholdSyncState {
   return householdStore.getState();
 }
 
-export function getTripsSnapshot(): TripsSyncState {
-  return tripsStore.getState();
-}
-
 export const syncInternal = {
   replaceParks(parks: Park[]): void {
     const resolved = parks.length > 0 ? parks : loadSeedCatalog();
     catalogStore.setState({
       parks: resolved,
       parksById: indexParks(resolved),
-      isHydrated: true,
     });
   },
 
@@ -113,7 +106,6 @@ export const syncInternal = {
     catalogStore.setState({
       parks: fallbackParks,
       parksById: indexParks(fallbackParks),
-      isHydrated: true,
     });
     householdStore.setState({
       authUser: null,

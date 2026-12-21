@@ -29,6 +29,8 @@ export default function SisterParksSection({
         </span>
 
         <select
+          id="sister-park-radius"
+          name="sisterParkRadius"
           aria-label="Sister park distance radius"
           value={String(sisterRadiusMiles)}
           onChange={(e) => onChangeSisterRadius(Number(e.target.value))}

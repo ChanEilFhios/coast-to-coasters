@@ -266,12 +266,7 @@ export function computeCreditStats(parks: Park[], household: Household): CreditS
     };
   }
 
-  const primaryUid = household.members[0]?.uid ?? '';
-  const partnerUid = household.members[1]?.uid ?? '';
-
   return {
-    userCount: memberCounts[primaryUid] ?? 0,
-    wifeCount: memberCounts[partnerUid] ?? 0,
     bothCount,
     memberCounts,
     totalOperatingCoasters,

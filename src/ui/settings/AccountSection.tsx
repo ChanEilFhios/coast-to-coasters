@@ -31,25 +31,27 @@ export default function AccountSection({
     authUser ? Boolean(s.pendingKeys[`member:name:${authUser.uid}`]) : false
   );
 
-  const [isEditingName, setIsEditingName] = useState(false);
+  const [nameEditUid, setNameEditUid] = useState<string | null>(null);
   const [nameDraft, setNameDraft] = useState('');
+  const isEditingName = authUser !== null && nameEditUid === authUser.uid;
 
   const currentMember = authUser
     ? household.members.find((m) => m.uid === authUser.uid)
     : undefined;
 
   const handleOpenNameEdit = () => {
-    setNameDraft(currentMember?.displayName ?? authUser?.displayName ?? '');
-    setIsEditingName(true);
+    if (!authUser) return;
+    setNameDraft(currentMember?.displayName ?? authUser.displayName ?? '');
+    setNameEditUid(authUser.uid);
   };
 
   const handleSaveName = (event: React.FormEvent) => {
     event.preventDefault();
-    if (!authUser) return;
+    if (!authUser || !isCloudReady || isSavingName) return;
     const trimmed = nameDraft.trim();
     if (!trimmed) return;
     updateMemberDisplayNameCommand({ memberUid: authUser.uid, displayName: trimmed });
-    setIsEditingName(false);
+    setNameEditUid(null);
   };
 
   return (
@@ -190,6 +192,8 @@ export default function AccountSection({
                       {isSelf && isEditingName && (
                         <form onSubmit={handleSaveName} className="flex items-center gap-2">
                           <input
+                            id="member-display-name"
+                            name="memberDisplayName"
                             type="text"
                             value={nameDraft}
                             onChange={(e) => setNameDraft(e.target.value)}
@@ -199,7 +203,7 @@ export default function AccountSection({
                           />
                           <button
                             type="button"
-                            onClick={() => setIsEditingName(false)}
+                            onClick={() => setNameEditUid(null)}
                             className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 cursor-pointer"
                           >
                             Cancel

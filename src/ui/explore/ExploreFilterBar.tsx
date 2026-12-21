@@ -64,11 +64,17 @@ export default function ExploreFilterBar({
         <div className="relative flex-1 min-w-0 flex items-center">
           <Search className="w-4 h-4 text-slate-400 absolute left-2.5 pointer-events-none shrink-0" />
           <input
-            type="search"
+            id="explore-search-input"
+            name="exploreSearch"
+            type="text"
             value={urlState.q ?? ''}
             onChange={(e) => updateFilter({ q: e.target.value }, { replace: true })}
             onKeyDown={(e) => {
               if (e.key === 'Enter') onSubmitSearch();
+              if (e.key === 'Escape' && urlState.q) {
+                e.stopPropagation();
+                updateFilter({ q: undefined });
+              }
             }}
             placeholder="Search parks or coasters (e.g. Maverick)..."
             aria-label="Search parks or coasters"
@@ -126,6 +132,8 @@ export default function ExploreFilterBar({
 
       <div className="flex items-center gap-1.5 overflow-x-auto min-w-0 py-0.5">
         <select
+          id="explore-color-by"
+          name="colorBy"
           aria-label="Color pins by"
           value={colorBy}
           onChange={(e) => updateFilter({ colorBy: e.target.value as MapColorMode })}
@@ -137,6 +145,8 @@ export default function ExploreFilterBar({
         </select>
 
         <select
+          id="explore-chain-filter"
+          name="chainFilter"
           aria-label="Filter by chain"
           value={chainValue}
           onChange={(e) => updateFilter({ chain: e.target.value || undefined })}
@@ -155,6 +165,8 @@ export default function ExploreFilterBar({
         </select>
 
         <select
+          id="explore-max-drive"
+          name="maxDrive"
           aria-label="Filter by max drive time"
           value={urlState.maxDrive ? String(urlState.maxDrive) : ''}
           onChange={(e) =>
@@ -175,6 +187,8 @@ export default function ExploreFilterBar({
         </select>
 
         <select
+          id="explore-visit-length"
+          name="visitLength"
           aria-label="Filter by visit length"
           value={urlState.visitLength ?? ''}
           onChange={(e) =>

@@ -339,4 +339,28 @@ describe('services/localStorageTransport', () => {
     expect(latestTrips).toHaveLength(1);
     unsub();
   });
+
+  it('recovers gracefully when storage.getItem throws SecurityError at startup', () => {
+    const throwingGetStorage = {
+      getItem: () => {
+        throw new Error('SecurityError');
+      },
+      setItem: () => {
+        throw new Error('SecurityError');
+      },
+      removeItem: () => {
+        throw new Error('SecurityError');
+      },
+    };
+    const transport = createLocalStorageTransport(throwingGetStorage);
+    const seen: Household[] = [];
+    const unsub = transport.subscribe({
+      onAuthChange: () => {},
+      onParksSnapshot: () => {},
+      onHouseholdSnapshot: (h) => seen.push(h),
+      onTripsSnapshot: () => {},
+    });
+    expect(seen.at(-1)?.id).toBe(DEFAULT_HOUSEHOLD.id);
+    unsub();
+  });
 });

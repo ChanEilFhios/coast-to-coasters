@@ -160,5 +160,12 @@ describe('domain/geoMath', () => {
       { latitude: 40.0, longitude: -84.0 }
     );
     expect(onLineDetour.addedDetourMinutes).toBeGreaterThanOrEqual(0);
+
+    const kingsIsland = PARK_BY_SLUG.get('kings-island');
+    expect(kingsIsland).toBeDefined();
+    if (kingsIsland) {
+      expect(detectActiveGeofences(kingsIsland.coordinates, PARKS, 2000).activeParkGeofenceId).toBeNull();
+      expect(detectActiveGeofences(kingsIsland.coordinates, PARKS, 200).activeParkGeofenceId).toBe(kingsIsland.id);
+    }
   });
 });

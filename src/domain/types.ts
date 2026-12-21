@@ -165,7 +165,6 @@ export interface AuthUser {
   uid: string;
   displayName: string;
   email?: string;
-  isLocalMode?: boolean;
 }
 
 export interface DriveLeg {
@@ -272,7 +271,6 @@ export interface MemberDisplayNameInput {
 export interface HouseholdSettingsPatch {
   name?: string;
   gemini_api_key?: string;
-  members?: HouseholdMember[];
   home_base?: HomeBase;
   preferences?: Partial<HouseholdPreferences>;
 }

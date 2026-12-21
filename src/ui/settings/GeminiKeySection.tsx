@@ -16,6 +16,7 @@ function maskKeyPreview(apiKey: string): string {
 export default function GeminiKeySection({ storedKey, canWrite }: GeminiKeySectionProps) {
   const [keyDraft, setKeyDraft] = useState<string>('');
   const [showKey, setShowKey] = useState(false);
+  const [confirmingClear, setConfirmingClear] = useState(false);
 
   const isSaving = useActionStatus((s) =>
     Object.keys(s.pendingKeys).some(
@@ -37,8 +38,13 @@ export default function GeminiKeySection({ storedKey, canWrite }: GeminiKeySecti
 
   const handleClear = () => {
     if (!canWrite) return;
+    if (!confirmingClear) {
+      setConfirmingClear(true);
+      return;
+    }
     updateHouseholdSettingsCommand({ gemini_api_key: '' });
     setKeyDraft('');
+    setConfirmingClear(false);
   };
 
   return (
@@ -70,6 +76,8 @@ export default function GeminiKeySection({ storedKey, canWrite }: GeminiKeySecti
       <form onSubmit={handleSave} className="space-y-2.5">
         <div className="flex items-center gap-2">
           <input
+            id="gemini-api-key"
+            name="geminiApiKey"
             type={showKey ? 'text' : 'password'}
             value={keyDraft}
             onChange={(e) => setKeyDraft(e.target.value)}
@@ -95,15 +103,30 @@ export default function GeminiKeySection({ storedKey, canWrite }: GeminiKeySecti
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={handleClear}
-            disabled={!canWrite || !hasSavedKey || isSaving}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-950/70 border border-slate-700 hover:border-rose-500/40 text-xs font-medium text-slate-300 hover:text-rose-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            <Trash2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>Clear Key</span>
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleClear}
+              disabled={!canWrite || !hasSavedKey || isSaving}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                confirmingClear
+                  ? 'bg-rose-600 hover:bg-rose-500 border-rose-500 text-white font-semibold'
+                  : 'bg-slate-800 hover:bg-rose-950/70 border-slate-700 hover:border-rose-500/40 text-slate-300 hover:text-rose-200'
+              }`}
+            >
+              <Trash2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{confirmingClear ? 'Confirm Clear' : 'Clear Key'}</span>
+            </button>
+            {confirmingClear && (
+              <button
+                type="button"
+                onClick={() => setConfirmingClear(false)}
+                className="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 cursor-pointer"
+              >
+                Cancel
+              </button>
+            )}
+          </div>
 
           <button
             type="submit"

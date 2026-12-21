@@ -30,6 +30,10 @@ export function createMemoryStorage(): StorageLike {
   };
 }
 
+function safeGetItem(storage: StorageLike, key: string): string | null {
+  try { return storage.getItem(key); } catch { return null; }
+}
+
 function safeSetItem(storage: StorageLike, key: string, value: string): void {
   try { storage.setItem(key, value); } catch { /* Ignore SecurityError / QuotaExceededError. */ }
 }
@@ -45,7 +49,7 @@ function resolveDefaultStorage(): StorageLike {
   return createMemoryStorage();
 }
 
-export function writeStoredGeminiKey(apiKey: string, customStorage?: StorageLike): void {
+function writeStoredGeminiKey(apiKey: string, customStorage?: StorageLike): void {
   const storage = customStorage ?? resolveDefaultStorage();
   if (apiKey) safeSetItem(storage, GEMINI_KEY_STORAGE_KEY, apiKey);
   else safeRemoveItem(storage, GEMINI_KEY_STORAGE_KEY);
@@ -57,9 +61,9 @@ export function clearStoredGeminiKey(customStorage?: StorageLike): void {
 }
 
 function hydrateHousehold(storage: StorageLike): Household {
-  const savedKey = storage.getItem(GEMINI_KEY_STORAGE_KEY) ?? '';
+  const savedKey = safeGetItem(storage, GEMINI_KEY_STORAGE_KEY) ?? '';
   try {
-    const raw = storage.getItem(LOCAL_HOUSEHOLD_KEY);
+    const raw = safeGetItem(storage, LOCAL_HOUSEHOLD_KEY);
     if (!raw) {
       return { ...DEFAULT_HOUSEHOLD, gemini_api_key: savedKey };
     }
@@ -78,7 +82,7 @@ function hydrateHousehold(storage: StorageLike): Household {
 
 function hydrateTrips(storage: StorageLike): Trip[] {
   try {
-    const raw = storage.getItem(LOCAL_TRIPS_KEY);
+    const raw = safeGetItem(storage, LOCAL_TRIPS_KEY);
     if (!raw) return [];
     const parsed = z.array(TripSchema).safeParse(JSON.parse(raw));
     return parsed.success ? parsed.data : [];
@@ -100,7 +104,6 @@ function buildLocalUser(household: Household): AuthUser {
   return {
     uid: household.members[0]?.uid ?? 'usr_01hk000001',
     displayName: household.members[0]?.displayName ?? 'Brendan',
-    isLocalMode: true,
   };
 }
 

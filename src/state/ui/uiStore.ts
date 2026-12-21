@@ -53,6 +53,8 @@ const DEFAULT_UI_VALUES = {
   pendingApprovals: [] as PendingApproval[],
 };
 
+let nextHomeBaseLookupSeq = 0;
+
 export const useUiStore = create<UiState>((set) => ({
   ...DEFAULT_UI_VALUES,
   toggleAiPanel: () => set((s) => ({ aiPanelOpen: !s.aiPanelOpen })),
@@ -68,9 +70,9 @@ export const useUiStore = create<UiState>((set) => ({
   toggleDriveRings: () => set((s) => ({ showDriveRings: !s.showDriveRings })),
   setSisterRadiusMilesOverride: (sisterRadiusMilesOverride) => set({ sisterRadiusMilesOverride }),
   setHomeBaseLookupResult: (homeBase) =>
-    set((s) => ({
+    set(() => ({
       homeBaseLookupResult: {
-        seq: (s.homeBaseLookupResult?.seq ?? 0) + 1,
+        seq: ++nextHomeBaseLookupSeq,
         homeBase,
       },
     })),

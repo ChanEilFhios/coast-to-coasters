@@ -13,6 +13,9 @@ const NominatimAddressSchema = z.object({
   city: z.string().optional(),
   town: z.string().optional(),
   village: z.string().optional(),
+  hamlet: z.string().optional(),
+  municipality: z.string().optional(),
+  suburb: z.string().optional(),
   county: z.string().optional(),
   state: z.string().optional(),
 });
@@ -113,7 +116,14 @@ export function parseNominatimCityStateParts(
   if (!parsed.success || !parsed.data.address) return null;
 
   const addr = parsed.data.address;
-  const locality = addr.city || addr.town || addr.village || addr.county;
+  const locality =
+    addr.city ||
+    addr.town ||
+    addr.village ||
+    addr.hamlet ||
+    addr.municipality ||
+    addr.suburb ||
+    addr.county;
   const state = addr.state;
   if (!locality || !state) return null;
   return { city: locality, state: abbreviateRegion(state) };
@@ -207,32 +217,36 @@ export function getCurrentCoordinates(
   });
 }
 
-export async function reverseGeocodeCityState(coords: Coordinates): Promise<string | null> {
+const NOMINATIM_HEADERS = {
+  Accept: 'application/json',
+  'Accept-Language': 'en',
+};
+
+async function fetchReverseGeocode(coords: Coordinates): Promise<unknown | null> {
+  const lat = Number(coords.latitude.toFixed(3));
+  const lon = Number(coords.longitude.toFixed(3));
   try {
     const res = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${coords.latitude}&lon=${coords.longitude}&zoom=12`,
-      { signal: AbortSignal.timeout(4000) }
+      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=12`,
+      { headers: NOMINATIM_HEADERS, signal: AbortSignal.timeout(4000) }
     );
     if (!res.ok) return null;
-    return parseNominatimCityState(await res.json());
+    return await res.json();
   } catch {
     return null;
   }
 }
 
+export async function reverseGeocodeCityState(coords: Coordinates): Promise<string | null> {
+  const raw = await fetchReverseGeocode(coords);
+  return raw ? parseNominatimCityState(raw) : null;
+}
+
 export async function reverseGeocodeHomeBase(
   coords: Coordinates
 ): Promise<{ city: string; state: string } | null> {
-  try {
-    const res = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${coords.latitude}&lon=${coords.longitude}&zoom=12`,
-      { signal: AbortSignal.timeout(4000) }
-    );
-    if (!res.ok) return null;
-    return parseNominatimCityStateParts(await res.json());
-  } catch {
-    return null;
-  }
+  const raw = await fetchReverseGeocode(coords);
+  return raw ? parseNominatimCityStateParts(raw) : null;
 }
 
 export async function forwardGeocodeCityState(
@@ -243,8 +257,8 @@ export async function forwardGeocodeCityState(
   if (!city.trim() || !state.trim()) return null;
   try {
     const res = await fetch(
-      `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&q=${encodeURIComponent(q)}`,
-      { signal: AbortSignal.timeout(4500) }
+      `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&countrycodes=us,ca&q=${encodeURIComponent(q)}`,
+      { headers: NOMINATIM_HEADERS, signal: AbortSignal.timeout(4500) }
     );
     if (!res.ok) return null;
     return parseNominatimForwardHomeBase(await res.json(), city, state);

@@ -89,7 +89,10 @@ export default function ParkIntelSection({
   const diningPreview = park.dining.must_eats.length > 0 ? `${park.dining.must_eats.length} must-eats` : 'Food & tips';
   const beyondPreview =
     park.notable_flat_rides.length > 0 ? `${park.notable_flat_rides.length} flat rides` : `${park.beyond_coasters.length} highlights`;
-  const nearbyPreview = `${sisterParks.length} nearby`;
+  const beforeYouGoPreview =
+    park.loose_article_policy === 'bins'
+      ? park.parking_note ? 'Parking · Bins' : 'Station Bins'
+      : park.parking_note ? 'Parking · Lockers' : 'Lockers · Policies';
 
   return (
     <div className="space-y-3 pb-2 min-w-0">
@@ -152,7 +155,7 @@ export default function ParkIntelSection({
 
         <ParkInfoAccordionRow
           title="Before You Go"
-          preview="Parking · Lockers"
+          preview={beforeYouGoPreview}
           isOpen={openSection === 'before_you_go'}
           onToggle={() => toggle('before_you_go')}
         >
@@ -245,30 +248,30 @@ export default function ParkIntelSection({
 
         <ParkInfoAccordionRow
           title="Lodging & Sister Parks"
-          preview={nearbyPreview}
+          preview={`${sisterParks.length} nearby`}
           isOpen={openSection === 'nearby'}
           onToggle={() => toggle('nearby')}
         >
           <div className="space-y-3">
-            {intel.lodgingMarkdown && (
-              <div className="space-y-1.5 pb-2 border-b border-slate-800/70">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-                    Lodging & Area
-                  </span>
-                  <a
-                    href={hotelSearchUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-300 hover:text-amber-200"
-                  >
-                    <span>Search Hotels</span>
-                    <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
-                  </a>
-                </div>
-                <MarkdownBlock content={intel.lodgingMarkdown} size="sm" />
+            <div className="space-y-1.5 pb-2 border-b border-slate-800/70">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                  Lodging & Area
+                </span>
+                <a
+                  href={hotelSearchUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-300 hover:text-amber-200"
+                >
+                  <span>Search Hotels</span>
+                  <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+                </a>
               </div>
-            )}
+              {intel.lodgingMarkdown && (
+                <MarkdownBlock content={intel.lodgingMarkdown} size="sm" />
+              )}
+            </div>
             <SisterParksSection
               sisterParks={sisterParks}
               sisterRadiusMiles={sisterRadiusMiles}

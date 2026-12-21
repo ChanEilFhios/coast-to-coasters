@@ -1,5 +1,5 @@
 import { Home, Loader2, LocateFixed, Save, Search } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CoordinatesSchema } from '../../domain/schemas';
 import type { HomeBase } from '../../domain/types';
 import { useActionStatus } from '../../state/actions/actionStatusStore';
@@ -16,7 +16,7 @@ interface HomeBaseSectionProps {
 }
 
 interface HomeBaseDraft {
-  baseSeq: number;
+  lookupSeq: number;
   city?: string;
   state?: string;
   lat?: string;
@@ -24,11 +24,13 @@ interface HomeBaseDraft {
 }
 
 export default function HomeBaseSection({ homeBase, canWrite }: HomeBaseSectionProps) {
-  const [draft, setDraft] = useState<HomeBaseDraft>({ baseSeq: 0 });
+  const [draft, setDraft] = useState<HomeBaseDraft>({ lookupSeq: 0 });
   const [localError, setLocalError] = useState<string | null>(null);
 
   const homeBaseLookupResult = useUiStore((s) => s.homeBaseLookupResult);
   const clearHomeBaseLookupResult = useUiStore((s) => s.clearHomeBaseLookupResult);
+
+  useEffect(() => () => clearHomeBaseLookupResult(), [clearHomeBaseLookupResult]);
 
   const isSaving = useActionStatus((s) =>
     Object.keys(s.pendingKeys).some(
@@ -40,27 +42,31 @@ export default function HomeBaseSection({ homeBase, canWrite }: HomeBaseSectionP
   const isLookingUp = isLookingUpCity || isLookingUpGps;
 
   const currentLookupSeq = homeBaseLookupResult?.seq ?? 0;
-  const hasNewLookup =
-    homeBaseLookupResult !== null && homeBaseLookupResult.seq > draft.baseSeq;
+  const hasNewLookup = homeBaseLookupResult !== null && homeBaseLookupResult.seq > draft.lookupSeq;
 
   const baseSource = hasNewLookup ? homeBaseLookupResult.homeBase : homeBase;
-  const city = draft.city ?? baseSource.city;
-  const stateCode = draft.state ?? baseSource.state;
-  const latText = draft.lat ?? String(baseSource.coordinates.latitude);
-  const lngText = draft.lng ?? String(baseSource.coordinates.longitude);
+  const city = hasNewLookup ? baseSource.city : (draft.city ?? baseSource.city);
+  const stateCode = hasNewLookup ? baseSource.state : (draft.state ?? baseSource.state);
+  const latText = hasNewLookup
+    ? String(baseSource.coordinates.latitude)
+    : (draft.lat ?? String(baseSource.coordinates.latitude));
+  const lngText = hasNewLookup
+    ? String(baseSource.coordinates.longitude)
+    : (draft.lng ?? String(baseSource.coordinates.longitude));
 
   const hasFieldDraft =
-    draft.city !== undefined ||
-    draft.state !== undefined ||
-    draft.lat !== undefined ||
-    draft.lng !== undefined;
+    !hasNewLookup &&
+    (draft.city !== undefined ||
+      draft.state !== undefined ||
+      draft.lat !== undefined ||
+      draft.lng !== undefined);
   const hasPendingChange = hasFieldDraft || homeBaseLookupResult !== null;
 
   const updateField = (field: 'city' | 'state' | 'lat' | 'lng', value: string) => {
     setDraft((prev) => {
       if (hasNewLookup && homeBaseLookupResult) {
         return {
-          baseSeq: currentLookupSeq,
+          lookupSeq: currentLookupSeq,
           city: homeBaseLookupResult.homeBase.city,
           state: homeBaseLookupResult.homeBase.state,
           lat: String(homeBaseLookupResult.homeBase.coordinates.latitude),
@@ -68,12 +74,12 @@ export default function HomeBaseSection({ homeBase, canWrite }: HomeBaseSectionP
           [field]: value,
         };
       }
-      return { ...prev, baseSeq: prev.baseSeq, [field]: value };
+      return { ...prev, [field]: value };
     });
   };
 
   const clearDrafts = () => {
-    setDraft({ baseSeq: currentLookupSeq });
+    setDraft({ lookupSeq: currentLookupSeq });
     clearHomeBaseLookupResult();
     setLocalError(null);
   };
@@ -111,11 +117,7 @@ export default function HomeBaseSection({ homeBase, canWrite }: HomeBaseSectionP
 
     setLocalError(null);
     updateHouseholdSettingsCommand({
-      home_base: {
-        city: trimmedCity,
-        state: trimmedState,
-        coordinates: coordCheck.data,
-      },
+      home_base: { city: trimmedCity, state: trimmedState, coordinates: coordCheck.data },
     });
     clearDrafts();
   };
@@ -140,9 +142,11 @@ export default function HomeBaseSection({ homeBase, canWrite }: HomeBaseSectionP
 
       <form onSubmit={handleSave} className="space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_6rem] gap-2.5">
-          <label className="space-y-1 block min-w-0">
+          <label htmlFor="home-base-city" className="space-y-1 block min-w-0">
             <span className="text-[11px] font-medium text-slate-300">City</span>
             <input
+              id="home-base-city"
+              name="homeBaseCity"
               type="text"
               value={city}
               onChange={(e) => updateField('city', e.target.value)}
@@ -150,9 +154,11 @@ export default function HomeBaseSection({ homeBase, canWrite }: HomeBaseSectionP
               className={inputClass}
             />
           </label>
-          <label className="space-y-1 block min-w-0">
+          <label htmlFor="home-base-state" className="space-y-1 block min-w-0">
             <span className="text-[11px] font-medium text-slate-300">State</span>
             <input
+              id="home-base-state"
+              name="homeBaseState"
               type="text"
               value={stateCode}
               onChange={(e) => updateField('state', e.target.value)}
@@ -199,9 +205,11 @@ export default function HomeBaseSection({ homeBase, canWrite }: HomeBaseSectionP
         )}
 
         <div className="grid grid-cols-2 gap-2.5">
-          <label className="space-y-1 block min-w-0">
+          <label htmlFor="home-base-lat" className="space-y-1 block min-w-0">
             <span className="text-[11px] font-medium text-slate-300">Latitude</span>
             <input
+              id="home-base-lat"
+              name="homeBaseLatitude"
               type="number"
               step="0.0001"
               value={latText}
@@ -210,9 +218,11 @@ export default function HomeBaseSection({ homeBase, canWrite }: HomeBaseSectionP
               className={`${inputClass} tabular-nums`}
             />
           </label>
-          <label className="space-y-1 block min-w-0">
+          <label htmlFor="home-base-lng" className="space-y-1 block min-w-0">
             <span className="text-[11px] font-medium text-slate-300">Longitude</span>
             <input
+              id="home-base-lng"
+              name="homeBaseLongitude"
               type="number"
               step="0.0001"
               value={lngText}
@@ -241,7 +251,7 @@ export default function HomeBaseSection({ homeBase, canWrite }: HomeBaseSectionP
           )}
           <button
             type="submit"
-            disabled={!canWrite || isSaving || isLookingUp}
+            disabled={!canWrite || !hasPendingChange || isSaving || isLookingUp}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Save className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />

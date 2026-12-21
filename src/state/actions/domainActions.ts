@@ -4,6 +4,7 @@ import {
   CreditRemoveInputSchema,
   HouseholdSettingsPatchSchema,
   MemberDisplayNameInputSchema,
+  RideDateToggleInputSchema,
   TripSchema,
 } from '../../domain/schemas';
 import type {
@@ -12,9 +13,11 @@ import type {
   CreditRemoveInput,
   HouseholdSettingsPatch,
   MemberDisplayNameInput,
+  TimeOfDay,
   Trip,
 } from '../../domain/types';
 import { getDataTransport } from '../../services/transportRegistry';
+import { useUiStore } from '../ui/uiStore';
 import { actionStatusInternal, runCommand } from './actionStatusStore';
 
 export function logCreditCommand(input: CreditLogInput): void {
@@ -60,8 +63,52 @@ export function updateCreditMetaCommand(input: CreditMetaUpdateInput): void {
     return;
   }
 
-  runCommand(`meta:${parsed.data.coasterId}:${parsed.data.memberUid}`, () =>
+  const hasNever = typeof parsed.data.neverAgain === 'boolean';
+  const hasNotes = typeof parsed.data.notes === 'string';
+  const metaScope = hasNever && hasNotes ? 'both' : hasNotes ? 'notes' : 'never';
+  runCommand(`meta:${metaScope}:${parsed.data.coasterId}:${parsed.data.memberUid}`, () =>
     getDataTransport().updateCreditMeta(parsed.data)
+  );
+}
+
+export function toggleRideDateCommand(input: {
+  coasterId: string;
+  memberUid: string;
+  date: string;
+  add?: TimeOfDay[];
+  remove?: TimeOfDay[];
+}): void {
+  const parsed = RideDateToggleInputSchema.safeParse(input);
+  if (!parsed.success) {
+    actionStatusInternal.setError(
+      parsed.error.issues[0]?.message ?? 'Invalid ride date update.',
+      'ride-date'
+    );
+    return;
+  }
+
+  runCommand(
+    `ride-date:${parsed.data.coasterId}:${parsed.data.memberUid}:${parsed.data.date}`,
+    async () => {
+      const transport = getDataTransport();
+      // Always perform additions BEFORE removals so partial failure never drops a date row.
+      for (const timeOfDay of parsed.data.add) {
+        await transport.logCredit({
+          coasterId: parsed.data.coasterId,
+          memberUids: [parsed.data.memberUid],
+          date: parsed.data.date,
+          timeOfDay,
+        });
+      }
+      for (const timeOfDay of parsed.data.remove) {
+        await transport.removeCreditRide({
+          coasterId: parsed.data.coasterId,
+          memberUid: parsed.data.memberUid,
+          date: parsed.data.date,
+          timeOfDay,
+        });
+      }
+    }
   );
 }
 
@@ -142,6 +189,7 @@ export function signInWithGoogleCommand(): void {
 
 export function signOutCommand(): void {
   actionStatusInternal.clearError();
+  useUiStore.getState().clearHomeBaseLookupResult();
   runCommand('auth:signout', () => getDataTransport().signOut());
 }
 

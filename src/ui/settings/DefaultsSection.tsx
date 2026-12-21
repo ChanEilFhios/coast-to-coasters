@@ -1,11 +1,7 @@
 import { RotateCcw, Save, SlidersHorizontal } from 'lucide-react';
 import { useState } from 'react';
 import { DEFAULT_HOUSEHOLD_SETTINGS } from '../../domain/schemas';
-import type {
-  HouseholdPreferences,
-  PartyPace,
-  TouringStyle,
-} from '../../domain/types';
+import type { HouseholdPreferences, PartyPace, TouringStyle } from '../../domain/types';
 import { useActionStatus } from '../../state/actions/actionStatusStore';
 import { updateHouseholdSettingsCommand } from '../../state/actions/domainActions';
 import BrandBlacklistField from './BrandBlacklistField';
@@ -14,6 +10,21 @@ interface DefaultsSectionProps {
   preferences: HouseholdPreferences;
   canWrite: boolean;
 }
+
+type NumericPrefKey =
+  | 'max_drive_hours_park_day'
+  | 'max_drive_hours_travel_day'
+  | 'sister_park_cluster_radius_miles'
+  | 'max_combined_day_hours'
+  | 'max_en_route_detour_minutes';
+
+const NUMERIC_FIELDS: Array<{ key: NumericPrefKey; id: string; label: string; step: string; min: string }> = [
+  { key: 'max_drive_hours_park_day', id: 'pref-park-drive', label: 'Max Park Drive (h)', step: '0.5', min: '0.5' },
+  { key: 'max_drive_hours_travel_day', id: 'pref-travel-drive', label: 'Max Travel Drive (h)', step: '0.5', min: '0.5' },
+  { key: 'sister_park_cluster_radius_miles', id: 'pref-sister-radius', label: 'Sister Radius (mi)', step: '1', min: '10' },
+  { key: 'max_combined_day_hours', id: 'pref-max-day', label: 'Max Day Length (h)', step: '0.5', min: '1' },
+  { key: 'max_en_route_detour_minutes', id: 'pref-max-detour', label: 'Max Detour (min)', step: '1', min: '5' },
+];
 
 const TOGGLE_FIELDS: Array<{
   key: 'avoid_tolls' | 'default_stay_until_close' | 'include_water_parks' | 'include_roadside_oddities';
@@ -25,54 +36,54 @@ const TOGGLE_FIELDS: Array<{
   { key: 'include_roadside_oddities', label: 'Include Roadside Oddities' },
 ];
 
-export default function DefaultsSection({
-  preferences,
-  canWrite,
-}: DefaultsSectionProps) {
+export default function DefaultsSection({ preferences, canWrite }: DefaultsSectionProps) {
   const [prefsDraft, setPrefsDraft] = useState<Partial<HouseholdPreferences>>({});
+  const [numDrafts, setNumDrafts] = useState<Partial<Record<NumericPrefKey, string>>>({});
   const [localError, setLocalError] = useState<string | null>(null);
 
   const isSaving = useActionStatus((s) =>
     Object.keys(s.pendingKeys).some((key) => {
       if (!key.startsWith('household:settings:')) return false;
-      const fields = key.slice('household:settings:'.length).split(',');
-      return fields.some((f) => f.startsWith('preferences.'));
+      return key.slice('household:settings:'.length).split(',').some((f) => f.startsWith('preferences.'));
     })
   );
 
   const currentPrefs: HouseholdPreferences = { ...preferences, ...prefsDraft };
-  const hasDraft = Object.keys(prefsDraft).length > 0;
+  const hasDraft = Object.keys(prefsDraft).length > 0 || Object.keys(numDrafts).length > 0;
 
-  const setPref = <K extends keyof HouseholdPreferences>(
-    key: K,
-    value: HouseholdPreferences[K]
-  ) => {
+  const setPref = <K extends keyof HouseholdPreferences>(key: K, value: HouseholdPreferences[K]) => {
     setPrefsDraft((prev) => ({ ...prev, [key]: value }));
   };
 
   const clearDrafts = () => {
     setPrefsDraft({});
+    setNumDrafts({});
     setLocalError(null);
   };
 
   const handleSave = (event: React.FormEvent) => {
     event.preventDefault();
     if (!canWrite) return;
-    const numericLimits = [
-      currentPrefs.max_drive_hours_park_day,
-      currentPrefs.max_drive_hours_travel_day,
-      currentPrefs.sister_park_cluster_radius_miles,
-      currentPrefs.max_combined_day_hours,
-      currentPrefs.max_en_route_detour_minutes,
-    ];
-    if (numericLimits.some((v) => !Number.isFinite(v) || v <= 0)) {
-      setLocalError('All driving and pacing limits must be greater than 0.');
-      return;
+
+    const patch: Partial<HouseholdPreferences> = { ...prefsDraft };
+    for (const field of NUMERIC_FIELDS) {
+      const raw = numDrafts[field.key];
+      if (raw === undefined) continue;
+      if (!raw.trim()) {
+        setLocalError('All driving and pacing limits are required.');
+        return;
+      }
+      const parsed = Number(raw);
+      if (!Number.isFinite(parsed) || parsed <= 0) {
+        setLocalError('All driving and pacing limits must be greater than 0.');
+        return;
+      }
+      patch[field.key] = parsed;
     }
 
     setLocalError(null);
-    if (Object.keys(prefsDraft).length > 0) {
-      updateHouseholdSettingsCommand({ preferences: prefsDraft });
+    if (Object.keys(patch).length > 0) {
+      updateHouseholdSettingsCommand({ preferences: patch });
     }
     clearDrafts();
   };
@@ -80,9 +91,7 @@ export default function DefaultsSection({
   const handleReset = () => {
     if (!canWrite) return;
     setLocalError(null);
-    updateHouseholdSettingsCommand({
-      preferences: DEFAULT_HOUSEHOLD_SETTINGS.preferences,
-    });
+    updateHouseholdSettingsCommand({ preferences: DEFAULT_HOUSEHOLD_SETTINGS.preferences });
     clearDrafts();
   };
 
@@ -106,9 +115,11 @@ export default function DefaultsSection({
 
       <form onSubmit={handleSave} className="space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <label className="space-y-1 block min-w-0">
+          <label htmlFor="pref-touring-style" className="space-y-1 block min-w-0">
             <span className="text-[11px] font-medium text-slate-300">Default Touring Style</span>
             <select
+              id="pref-touring-style"
+              name="defaultTouringStyle"
               value={currentPrefs.default_pacing_style}
               onChange={(e) => setPref('default_pacing_style', e.target.value as TouringStyle)}
               disabled={!canWrite}
@@ -120,9 +131,11 @@ export default function DefaultsSection({
             </select>
           </label>
 
-          <label className="space-y-1 block min-w-0">
+          <label htmlFor="pref-party-pace" className="space-y-1 block min-w-0">
             <span className="text-[11px] font-medium text-slate-300">Party Transit Pace</span>
             <select
+              id="pref-party-pace"
+              name="partyTransitPace"
               value={currentPrefs.party_transit_pace}
               onChange={(e) => setPref('party_transit_pace', e.target.value as PartyPace)}
               disabled={!canWrite}
@@ -136,66 +149,24 @@ export default function DefaultsSection({
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-5 gap-2.5">
-          <label className="space-y-1 block min-w-0">
-            <span className="text-[11px] font-medium text-slate-300">Max Park Drive (h)</span>
-            <input
-              type="number"
-              step="0.5"
-              min="0.5"
-              value={currentPrefs.max_drive_hours_park_day}
-              onChange={(e) => setPref('max_drive_hours_park_day', Number(e.target.value))}
-              disabled={!canWrite}
-              className={`${inputClass} tabular-nums`}
-            />
-          </label>
-          <label className="space-y-1 block min-w-0">
-            <span className="text-[11px] font-medium text-slate-300">Max Travel Drive (h)</span>
-            <input
-              type="number"
-              step="0.5"
-              min="0.5"
-              value={currentPrefs.max_drive_hours_travel_day}
-              onChange={(e) => setPref('max_drive_hours_travel_day', Number(e.target.value))}
-              disabled={!canWrite}
-              className={`${inputClass} tabular-nums`}
-            />
-          </label>
-          <label className="space-y-1 block min-w-0">
-            <span className="text-[11px] font-medium text-slate-300">Sister Radius (mi)</span>
-            <input
-              type="number"
-              step="5"
-              min="10"
-              value={currentPrefs.sister_park_cluster_radius_miles}
-              onChange={(e) => setPref('sister_park_cluster_radius_miles', Number(e.target.value))}
-              disabled={!canWrite}
-              className={`${inputClass} tabular-nums`}
-            />
-          </label>
-          <label className="space-y-1 block min-w-0">
-            <span className="text-[11px] font-medium text-slate-300">Max Day Length (h)</span>
-            <input
-              type="number"
-              step="0.5"
-              min="1"
-              value={currentPrefs.max_combined_day_hours}
-              onChange={(e) => setPref('max_combined_day_hours', Number(e.target.value))}
-              disabled={!canWrite}
-              className={`${inputClass} tabular-nums`}
-            />
-          </label>
-          <label className="space-y-1 block min-w-0">
-            <span className="text-[11px] font-medium text-slate-300">Max Detour (min)</span>
-            <input
-              type="number"
-              step="5"
-              min="5"
-              value={currentPrefs.max_en_route_detour_minutes}
-              onChange={(e) => setPref('max_en_route_detour_minutes', Number(e.target.value))}
-              disabled={!canWrite}
-              className={`${inputClass} tabular-nums`}
-            />
-          </label>
+          {NUMERIC_FIELDS.map((field) => (
+            <label key={field.key} htmlFor={field.id} className="space-y-1 block min-w-0">
+              <span className="text-[11px] font-medium text-slate-300">{field.label}</span>
+              <input
+                id={field.id}
+                name={field.key}
+                type="number"
+                step={field.step}
+                min={field.min}
+                value={numDrafts[field.key] ?? String(preferences[field.key])}
+                onChange={(e) =>
+                  setNumDrafts((prev) => ({ ...prev, [field.key]: e.target.value }))
+                }
+                disabled={!canWrite}
+                className={`${inputClass} tabular-nums`}
+              />
+            </label>
+          ))}
         </div>
 
         <div className="flex flex-wrap gap-2">

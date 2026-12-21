@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { useActionStatus } from '../../state/actions/actionStatusStore';
+import { getActionStatusSnapshot, useActionStatus } from '../../state/actions/actionStatusStore';
 import { updateCreditMetaCommand } from '../../state/actions/domainActions';
 
 const AUTO_SAVE_DEBOUNCE_MS = 600;
+const RETRY_PENDING_MS = 300;
 
 interface AutoSaveNoteFieldProps {
   coasterId: string;
@@ -17,25 +18,41 @@ export default function AutoSaveNoteField({
   savedNote,
   readOnly,
 }: AutoSaveNoteFieldProps) {
-  const [draft, setDraft] = useState(savedNote);
+  const [localDraft, setLocalDraft] = useState<string | null>(null);
   const [hasEdited, setHasEdited] = useState(false);
 
-  const isMetaPending = useActionStatus((s) =>
-    Boolean(s.pendingKeys[`meta:${coasterId}:${memberUid}`])
-  );
+  const pendingKey = `meta:notes:${coasterId}:${memberUid}`;
+  const isMetaPending = useActionStatus((s) => Boolean(s.pendingKeys[pendingKey]));
 
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const draftRef = useRef(savedNote);
-  const lastCommittedRef = useRef(savedNote.trim());
+  const draftRef = useRef<string | null>(null);
+  const savedNoteRef = useRef(savedNote);
 
-  const flushCommit = (rawValue: string) => {
+  useEffect(() => {
+    savedNoteRef.current = savedNote;
+  }, [savedNote]);
+
+  const displayedValue = localDraft ?? savedNote;
+
+  const attemptCommit = (allowRetry: boolean) => {
     if (timerRef.current) {
       clearTimeout(timerRef.current);
       timerRef.current = null;
     }
-    const trimmed = rawValue.trim();
-    if (trimmed === lastCommittedRef.current) return;
-    lastCommittedRef.current = trimmed;
+    const pendingDraft = draftRef.current;
+    if (pendingDraft === null) return;
+    const trimmed = pendingDraft.trim();
+    if (trimmed === savedNoteRef.current.trim()) {
+      draftRef.current = null;
+      setLocalDraft(null);
+      return;
+    }
+    if (getActionStatusSnapshot().pendingKeys[pendingKey]) {
+      if (allowRetry) {
+        timerRef.current = setTimeout(() => attemptCommit(true), RETRY_PENDING_MS);
+      }
+      return;
+    }
     updateCreditMetaCommand({ coasterId, memberUid, notes: trimmed });
   };
 
@@ -44,11 +61,10 @@ export default function AutoSaveNoteField({
       if (timerRef.current) {
         clearTimeout(timerRef.current);
         timerRef.current = null;
-        const trimmed = draftRef.current.trim();
-        if (trimmed !== lastCommittedRef.current) {
-          lastCommittedRef.current = trimmed;
-          updateCreditMetaCommand({ coasterId, memberUid, notes: trimmed });
-        }
+      }
+      const pendingDraft = draftRef.current;
+      if (pendingDraft !== null && pendingDraft.trim() !== savedNoteRef.current.trim()) {
+        updateCreditMetaCommand({ coasterId, memberUid, notes: pendingDraft.trim() });
       }
     };
   }, [coasterId, memberUid]);
@@ -72,25 +88,16 @@ export default function AutoSaveNoteField({
 
   const handleChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
     const nextValue = event.target.value;
-    setDraft(nextValue);
+    setLocalDraft(nextValue);
     setHasEdited(true);
     draftRef.current = nextValue;
 
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-    }
-    timerRef.current = setTimeout(() => {
-      timerRef.current = null;
-      flushCommit(draftRef.current);
-    }, AUTO_SAVE_DEBOUNCE_MS);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => attemptCommit(true), AUTO_SAVE_DEBOUNCE_MS);
   };
 
-  const isDirty = draft.trim() !== savedNote.trim();
-  const statusLabel = isMetaPending
-    ? 'Saving...'
-    : hasEdited && !isDirty
-      ? 'Saved'
-      : '';
+  const isDirty = displayedValue.trim() !== savedNote.trim();
+  const statusLabel = isMetaPending ? 'Saving...' : hasEdited && !isDirty ? 'Saved' : '';
 
   return (
     <div className="space-y-1">
@@ -114,9 +121,9 @@ export default function AutoSaveNoteField({
       <textarea
         id={`note-${coasterId}-${memberUid}`}
         name={`note-${coasterId}-${memberUid}`}
-        value={draft}
+        value={displayedValue}
         onChange={handleChange}
-        onBlur={() => flushCommit(draft)}
+        onBlur={() => attemptCommit(true)}
         rows={2}
         placeholder="Row preference, smoothness, memories..."
         className="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 resize-y"

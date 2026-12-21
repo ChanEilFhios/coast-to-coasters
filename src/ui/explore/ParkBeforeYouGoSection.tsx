@@ -22,12 +22,13 @@ export default function ParkBeforeYouGoSection({ park }: ParkBeforeYouGoSectionP
       )}
 
       <div className="py-1.5 first:pt-0 last:pb-0 space-y-0.5">
-        <dt className="text-slate-400">
-          Loose Articles · {LOOSE_ARTICLE_LABELS[park.loose_article_policy]}
-        </dt>
-        {park.loose_article_note && (
-          <dd className="text-slate-300 leading-snug">{park.loose_article_note}</dd>
-        )}
+        <dt className="text-slate-400">Loose Articles</dt>
+        <dd className="text-slate-300 leading-snug">
+          <span className="text-slate-200 font-medium">
+            {LOOSE_ARTICLE_LABELS[park.loose_article_policy]}
+          </span>
+          {park.loose_article_note ? ` — ${park.loose_article_note}` : ''}
+        </dd>
       </div>
 
       {park.skip_the_line_name && (

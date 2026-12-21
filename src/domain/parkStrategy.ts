@@ -23,7 +23,6 @@ export interface ParsedCoasterProfile {
   pedigree: string | null;
   operations: string | null;
   statusNote: string | null;
-  historicalStatus: string | null;
   otherNotes: string | null;
   nightRideTier: NightRideTier;
   isNightRideNotable: boolean;
@@ -131,7 +130,7 @@ export function parseCoasterProfile(coaster: Coaster): ParsedCoasterProfile {
   const elements = coaster.ride_profile.trim() || null;
   const pedigree = coaster.records_and_pedigree.trim() || null;
   const operations = coaster.operations_notes.trim() || null;
-  const historicalStatus = coaster.status_note.trim() || null;
+  const statusNote = coaster.status_note.trim() || null;
   const otherNotes = coaster.other_notes.trim() || null;
 
   const combinedText = [elements, pedigree, operations, otherNotes]
@@ -143,8 +142,7 @@ export function parseCoasterProfile(coaster: Coaster): ParsedCoasterProfile {
     rideProfile: elements,
     pedigree,
     operations,
-    statusNote: historicalStatus,
-    historicalStatus,
+    statusNote,
     otherNotes,
     nightRideTier: coaster.night_ride_tier,
     isNightRideNotable:
@@ -186,21 +184,6 @@ export function sortParkCoasters(
   temporarilyClosed.sort(compare);
   defunct.sort(compare);
   return { operating, temporarilyClosed, defunct };
-}
-
-export function getHouseholdRiddenByAllIds(household: Household): Set<string> {
-  const ids = new Set<string>();
-  const firstUid = household.members[0]?.uid;
-  if (!firstUid) return ids;
-  for (const [coasterId, entry] of Object.entries(household.credits[firstUid] ?? {})) {
-    if (
-      entry.rides.length > 0 &&
-      household.members.every((m) => (household.credits[m.uid]?.[coasterId]?.rides.length ?? 0) > 0)
-    ) {
-      ids.add(coasterId);
-    }
-  }
-  return ids;
 }
 
 export function getCoasterHouseholdSummary(

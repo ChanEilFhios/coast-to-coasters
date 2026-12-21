@@ -40,7 +40,7 @@ export default function BrandBlacklistField({
               disabled={!canWrite}
               aria-label={`Remove ${brand}`}
               onClick={() => onChange(brands.filter((item) => item !== brand))}
-              className="text-slate-400 hover:text-rose-300 cursor-pointer disabled:opacity-40"
+              className="p-1 -m-0.5 text-slate-400 hover:text-rose-300 cursor-pointer disabled:opacity-40"
             >
               <X className="w-3 h-3" aria-hidden="true" />
             </button>
@@ -48,6 +48,8 @@ export default function BrandBlacklistField({
         ))}
         <div className="flex items-center gap-1.5">
           <input
+            id="brand-exclusion-input"
+            name="brandExclusion"
             type="text"
             value={newBrand}
             onChange={(e) => setNewBrand(e.target.value)}

@@ -6,7 +6,7 @@ import {
   reverseGeocodeCityState,
   reverseGeocodeHomeBase,
 } from '../../services/locationService';
-import { getCatalogSnapshot } from '../sync/syncStores';
+import { getCatalogSnapshot, getHouseholdSnapshot } from '../sync/syncStores';
 import { useUiStore } from '../ui/uiStore';
 import { actionStatusInternal, runCommand } from './actionStatusStore';
 
@@ -35,7 +35,8 @@ export function refreshLocationCommand(forceFresh: boolean): void {
 
       if (denied) {
         ui.setGpsPermissionState('denied');
-        ui.setLocationStatus(ui.currentLocationLabel, false);
+        ui.setGeofenceState(null, null);
+        ui.setLocationStatus(null, false);
         return;
       }
 
@@ -116,9 +117,10 @@ export function lookupHomeBaseFromGpsCommand(): void {
 
     ui.setGpsPermissionState('granted');
     const parts = await reverseGeocodeHomeBase(reading.coords);
+    const currentHome = getHouseholdSnapshot().household.home_base;
     useUiStore.getState().setHomeBaseLookupResult({
-      city: parts?.city ?? '',
-      state: parts?.state ?? '',
+      city: parts?.city || currentHome.city,
+      state: parts?.state || currentHome.state,
       coordinates: {
         latitude: Number(reading.coords.latitude.toFixed(4)),
         longitude: Number(reading.coords.longitude.toFixed(4)),

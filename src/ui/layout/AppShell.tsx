@@ -106,7 +106,7 @@ export default function AppShell({ urlState, onNavigate }: AppShellProps) {
               <Sparkles className="w-5 h-5 shrink-0" />
               <span className="text-[10px] leading-tight mt-1 font-semibold">AI</span>
               {pendingApprovals.length > 0 && (
-                <span className="w-2 h-2 bg-rose-500 rounded-full" />
+                <span className="w-2 h-2 bg-rose-500 rounded-full absolute top-1.5 right-1.5" />
               )}
             </button>
           </nav>

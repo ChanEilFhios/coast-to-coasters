@@ -102,8 +102,8 @@ describe('domain/pacingMath', () => {
     expect(afterRideYield.unriddenWorldClass).toBe(fullYield.unriddenWorldClass - 1);
 
     const stats = computeCreditStats([KINGS_ISLAND], household);
-    expect(stats.userCount).toBe(1);
-    expect(stats.wifeCount).toBe(1);
+    expect(stats.memberCounts[uid1]).toBe(1);
+    expect(stats.memberCounts[uid2]).toBe(1);
     expect(stats.bothCount).toBe(1);
     expect(stats.parkCompletionById[KINGS_ISLAND.id]?.bothRiddenCount).toBe(1);
 
@@ -131,8 +131,8 @@ describe('domain/pacingMath', () => {
         },
       };
       const defunctStats = computeCreditStats([KINGS_ISLAND], withDefunct);
-      expect(defunctStats.userCount).toBe(2);
-      expect(defunctStats.wifeCount).toBe(2);
+      expect(defunctStats.memberCounts[uid1]).toBe(2);
+      expect(defunctStats.memberCounts[uid2]).toBe(2);
       expect(defunctStats.bothCount).toBe(2);
       expect(defunctStats.parkCompletionById[KINGS_ISLAND.id]?.bothRiddenCount).toBe(1);
 

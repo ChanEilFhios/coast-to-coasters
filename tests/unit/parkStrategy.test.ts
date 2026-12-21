@@ -3,7 +3,6 @@ import initialCatalog from '../../src/data/initialCatalog.json';
 import {
   formatLocalDateIso,
   getCoasterHouseholdSummary,
-  getHouseholdRiddenByAllIds,
   groupRidesByDate,
   orderRideDateRows,
   parseCoasterProfile,
@@ -213,14 +212,14 @@ describe('domain/parkStrategy', () => {
       expect(profile.isNightRideNotable).toBe(true);
       expect(profile.highlight).toContain('double helix');
       expect(profile.pedigree).toContain('Longest wooden roller coaster');
-      expect(profile.historicalStatus).toBeNull();
+      expect(profile.statusNote).toBeNull();
     }
 
     const sonOfBeast = KINGS_ISLAND.coasters.find((c) => c.name === 'Son of Beast');
     expect(sonOfBeast).toBeDefined();
     if (sonOfBeast) {
       const profile = parseCoasterProfile(sonOfBeast);
-      expect(profile.historicalStatus).toContain('2009');
+      expect(profile.statusNote).toContain('2009');
     }
 
     const sortedLakemont = sortParkCoasters(LAKEMONT_PARK.coasters);
@@ -291,10 +290,6 @@ describe('domain/parkStrategy', () => {
         },
       },
     };
-
-    const riddenByAll = getHouseholdRiddenByAllIds(household);
-    expect(riddenByAll.has(beast.id)).toBe(true);
-    expect(riddenByAll.has(orion.id)).toBe(false);
 
     const beastSummary = getCoasterHouseholdSummary(beast.id, household);
     expect(beastSummary.bothRidden).toBe(true);

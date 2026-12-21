@@ -165,7 +165,7 @@ export function detectActiveGeofences(
   parks: Park[],
   accuracyMeters = 20
 ): GeofenceDetectionResult {
-  if (!userCoords) {
+  if (!userCoords || accuracyMeters > 1000) {
     return { activeParkGeofenceId: null, nearbyCoasterId: null, distanceToParkMiles: null };
   }
 

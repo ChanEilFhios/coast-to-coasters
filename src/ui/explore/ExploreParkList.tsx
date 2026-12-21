@@ -7,7 +7,6 @@ import type { MapColorMode, SimpleVisitDuration } from '../../domain/types';
 interface ExploreParkListProps {
   items: ExploreParkItem[];
   colorBy: MapColorMode;
-  selectedParkSlug?: string;
   onSelectPark: (slug: string) => void;
   onResetFilters: () => void;
 }
@@ -22,7 +21,6 @@ const DURATION_BADGE_CLASSES: Record<SimpleVisitDuration, string> = {
 export default function ExploreParkList({
   items,
   colorBy,
-  selectedParkSlug,
   onSelectPark,
   onResetFilters,
 }: ExploreParkListProps) {
@@ -56,7 +54,6 @@ export default function ExploreParkList({
       <div className="flex-1 min-h-0 overflow-y-auto space-y-2 pr-0.5">
         {items.map((item) => {
           const pinColor = resolveParkPinColor(item, colorBy);
-          const isSelected = item.park.slug === selectedParkSlug;
           const simpleDuration = formatVisitDaysLabel(item.effectiveVisitDays);
 
           return (
@@ -64,11 +61,7 @@ export default function ExploreParkList({
               key={item.park.id}
               type="button"
               onClick={() => onSelectPark(item.park.slug)}
-              className={`w-full text-left rounded-xl border p-3 transition-colors cursor-pointer space-y-2 ${
-                isSelected
-                  ? 'bg-blue-950/50 border-blue-500/60'
-                  : 'bg-slate-950/60 hover:bg-slate-800/70 border-slate-800'
-              }`}
+              className="w-full text-left rounded-xl border p-3 transition-colors cursor-pointer space-y-2 bg-slate-950/60 hover:bg-slate-800/70 border-slate-800"
             >
               <div className="flex items-center justify-between gap-2 min-w-0">
                 <div className="flex items-center gap-2 min-w-0">

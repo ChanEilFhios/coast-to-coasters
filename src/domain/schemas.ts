@@ -5,28 +5,44 @@ export {
   SIGNED_OUT_HOUSEHOLD,
 } from './defaults';
 
+export function isValidCalendarDate(iso: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+  const parts = iso.split('-').map(Number);
+  const year = parts[0];
+  const month = parts[1];
+  const day = parts[2];
+  if (year === undefined || month === undefined || day === undefined) return false;
+  const d = new Date(Date.UTC(year, month - 1, day));
+  return d.getUTCFullYear() === year && d.getUTCMonth() === month - 1 && d.getUTCDate() === day;
+}
+
+const CalendarDateSchema = z.string().refine(isValidCalendarDate, 'Enter a valid YYYY-MM-DD date.');
+const SafeHttpUrlSchema = z
+  .string()
+  .refine((val) => val === '' || /^https?:\/\//i.test(val), 'URL must start with http:// or https://.');
+
 export const CoordinatesSchema = z.object({
   latitude: z.number().min(-90).max(90),
   longitude: z.number().min(-180).max(180),
 });
 
-export const ShadeRatingSchema = z.enum(['Excellent', 'Good', 'Moderate', 'Poor', 'Indoor']);
-export const ParkTopographySchema = z.enum(['Flat', 'Rolling Hills', 'Steep / Mountain']);
-export const LooseArticlePolicySchema = z.enum(['bins', 'free_lockers', 'paid_lockers', 'mixed']);
-export const CoasterLooseArticlePolicySchema = z.enum(['bins', 'zipper_pockets', 'free_lockers', 'paid_lockers', 'metal_detector']);
-export const FlatRideCategorySchema = z.enum(['thrill_flat', 'dark_ride', 'classic_flat', 'water_ride', 'observation']);
-export const RecommendedVisitDaysSchema = z.union([z.literal(0.5), z.literal(1), z.literal(2), z.literal(3)]);
-export const NotableFlatRideSchema = z.object({ name: z.string().min(1), category: FlatRideCategorySchema, note: z.string().min(1) });
-export const NightRideTierSchema = z.enum(['legendary', 'great', 'standard']);
-export const OperatingCalendarSchema = z.object({ summary: z.string().default(''), daily_window: z.string().nullable().default(null), weekend_only_windows: z.string().nullable().default(null) });
-export const SeasonalEventSchema = z.object({ name: z.string().min(1), when: z.string().min(1), description: z.string().min(1) });
+const ShadeRatingSchema = z.enum(['Excellent', 'Good', 'Moderate', 'Poor', 'Indoor']);
+const ParkTopographySchema = z.enum(['Flat', 'Rolling Hills', 'Steep / Mountain']);
+const LooseArticlePolicySchema = z.enum(['bins', 'free_lockers', 'paid_lockers', 'mixed']);
+const CoasterLooseArticlePolicySchema = z.enum(['bins', 'zipper_pockets', 'free_lockers', 'paid_lockers', 'metal_detector']);
+const FlatRideCategorySchema = z.enum(['thrill_flat', 'dark_ride', 'classic_flat', 'water_ride', 'observation']);
+const RecommendedVisitDaysSchema = z.union([z.literal(0.5), z.literal(1), z.literal(2), z.literal(3)]);
+const NotableFlatRideSchema = z.object({ name: z.string().min(1), category: FlatRideCategorySchema, note: z.string().min(1) });
+const NightRideTierSchema = z.enum(['legendary', 'great', 'standard']);
+const OperatingCalendarSchema = z.object({ summary: z.string().default(''), daily_window: z.string().nullable().default(null), weekend_only_windows: z.string().nullable().default(null) });
+const SeasonalEventSchema = z.object({ name: z.string().min(1), when: z.string().min(1), description: z.string().min(1) });
 
-export const CoasterTierSchema = z.enum(['world_class', 'standout', 'solid', 'filler']);
-export const CoasterAudienceSchema = z.enum(['thrill', 'family', 'kiddie']);
-export const TypicalWaitTierSchema = z.enum(['high', 'moderate', 'low']);
-export const ParkDiningSchema = z.object({ overview: z.string().default(''), must_eats: z.array(z.string()).default([]), best_times_and_tips: z.string().default('') });
+const CoasterTierSchema = z.enum(['world_class', 'standout', 'solid', 'filler']);
+const CoasterAudienceSchema = z.enum(['thrill', 'family', 'kiddie']);
+const TypicalWaitTierSchema = z.enum(['high', 'moderate', 'low']);
+const ParkDiningSchema = z.object({ overview: z.string().default(''), must_eats: z.array(z.string()).default([]), best_times_and_tips: z.string().default('') });
 
-export const CoasterSchema = z.object({
+const CoasterSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
   former_names: z.array(z.string()).default([]),
@@ -59,7 +75,7 @@ export const CoasterSchema = z.object({
   other_notes: z.string().default(''),
 });
 
-export const ParkFreshnessSchema = z.object({ last_verified_at: z.string(), verification_source: z.string(), status_notes: z.string() });
+const ParkFreshnessSchema = z.object({ last_verified_at: z.string(), verification_source: z.string(), status_notes: z.string() });
 
 export const ParkSchema = z.object({
   id: z.string().min(1),
@@ -74,7 +90,7 @@ export const ParkSchema = z.object({
   chain: z.string().min(1),
   has_water_park: z.boolean(),
   consensus_rating: z.number().min(0).max(5).nullable().optional(),
-  website_url: z.string().default(''),
+  website_url: SafeHttpUrlSchema.default(''),
   operating_calendar: OperatingCalendarSchema.default({ summary: '', daily_window: null, weekend_only_windows: null }),
   seasonal_events: z.array(SeasonalEventSchema).default([]),
   skip_the_line_name: z.string().default(''),
@@ -98,24 +114,24 @@ export const ParkSchema = z.object({
   coasters: z.array(CoasterSchema),
 });
 
-export const RideEntrySchema = z.object({
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+const RideEntrySchema = z.object({
+  date: CalendarDateSchema,
   time_of_day: z.enum(['day', 'night', 'unspecified']),
 });
 
-export const CoasterCreditSchema = z.object({
+const CoasterCreditSchema = z.object({
   never_again: z.boolean().default(false),
   notes: z.string().default(''),
   rides: z.array(RideEntrySchema).default([]),
 });
 
-export const HouseholdMemberSchema = z.object({
+const HouseholdMemberSchema = z.object({
   uid: z.string().min(1),
-  displayName: z.string().min(1),
+  displayName: z.string().trim().min(1),
   email: z.string().default(''),
 });
 
-export const HouseholdPreferencesSchema = z.object({
+const HouseholdPreferencesSchema = z.object({
   max_drive_hours_park_day: z.number().positive(),
   max_drive_hours_travel_day: z.number().positive(),
   sister_park_cluster_radius_miles: z.number().positive(),
@@ -123,7 +139,7 @@ export const HouseholdPreferencesSchema = z.object({
   default_pacing_style: z.enum(['credit_run', 'balanced', 'completionist']),
   party_transit_pace: z.enum(['agile_adults', 'relaxed_cruisers', 'stroller_family']),
   max_combined_day_hours: z.number().positive(),
-  brand_blacklist: z.array(z.string()),
+  brand_blacklist: z.array(z.string().trim().min(1)),
   default_stay_until_close: z.boolean(),
   include_water_parks: z.boolean(),
   include_roadside_oddities: z.boolean(),
@@ -137,8 +153,8 @@ export const HouseholdSettingsDocSchema = z.object({
   name: z.string().default('Household'),
   gemini_api_key: z.string().default(''),
   home_base: z.object({
-    city: z.string().min(1),
-    state: z.string().min(1),
+    city: z.string().trim().min(1),
+    state: z.string().trim().min(1),
     coordinates: CoordinatesSchema,
   }),
   preferences: HouseholdPreferencesSchema,
@@ -156,7 +172,7 @@ export const HouseholdSchema = HouseholdSettingsDocSchema.extend({
   credits: z.record(z.string(), z.record(z.string(), CoasterCreditSchema)).default({}),
 });
 
-export const DriveLegSchema = z.object({
+const DriveLegSchema = z.object({
   from_name: z.string().min(1),
   from_coords: CoordinatesSchema.optional(),
   to_name: z.string().min(1),
@@ -166,7 +182,7 @@ export const DriveLegSchema = z.object({
   road_strip_markdown: z.string().optional(),
 });
 
-export const TripParkStopSchema = z.object({
+const TripParkStopSchema = z.object({
   park_id: z.string().min(1),
   calculated_duration_hours: z.number().nonnegative().optional(),
   calendar_source: z.enum(['official', 'extrapolated']).optional(),
@@ -174,7 +190,7 @@ export const TripParkStopSchema = z.object({
   park_strip_markdown: z.string().optional(),
 });
 
-export const TripDaySchema = z.object({
+const TripDaySchema = z.object({
   day_number: z.number().int().positive(),
   date: z.string(),
   drive_legs: z.array(DriveLegSchema).default([]),
@@ -185,7 +201,7 @@ export const TripDaySchema = z.object({
 export const TripSchema = z.object({
   id: z.string().min(1),
   household_id: z.string().min(1),
-  title: z.string().min(1),
+  title: z.string().trim().min(1),
   status: z.enum(['planning', 'active', 'completed']).default('planning'),
   start_date: z.string(),
   end_date: z.string(),
@@ -212,7 +228,7 @@ export const TripSchema = z.object({
 export const CreditLogInputSchema = z.object({
   coasterId: z.string().min(1),
   memberUids: z.array(z.string().min(1)).min(1),
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  date: CalendarDateSchema,
   timeOfDay: z.enum(['day', 'night', 'unspecified']),
   notes: z.string().optional(),
   neverAgain: z.boolean().optional(),
@@ -228,8 +244,16 @@ export const CreditMetaUpdateInputSchema = z.object({
 export const CreditRemoveInputSchema = z.object({
   coasterId: z.string().min(1),
   memberUid: z.string().min(1),
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  date: CalendarDateSchema,
   timeOfDay: z.enum(['day', 'night', 'unspecified']),
+});
+
+export const RideDateToggleInputSchema = z.object({
+  coasterId: z.string().min(1),
+  memberUid: z.string().min(1),
+  date: CalendarDateSchema,
+  add: z.array(z.enum(['day', 'night', 'unspecified'])).default([]),
+  remove: z.array(z.enum(['day', 'night', 'unspecified'])).default([]),
 });
 
 export const MemberDisplayNameInputSchema = z.object({
@@ -239,13 +263,12 @@ export const MemberDisplayNameInputSchema = z.object({
 
 export const HouseholdSettingsPatchSchema = z
   .object({
-    name: z.string().min(1).optional(),
+    name: z.string().trim().min(1).optional(),
     gemini_api_key: z.string().optional(),
-    members: z.array(HouseholdMemberSchema).min(1).optional(),
     home_base: z
       .object({
-        city: z.string().min(1),
-        state: z.string().min(1),
+        city: z.string().trim().min(1),
+        state: z.string().trim().min(1),
         coordinates: CoordinatesSchema,
       })
       .optional(),

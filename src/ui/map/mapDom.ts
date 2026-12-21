@@ -148,7 +148,7 @@ export function buildParkTooltipElement(pin: MapPinData): HTMLElement {
   meta.className = 'c2c-tooltip-meta';
 
   const days = document.createElement('span');
-  days.className = `c2c-tooltip-pill c2c-tooltip-days ${TOOLTIP_DURATION_CLASS[pin.visitLabel]}`;
+  days.className = `c2c-tooltip-pill ${TOOLTIP_DURATION_CLASS[pin.visitLabel]}`;
   days.textContent = pin.visitLabel;
   meta.appendChild(days);
 

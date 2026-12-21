@@ -94,8 +94,6 @@ export interface ParkCompletionStats {
 }
 
 export interface CreditStats {
-  userCount: number;
-  wifeCount: number;
   bothCount: number;
   memberCounts: Record<string, number>;
   totalOperatingCoasters: number;
