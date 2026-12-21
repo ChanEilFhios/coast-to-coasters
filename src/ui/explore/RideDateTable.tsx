@@ -57,12 +57,7 @@ function RideTimeToggle({
     } else {
       logCreditCommand({ coasterId, memberUids: [memberUid], date: row.date, timeOfDay });
       if (row.hasUnspecified) {
-        removeCreditRideCommand({
-          coasterId,
-          memberUid,
-          date: row.date,
-          timeOfDay: 'unspecified',
-        });
+        removeCreditRideCommand({ coasterId, memberUid, date: row.date, timeOfDay: 'unspecified' });
       }
     }
   };
@@ -112,59 +107,50 @@ export default function RideDateTable({
   const handleRemoveDate = (row: GroupedRideDateRow) => {
     if (readOnly) return;
     setPinnedDates((prev) => prev.filter((d) => d !== row.date));
-    if (row.hasDay) {
-      removeCreditRideCommand({ coasterId, memberUid, date: row.date, timeOfDay: 'day' });
+    if (row.hasDay) removeCreditRideCommand({ coasterId, memberUid, date: row.date, timeOfDay: 'day' });
+    if (row.hasNight) removeCreditRideCommand({ coasterId, memberUid, date: row.date, timeOfDay: 'night' });
+    if (row.hasUnspecified) removeCreditRideCommand({ coasterId, memberUid, date: row.date, timeOfDay: 'unspecified' });
+  };
+
+  const commitBlankDate = (timeOfDay: 'day' | 'night' | 'unspecified', targetDate: string) => {
+    if (readOnly || !COMPLETE_DATE_RE.test(targetDate)) return;
+    const existing = rows.find((r) => r.date === targetDate);
+    if (!existing) {
+      pinDate(targetDate);
     }
-    if (row.hasNight) {
-      removeCreditRideCommand({ coasterId, memberUid, date: row.date, timeOfDay: 'night' });
+    if (timeOfDay === 'unspecified') {
+      if (!existing) {
+        logCreditCommand({
+          coasterId,
+          memberUids: [memberUid],
+          date: targetDate,
+          timeOfDay: 'unspecified',
+        });
+      }
+    } else {
+      logCreditCommand({ coasterId, memberUids: [memberUid], date: targetDate, timeOfDay });
+      if (existing?.hasUnspecified) {
+        removeCreditRideCommand({ coasterId, memberUid, date: targetDate, timeOfDay: 'unspecified' });
+      }
     }
-    if (row.hasUnspecified) {
-      removeCreditRideCommand({
-        coasterId,
-        memberUid,
-        date: row.date,
-        timeOfDay: 'unspecified',
-      });
-    }
+    setBlankDate('');
   };
 
   const handleBlankCheck = (timeOfDay: 'day' | 'night') => {
-    if (readOnly) return;
-    const today = formatLocalDateIso();
-    const existingToday = rows.find((r) => r.date === today);
-    if (!existingToday) {
-      pinDate(today);
-    }
-    logCreditCommand({ coasterId, memberUids: [memberUid], date: today, timeOfDay });
-    if (existingToday?.hasUnspecified) {
-      removeCreditRideCommand({
-        coasterId,
-        memberUid,
-        date: today,
-        timeOfDay: 'unspecified',
-      });
-    }
-    setBlankDate('');
+    const targetDate = COMPLETE_DATE_RE.test(blankDate) ? blankDate : formatLocalDateIso();
+    commitBlankDate(timeOfDay, targetDate);
   };
 
-  const handleBlankDateChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const val = event.target.value;
-    if (!COMPLETE_DATE_RE.test(val)) {
-      setBlankDate(val);
-      return;
+  const handleBlankDateKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      commitBlankDate('unspecified', blankDate);
+    } else if (event.key === 'Escape') {
+      setBlankDate('');
     }
-    const existing = rows.find((r) => r.date === val);
-    if (!existing) {
-      pinDate(val);
-      logCreditCommand({
-        coasterId,
-        memberUids: [memberUid],
-        date: val,
-        timeOfDay: 'unspecified',
-      });
-    }
-    setBlankDate('');
   };
+
+  const hasValidBlankDate = COMPLETE_DATE_RE.test(blankDate);
 
   return (
     <div className="overflow-x-auto rounded-lg border border-slate-800 bg-slate-950/70">
@@ -202,7 +188,9 @@ export default function RideDateTable({
                   name={`new-ride-date-${coasterId}-${memberUid}`}
                   type="date"
                   value={blankDate}
-                  onChange={handleBlankDateChange}
+                  onChange={(e) => setBlankDate(e.target.value)}
+                  onBlur={() => commitBlankDate('unspecified', blankDate)}
+                  onKeyDown={handleBlankDateKeyDown}
                   aria-label="Add ride date"
                   className="rounded bg-slate-950/90 border border-slate-700/80 px-1.5 py-0.5 text-[11px] text-slate-200 outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 tabular-nums"
                 />
@@ -212,8 +200,9 @@ export default function RideDateTable({
                   type="button"
                   role="checkbox"
                   aria-checked={false}
-                  aria-label="Log today day ride"
-                  title="Log today (Day)"
+                  aria-label={hasValidBlankDate ? `Log day ride on ${blankDate}` : 'Log today day ride'}
+                  title={hasValidBlankDate ? `Log ${blankDate} (Day)` : 'Log today (Day)'}
+                  onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleBlankCheck('day')}
                   className="w-5 h-5 rounded border border-dashed border-slate-600 hover:border-amber-400 bg-slate-950 text-transparent hover:text-amber-300/60 inline-flex items-center justify-center transition-colors cursor-pointer"
                 >
@@ -225,15 +214,29 @@ export default function RideDateTable({
                   type="button"
                   role="checkbox"
                   aria-checked={false}
-                  aria-label="Log today night ride"
-                  title="Log today (Night)"
+                  aria-label={hasValidBlankDate ? `Log night ride on ${blankDate}` : 'Log today night ride'}
+                  title={hasValidBlankDate ? `Log ${blankDate} (Night)` : 'Log today (Night)'}
+                  onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleBlankCheck('night')}
                   className="w-5 h-5 rounded border border-dashed border-slate-600 hover:border-indigo-400 bg-slate-950 text-transparent hover:text-indigo-300/60 inline-flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <Check className="w-3 h-3 stroke-[3]" aria-hidden="true" />
                 </button>
               </td>
-              <td className="py-1 px-2" />
+              <td className="py-1 px-2 text-center">
+                {hasValidBlankDate && (
+                  <button
+                    type="button"
+                    aria-label="Add ride date"
+                    title="Add date"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => commitBlankDate('unspecified', blankDate)}
+                    className="p-0.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 inline-flex items-center justify-center cursor-pointer"
+                  >
+                    <Check className="w-3 h-3 stroke-[3]" aria-hidden="true" />
+                  </button>
+                )}
+              </td>
             </tr>
           )}
 
