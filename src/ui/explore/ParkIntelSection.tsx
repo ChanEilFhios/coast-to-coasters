@@ -4,12 +4,13 @@ import type { ExploreParkItem } from '../../domain/exploreFilters';
 import { resolveParkIntel, type SisterParkItem } from '../../domain/parkStrategy';
 import type { FlatRideCategory, Household, LooseArticlePolicy } from '../../domain/types';
 import MarkdownBlock from '../shared/MarkdownBlock';
+import ParkBeforeYouGoSection from './ParkBeforeYouGoSection';
+import ParkCalendarSection from './ParkCalendarSection';
 import ParkDiningCard from './ParkDiningCard';
 import ParkInfoAccordionRow from './ParkInfoAccordionRow';
-import ParkLogisticsCard from './ParkLogisticsCard';
 import SisterParksSection from './SisterParksSection';
 
-type ParkInfoSectionId = 'logistics' | 'touring' | 'dining' | 'beyond' | 'nearby' | 'events';
+type ParkInfoSectionId = 'calendar' | 'before_you_go' | 'strategy' | 'dining' | 'beyond' | 'nearby';
 
 const FLAT_CATEGORY_LABELS: Record<FlatRideCategory, string> = {
   thrill_flat: 'Thrill Flat',
@@ -51,8 +52,17 @@ export default function ParkIntelSection({
     setOpenSection((prev) => (prev === id ? null : id));
   };
 
-  const hasTouring = Boolean(
-    intel.ropeDropMarkdown || intel.shadeMarkdown || intel.otherNotesMarkdown
+  const hasCalendar = Boolean(
+    park.operating_calendar.summary ||
+      park.operating_calendar.daily_window ||
+      park.operating_calendar.weekend_only_windows ||
+      park.seasonal_events.length > 0
+  );
+  const hasStrategy = Boolean(
+    intel.ropeDropMarkdown ||
+      park.reliability_and_weather_note ||
+      intel.shadeMarkdown ||
+      intel.otherNotesMarkdown
   );
   const hasDining = Boolean(
     park.dining.overview.trim() ||
@@ -65,27 +75,21 @@ export default function ParkIntelSection({
     `hotels near ${park.name} ${park.city} ${park.state}`
   )}`;
 
-  const shadeLabel = intel.shadeRatingTier
-    ? intel.shadeRatingTier === 'Indoor'
+  const shadeLabel = intel.shadeRatingTier ?? '—';
+  const calendarPreview =
+    park.seasonal_events.length > 0
+      ? `${park.seasonal_events.length} event${park.seasonal_events.length === 1 ? '' : 's'}`
+      : 'Operating season';
+  const strategyPreview =
+    intel.shadeRatingTier === 'Indoor'
       ? 'Indoor'
-      : `${intel.shadeRatingTier}`
-    : '—';
-
-  const touringPreview = intel.shadeRatingTier
-    ? intel.shadeRatingTier === 'Indoor'
-      ? 'Indoor'
-      : `${intel.shadeRatingTier} shade`
-    : 'Rope-drop & tips';
-  const diningPreview =
-    park.dining.must_eats.length > 0
-      ? `${park.dining.must_eats.length} must-eats`
-      : 'Food & tips';
+      : intel.shadeRatingTier
+        ? `${intel.shadeRatingTier} shade`
+        : 'Rope-drop & tips';
+  const diningPreview = park.dining.must_eats.length > 0 ? `${park.dining.must_eats.length} must-eats` : 'Food & tips';
   const beyondPreview =
-    park.notable_flat_rides.length > 0
-      ? `${park.notable_flat_rides.length} flat rides`
-      : `${park.beyond_coasters.length} highlights`;
+    park.notable_flat_rides.length > 0 ? `${park.notable_flat_rides.length} flat rides` : `${park.beyond_coasters.length} highlights`;
   const nearbyPreview = `${sisterParks.length} nearby`;
-  const eventsPreview = `${park.seasonal_events.length} event${park.seasonal_events.length === 1 ? '' : 's'}`;
 
   return (
     <div className="space-y-3 pb-2 min-w-0">
@@ -133,46 +137,57 @@ export default function ParkIntelSection({
         )}
       </div>
 
-      {/* Single-open flattened accordion stack */}
+      {/* Single-open purpose-driven accordion stack */}
       <div className="rounded-xl bg-slate-950/60 border border-slate-800 divide-y divide-slate-800/80 overflow-hidden">
+        {hasCalendar && (
+          <ParkInfoAccordionRow
+            title="Calendar & Events"
+            preview={calendarPreview}
+            isOpen={openSection === 'calendar'}
+            onToggle={() => toggle('calendar')}
+          >
+            <ParkCalendarSection park={park} />
+          </ParkInfoAccordionRow>
+        )}
+
         <ParkInfoAccordionRow
-          title="Logistics & Calendar"
-          preview="Hours · Parking"
-          isOpen={openSection === 'logistics'}
-          onToggle={() => toggle('logistics')}
+          title="Before You Go"
+          preview="Parking · Lockers"
+          isOpen={openSection === 'before_you_go'}
+          onToggle={() => toggle('before_you_go')}
         >
-          <ParkLogisticsCard item={item} household={household} />
+          <ParkBeforeYouGoSection park={park} />
         </ParkInfoAccordionRow>
 
-        {hasTouring && (
+        {hasStrategy && (
           <ParkInfoAccordionRow
-            title="Touring & Shade"
-            preview={touringPreview}
-            isOpen={openSection === 'touring'}
-            onToggle={() => toggle('touring')}
+            title="Strategy & Tips"
+            preview={strategyPreview}
+            isOpen={openSection === 'strategy'}
+            onToggle={() => toggle('strategy')}
           >
-            <div className="divide-y divide-slate-800/70 space-y-2">
+            <div className="divide-y divide-slate-800/70">
               {intel.ropeDropMarkdown && (
-                <div className="space-y-1 pb-2">
-                  <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-                    Rope-Drop & Touring
-                  </div>
+                <div className="space-y-1 py-2 first:pt-0 last:pb-0">
+                  <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Rope-Drop & Touring</div>
                   <MarkdownBlock content={intel.ropeDropMarkdown} size="sm" />
                 </div>
               )}
+              {park.reliability_and_weather_note && (
+                <div className="space-y-1 py-2 first:pt-0 last:pb-0">
+                  <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Reliability & Weather</div>
+                  <p className="text-[11px] text-slate-300 leading-snug">{park.reliability_and_weather_note}</p>
+                </div>
+              )}
               {intel.shadeMarkdown && (
-                <div className="space-y-1 py-2 first:pt-0">
-                  <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-                    Shade & Heat
-                  </div>
+                <div className="space-y-1 py-2 first:pt-0 last:pb-0">
+                  <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Shade & Heat</div>
                   <MarkdownBlock content={intel.shadeMarkdown} size="sm" />
                 </div>
               )}
               {intel.otherNotesMarkdown && (
-                <div className="space-y-1 pt-2 first:pt-0">
-                  <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-                    Other Notes
-                  </div>
+                <div className="space-y-1 py-2 first:pt-0 last:pb-0">
+                  <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Other Notes</div>
                   <MarkdownBlock content={intel.otherNotesMarkdown} size="sm" />
                 </div>
               )}
@@ -262,27 +277,6 @@ export default function ParkIntelSection({
             />
           </div>
         </ParkInfoAccordionRow>
-
-        {park.seasonal_events.length > 0 && (
-          <ParkInfoAccordionRow
-            title="Seasonal Events"
-            preview={eventsPreview}
-            isOpen={openSection === 'events'}
-            onToggle={() => toggle('events')}
-          >
-            <div className="divide-y divide-slate-800/70">
-              {park.seasonal_events.map((event) => (
-                <div key={event.name} className="py-1.5 first:pt-0 last:pb-0 space-y-0.5">
-                  <div className="text-[11px]">
-                    <span className="font-semibold text-slate-100">{event.name}</span>
-                    <span className="text-slate-400"> · {event.when}</span>
-                  </div>
-                  <p className="text-[11px] text-slate-300 leading-snug">{event.description}</p>
-                </div>
-              ))}
-            </div>
-          </ParkInfoAccordionRow>
-        )}
       </div>
 
       <p className="text-[10px] text-slate-500 leading-snug">
