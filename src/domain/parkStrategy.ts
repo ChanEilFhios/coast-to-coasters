@@ -72,6 +72,25 @@ export function groupRidesByDate(rides: RideEntry[]): GroupedRideDateRow[] {
   return Array.from(byDate.values()).sort((a, b) => b.date.localeCompare(a.date));
 }
 
+export function orderRideDateRows(
+  rows: GroupedRideDateRow[],
+  pinnedDates: string[]
+): GroupedRideDateRow[] {
+  if (pinnedDates.length === 0) return rows;
+  const byDate = new Map(rows.map((row) => [row.date, row]));
+  const pinnedRows: GroupedRideDateRow[] = [];
+  const seen = new Set<string>();
+  for (const date of pinnedDates) {
+    const match = byDate.get(date);
+    if (match && !seen.has(date)) {
+      pinnedRows.push(match);
+      seen.add(date);
+    }
+  }
+  const rest = rows.filter((row) => !seen.has(row.date));
+  return [...pinnedRows, ...rest];
+}
+
 export function formatLocalDateIso(date: Date = new Date()): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');

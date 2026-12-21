@@ -1,6 +1,10 @@
 import { Check, Moon, Sun, X } from 'lucide-react';
 import { useState } from 'react';
-import { formatLocalDateIso, type GroupedRideDateRow } from '../../domain/parkStrategy';
+import {
+  formatLocalDateIso,
+  orderRideDateRows,
+  type GroupedRideDateRow,
+} from '../../domain/parkStrategy';
 import { useActionStatus } from '../../state/actions/actionStatusStore';
 import {
   logCreditCommand,
@@ -93,13 +97,21 @@ export default function RideDateTable({
   readOnly,
 }: RideDateTableProps) {
   const [blankDate, setBlankDate] = useState('');
+  const [pinnedDates, setPinnedDates] = useState<string[]>([]);
 
   if (readOnly && rows.length === 0) {
     return <p className="text-[11px] text-slate-500 italic">No rides logged yet.</p>;
   }
 
+  const orderedRows = orderRideDateRows(rows, pinnedDates);
+
+  const pinDate = (date: string) => {
+    setPinnedDates((prev) => [date, ...prev.filter((d) => d !== date)]);
+  };
+
   const handleRemoveDate = (row: GroupedRideDateRow) => {
     if (readOnly) return;
+    setPinnedDates((prev) => prev.filter((d) => d !== row.date));
     if (row.hasDay) {
       removeCreditRideCommand({ coasterId, memberUid, date: row.date, timeOfDay: 'day' });
     }
@@ -120,6 +132,9 @@ export default function RideDateTable({
     if (readOnly) return;
     const today = formatLocalDateIso();
     const existingToday = rows.find((r) => r.date === today);
+    if (!existingToday) {
+      pinDate(today);
+    }
     logCreditCommand({ coasterId, memberUids: [memberUid], date: today, timeOfDay });
     if (existingToday?.hasUnspecified) {
       removeCreditRideCommand({
@@ -140,6 +155,7 @@ export default function RideDateTable({
     }
     const existing = rows.find((r) => r.date === val);
     if (!existing) {
+      pinDate(val);
       logCreditCommand({
         coasterId,
         memberUids: [memberUid],
@@ -178,46 +194,8 @@ export default function RideDateTable({
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-800/70">
-          {rows.map((row) => (
-            <tr key={row.date} className="hover:bg-slate-900/50">
-              <td className="py-1.5 px-2.5 text-slate-200 font-medium tabular-nums whitespace-nowrap">
-                {row.date}
-              </td>
-              <td className="py-1.5 px-2 text-center">
-                <RideTimeToggle
-                  coasterId={coasterId}
-                  memberUid={memberUid}
-                  row={row}
-                  timeOfDay="day"
-                  readOnly={readOnly}
-                />
-              </td>
-              <td className="py-1.5 px-2 text-center">
-                <RideTimeToggle
-                  coasterId={coasterId}
-                  memberUid={memberUid}
-                  row={row}
-                  timeOfDay="night"
-                  readOnly={readOnly}
-                />
-              </td>
-              {!readOnly && (
-                <td className="py-1.5 px-2 text-center">
-                  <button
-                    type="button"
-                    aria-label={`Remove all rides on ${row.date}`}
-                    onClick={() => handleRemoveDate(row)}
-                    className="p-0.5 rounded text-slate-500 hover:text-rose-300 cursor-pointer"
-                  >
-                    <X className="w-3.5 h-3.5" aria-hidden="true" />
-                  </button>
-                </td>
-              )}
-            </tr>
-          ))}
-
           {!readOnly && (
-            <tr className="bg-slate-900/35">
+            <tr className="bg-slate-900/45 border-b border-slate-700/80">
               <td className="py-1 px-2">
                 <input
                   id={`new-ride-date-${coasterId}-${memberUid}`}
@@ -258,6 +236,44 @@ export default function RideDateTable({
               <td className="py-1 px-2" />
             </tr>
           )}
+
+          {orderedRows.map((row) => (
+            <tr key={row.date} className="hover:bg-slate-900/50">
+              <td className="py-1.5 px-2.5 text-slate-200 font-medium tabular-nums whitespace-nowrap">
+                {row.date}
+              </td>
+              <td className="py-1.5 px-2 text-center">
+                <RideTimeToggle
+                  coasterId={coasterId}
+                  memberUid={memberUid}
+                  row={row}
+                  timeOfDay="day"
+                  readOnly={readOnly}
+                />
+              </td>
+              <td className="py-1.5 px-2 text-center">
+                <RideTimeToggle
+                  coasterId={coasterId}
+                  memberUid={memberUid}
+                  row={row}
+                  timeOfDay="night"
+                  readOnly={readOnly}
+                />
+              </td>
+              {!readOnly && (
+                <td className="py-1.5 px-2 text-center">
+                  <button
+                    type="button"
+                    aria-label={`Remove all rides on ${row.date}`}
+                    onClick={() => handleRemoveDate(row)}
+                    className="p-0.5 rounded text-slate-500 hover:text-rose-300 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </td>
+              )}
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>

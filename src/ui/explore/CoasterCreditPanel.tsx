@@ -147,6 +147,7 @@ export default function CoasterCreditPanel({
       </div>
 
       <RideDateTable
+        key={`${coasterId}:${activeMember.uid}`}
         coasterId={coasterId}
         memberUid={activeMember.uid}
         rows={rideRows}
