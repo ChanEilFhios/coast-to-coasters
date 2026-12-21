@@ -70,7 +70,9 @@ export default function ParkMap({
     const markersBySlug = markerBySlugRef.current;
     const map = L.map(container, {
       center: initialCenterRef.current, zoom: dom.MAP_DEFAULTS.zoom,
-      minZoom: dom.MAP_DEFAULTS.minZoom, maxZoom: dom.MAP_DEFAULTS.maxZoom, zoomControl: true,
+      minZoom: dom.MAP_DEFAULTS.minZoom, maxZoom: dom.MAP_DEFAULTS.maxZoom,
+      zoomSnap: dom.MAP_DEFAULTS.zoomSnap, zoomDelta: dom.MAP_DEFAULTS.zoomDelta,
+      wheelPxPerZoomLevel: dom.MAP_DEFAULTS.wheelPxPerZoomLevel, zoomControl: true,
     });
     const tileLayer = L.tileLayer(dom.OSM_TILE_URL, { maxZoom: 19, attribution: dom.OSM_ATTRIBUTION });
     tileLayer.on('loading', () => { tileStatsRef.current = { loaded: 0, errored: 0 }; });

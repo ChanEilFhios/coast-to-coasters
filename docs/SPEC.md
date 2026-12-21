@@ -51,7 +51,7 @@ Coast to Coasters is a spatial theme-park strategy, road-trip loop planner, and 
 * **`AI` (Context-Aware Co-Planner)**:
   * BYOK Gemini assistant seeded automatically with whichever park or trip is currently open, featuring inline `[Approve] / [Reject]` cards for staged trip updates, catalog patches, and bulk credit backfills.
 * **`Settings`**:
-  * Google Sign-In, household home base, default pacing/driving limits, brand exclusions, and BYOK Gemini API key management. (Season Passes, Fast Lane, and Meal Plan modeling are intentionally deferred until after real trip planning clarifies requirements.)
+  * Google Sign-In, household home base, default pacing/driving limits, brand exclusions, and BYOK Gemini API key management. (Season Passes, Fast Lane, Meal Plan modeling, expanded flat-ride features beyond current highlights, and optional water-park ride coverage are intentionally deferred until future discussions.)
 
 ---
 
