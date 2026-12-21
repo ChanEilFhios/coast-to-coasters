@@ -5,8 +5,6 @@ service cloud.firestore {
 
     // Strictly restrict all reads and writes (including the household-synced BYOK Gemini API key)
     // to the two authenticated household Google accounts.
-    // Replace the placeholder emails below with your and your wife's exact Google account emails
-    // in the Firebase Console -> Firestore Database -> Rules tab.
     function isHouseholdMember() {
       return request.auth != null
         && request.auth.token.email_verified == true
@@ -21,8 +19,13 @@ service cloud.firestore {
       allow read, write: if isHouseholdMember();
     }
 
-    // 2. Household Profile, Preferences, Passes, BYOK Gemini Key & arrayUnion Ride Credits
+    // 2. Shared Household Settings (home base, preferences, BYOK Gemini key)
     match /households/{householdId} {
+      allow read, write: if isHouseholdMember();
+    }
+
+    // 2b. Per-Member Profiles & Ride Credits (prevents cross-phone write collisions)
+    match /households/{householdId}/members/{memberUid} {
       allow read, write: if isHouseholdMember();
     }
 
