@@ -20,6 +20,7 @@ import type {
   CoasterTier,
   Household,
 } from '../../domain/types';
+import { useHouseholdStore } from '../../state/sync/syncStores';
 
 const LOOSE_ARTICLE_PILLS: Partial<
   Record<CoasterLooseArticlePolicy, { label: string; className: string }>
@@ -98,11 +99,15 @@ export default function CoasterCard({
   isExpanded,
   onToggle,
 }: CoasterCardProps) {
+  const authUser = useHouseholdStore((s) => s.authUser);
   const profile = useMemo(() => parseCoasterProfile(coaster), [coaster]);
   const creditSummary = useMemo(
     () => getCoasterHouseholdSummary(coaster.id, household),
     [coaster.id, household]
   );
+  const selfCredit = authUser
+    ? creditSummary.members.find((m) => m.uid === authUser.uid)
+    : undefined;
   const tierMeta = TIER_BADGES[coaster.tier];
   const statusMeta =
     coaster.status === 'operating' ? null : NON_OPERATING_BADGES[coaster.status];
@@ -225,22 +230,12 @@ export default function CoasterCard({
               Clone
             </span>
           )}
-          {creditSummary.members.length >= 2 && creditSummary.bothRidden && (
-            <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-semibold text-emerald-300">
-              Both Ridden
-            </span>
-          )}
-          {creditSummary.members.length === 1 && creditSummary.anyRidden && (
+          {selfCredit && selfCredit.rideCount > 0 && (
             <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-semibold text-emerald-300">
               Ridden
             </span>
           )}
-          {creditSummary.members.length >= 2 && creditSummary.anyRidden && !creditSummary.bothRidden && (
-            <span className="px-1.5 py-0.5 rounded bg-violet-500/15 border border-violet-500/35 text-[10px] font-semibold text-violet-300">
-              Credit Gap
-            </span>
-          )}
-          {creditSummary.anyNeverAgain && (
+          {selfCredit?.neverAgain && (
             <span className="px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-500/35 text-[10px] font-semibold text-rose-300">
               Never Again
             </span>

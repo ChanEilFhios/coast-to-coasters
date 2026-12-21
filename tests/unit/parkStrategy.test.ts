@@ -4,6 +4,7 @@ import {
   formatLocalDateIso,
   getCoasterHouseholdSummary,
   getHouseholdRiddenByAllIds,
+  groupRidesByDate,
   parseCoasterProfile,
   resolveParkIntel,
   sortParkCoasters,
@@ -302,6 +303,17 @@ describe('domain/parkStrategy', () => {
 
     expect(formatLocalDateIso(new Date(2026, 0, 5))).toBe('2026-01-05');
     expect(formatLocalDateIso(new Date(2026, 11, 20))).toBe('2026-12-20');
+
+    expect(
+      groupRidesByDate([
+        { date: '2026-06-15', time_of_day: 'day' },
+        { date: '2026-07-04', time_of_day: 'night' },
+        { date: '2026-06-15', time_of_day: 'night' },
+      ])
+    ).toEqual([
+      { date: '2026-07-04', hasDay: false, hasNight: true },
+      { date: '2026-06-15', hasDay: true, hasNight: true },
+    ]);
 
     const orionSummary = getCoasterHouseholdSummary(orion.id, household);
     expect(orionSummary.bothRidden).toBe(false);

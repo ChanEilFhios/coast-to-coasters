@@ -115,13 +115,69 @@ describe('state/actions & store isolation', () => {
     logCreditCommand(payload);
 
     expect(calls).toBe(1);
-    expect(getActionStatusSnapshot().pendingKeys[`credit:cst_01hk010003:${uid}`]).toBe(true);
+    expect(
+      getActionStatusSnapshot().pendingKeys[`credit:cst_01hk010003:${uid}:2026-08-01:day`]
+    ).toBe(true);
 
     rejectPending(new Error('Network write failed'));
     await flushMicrotasks();
 
-    expect(getActionStatusSnapshot().pendingKeys[`credit:cst_01hk010003:${uid}`]).toBeUndefined();
+    expect(
+      getActionStatusSnapshot().pendingKeys[`credit:cst_01hk010003:${uid}:2026-08-01:day`]
+    ).toBeUndefined();
     expect(getActionStatusSnapshot().lastError).toBe('Network write failed');
+  });
+
+  it('allows concurrent day and night ride toggles on the same date', () => {
+    const seen: string[] = [];
+    const base = createLocalStorageTransport(createMemoryStorage());
+    const slowTransport: DataTransport = {
+      ...base,
+      logCredit(input) {
+        seen.push(`add:${input.date}:${input.timeOfDay}`);
+        return new Promise<void>(() => {});
+      },
+      removeCreditRide(input) {
+        seen.push(`rm:${input.date}:${input.timeOfDay}`);
+        return new Promise<void>(() => {});
+      },
+    };
+    stopSync();
+    setDataTransport(slowTransport);
+    stopSync = startDataSync();
+
+    const uid = DEFAULT_HOUSEHOLD.members[0]?.uid ?? 'usr_01hk000001';
+    logCreditCommand({
+      coasterId: 'cst_01hk010003',
+      memberUids: [uid],
+      date: '2026-08-01',
+      timeOfDay: 'day',
+    });
+    logCreditCommand({
+      coasterId: 'cst_01hk010003',
+      memberUids: [uid],
+      date: '2026-08-01',
+      timeOfDay: 'night',
+    });
+    removeCreditRideCommand({
+      coasterId: 'cst_01hk010003',
+      memberUid: uid,
+      date: '2026-08-01',
+      timeOfDay: 'day',
+    });
+    removeCreditRideCommand({
+      coasterId: 'cst_01hk010003',
+      memberUid: uid,
+      date: '2026-08-01',
+      timeOfDay: 'night',
+    });
+
+    expect(seen).toEqual([
+      'add:2026-08-01:day',
+      'add:2026-08-01:night',
+      'rm:2026-08-01:day',
+      'rm:2026-08-01:night',
+    ]);
   });
 
   it('allows concurrent writes for different members on the same coaster and different settings fields', async () => {

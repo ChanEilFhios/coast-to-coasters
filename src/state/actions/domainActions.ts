@@ -28,8 +28,9 @@ export function logCreditCommand(input: CreditLogInput): void {
   }
 
   const memberKey = [...parsed.data.memberUids].sort().join(',');
-  runCommand(`credit:${parsed.data.coasterId}:${memberKey}`, () =>
-    getDataTransport().logCredit(parsed.data)
+  runCommand(
+    `credit:${parsed.data.coasterId}:${memberKey}:${parsed.data.date}:${parsed.data.timeOfDay}`,
+    () => getDataTransport().logCredit(parsed.data)
   );
 }
 
@@ -43,8 +44,9 @@ export function removeCreditRideCommand(input: CreditRemoveInput): void {
     return;
   }
 
-  runCommand(`credit-remove:${parsed.data.coasterId}:${parsed.data.memberUid}`, () =>
-    getDataTransport().removeCreditRide(parsed.data)
+  runCommand(
+    `credit-remove:${parsed.data.coasterId}:${parsed.data.memberUid}:${parsed.data.date}:${parsed.data.timeOfDay}`,
+    () => getDataTransport().removeCreditRide(parsed.data)
   );
 }
 

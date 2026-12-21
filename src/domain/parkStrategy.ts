@@ -45,6 +45,30 @@ export interface MemberCoasterCreditSummary {
   notes: string;
 }
 
+export interface GroupedRideDateRow {
+  date: string;
+  hasDay: boolean;
+  hasNight: boolean;
+}
+
+export function groupRidesByDate(rides: RideEntry[]): GroupedRideDateRow[] {
+  const byDate = new Map<string, GroupedRideDateRow>();
+  for (const ride of rides) {
+    const existing = byDate.get(ride.date);
+    if (existing) {
+      if (ride.time_of_day === 'day') existing.hasDay = true;
+      else existing.hasNight = true;
+    } else {
+      byDate.set(ride.date, {
+        date: ride.date,
+        hasDay: ride.time_of_day === 'day',
+        hasNight: ride.time_of_day === 'night',
+      });
+    }
+  }
+  return Array.from(byDate.values()).sort((a, b) => b.date.localeCompare(a.date));
+}
+
 export function formatLocalDateIso(date: Date = new Date()): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
